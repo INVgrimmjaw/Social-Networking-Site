@@ -1,4 +1,3 @@
-```gitignore
 # Dependencies
 node_modules/
 
@@ -20,6 +19,7 @@ pnpm-debug.log*
 # Prisma
 prisma/*.db
 prisma/*.db-journal
+src/generated/
 
 # TypeScript
 *.tsbuildinfo
@@ -38,4 +38,3 @@ coverage/
 # Temporary files
 tmp/
 temp/
-```
