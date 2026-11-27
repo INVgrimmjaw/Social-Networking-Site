@@ -1,0 +1,46 @@
+import type { Request, Response } from 'express';
+import { endSession, getUserById, loginUser, refreshSession, registerUser } from '../services/auth.service';
+import { ApiError } from '../utils/ApiError';
+import { ApiResponse } from '../utils/ApiResponse';
+import { clearauthcookie, setauthcookie } from '../utils/auth/helper';
+import { parseBody } from '../utils/validate';
+import { loginSchema, registerSchema } from '../validators/auth.validators';
+
+// POST /api/auth/register: creates the account and logs the new user in.
+export const register = async (req: Request, res: Response) => {
+  const { user, tokens } = await registerUser(parseBody(registerSchema, req.body));
+  setauthcookie(res, tokens);
+  res.status(201).json(new ApiResponse(201, { user }, 'Account created'));
+};
+
+// POST /api/auth/login: body has email or username, plus password.
+export const login = async (req: Request, res: Response) => {
+  const { user, tokens } = await loginUser(parseBody(loginSchema, req.body));
+  setauthcookie(res, tokens);
+  res.status(200).json(new ApiResponse(200, { user }, 'Logged in'));
+};
+
+// POST /api/auth/refresh: trades the refresh token cookie for a fresh pair of tokens.
+export const refresh = async (req: Request, res: Response) => {
+  try {
+    setauthcookie(res, await refreshSession(req.cookies?.refreshToken));
+  } catch (error) {
+    // The refresh token is no good, so tell the browser to drop both cookies.
+    if (error instanceof ApiError) clearauthcookie(res);
+    throw error;
+  }
+  res.status(200).json(new ApiResponse(200, null, 'Session refreshed'));
+};
+
+// POST /api/auth/logout: works even after the access token has expired.
+export const logout = async (req: Request, res: Response) => {
+  await endSession(req.cookies?.refreshToken);
+  clearauthcookie(res);
+  res.status(200).json(new ApiResponse(200, null, 'Logged out'));
+};
+
+// GET /api/auth/me: the logged-in user's account.
+export const me = async (req: Request, res: Response) => {
+  const user = await getUserById(req.user!.userId);
+  res.status(200).json(new ApiResponse(200, { user }));
+};

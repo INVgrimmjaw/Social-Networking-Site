@@ -1,6 +1,7 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider     = "prisma-client"
+  output       = "../generated/prisma"
+  moduleFormat = "cjs"
 }
 
 datasource db {
@@ -8,8 +9,28 @@ datasource db {
 }
 
 model User {
-  id        String   @id @default(uuid())
-  name      String
-  email     String   @unique
-  password  String
+  userId           String   @id @default(uuid())
+  username         String   @unique
+  email            String   @unique
+  password         String // bcrypt hash, never the plain password
+  realName         String
+  userImageId      String? // ID of the profile image in whatever image storage you pick
+  about            String?
+  refreshTokenHash String? // SHA-256 of the current refresh token; null when logged out
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  posts Post[]
+}
+
+model Post {
+  postId    String   @id @default(uuid())
+  content   String
+  authorId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  author User @relation(fields: [authorId], references: [userId], onDelete: Cascade)
+
+  @@index([authorId])
 }
