@@ -1,0 +1,52 @@
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { onSessionExpired } from '../../shared/api/client';
+import { authApi } from './api';
+import type { LoginInput, RegisterInput, User } from './types';
+
+type AuthContextValue = {
+  user: User | null;
+  // 'loading' until we know whether the browser already has a session.
+  status: 'loading' | 'ready';
+  login: (input: LoginInput) => Promise<void>;
+  register: (input: RegisterInput) => Promise<void>;
+  logout: () => Promise<void>;
+};
+
+const AuthContext = createContext<AuthContextValue | null>(null);
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<User | null>(null);
+  const [status, setStatus] = useState<'loading' | 'ready'>('loading');
+
+  useEffect(() => {
+    onSessionExpired(() => setUser(null));
+    authApi
+      .me()
+      .then(setUser)
+      .catch(() => setUser(null))
+      .finally(() => setStatus('ready'));
+  }, []);
+
+  const value = useMemo<AuthContextValue>(
+    () => ({
+      user,
+      status,
+      login: async (input) => setUser(await authApi.login(input)),
+      register: async (input) => setUser(await authApi.register(input)),
+      // Log out locally even if the server can't be reached.
+      logout: async () => {
+        await authApi.logout().catch(() => {});
+        setUser(null);
+      },
+    }),
+    [user, status],
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth(): AuthContextValue {
+  const context = useContext(AuthContext);
+  if (!context) throw new Error('useAuth must be used inside <AuthProvider>');
+  return context;
+}

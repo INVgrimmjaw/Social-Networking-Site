@@ -1,0 +1,18 @@
+.error {
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent);
+  border-radius: var(--radius-sm);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 0.875rem;
+}
+
+.message {
+  font-weight: 600;
+}
+
+.list {
+  margin-top: 4px;
+  padding-left: 18px;
+  list-style: disc;
+}

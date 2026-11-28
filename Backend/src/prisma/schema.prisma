@@ -23,14 +23,44 @@ model User {
   posts Post[]
 }
 
+model Company {
+  companyId      String   @id @default(uuid())
+  name           String // shown to users: the first spelling someone typed
+  normalizedName String   @unique // lowercase with single spaces, used to match "Google" and "google"
+  createdAt      DateTime @default(now())
+
+  contents Content[]
+}
+
 model Post {
   postId    String   @id @default(uuid())
-  content   String
   authorId  String
+  contentId String   @unique
+  likes     Int      @default(0)
+  saves     Int      @default(0)
+  reports   Int      @default(0)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  author User @relation(fields: [authorId], references: [userId], onDelete: Cascade)
+  author  User    @relation(fields: [authorId], references: [userId], onDelete: Cascade)
+  content Content @relation(fields: [contentId], references: [contentId], onDelete: Cascade)
 
   @@index([authorId])
+  @@index([createdAt, postId]) // the feed's newest-first order
+}
+
+model Content {
+  contentId       String   @id @default(uuid())
+  companyId       String
+  hiringMethod    String // one of HIRING_METHODS in modules/posts/posts.options.ts
+  appliedThrough  String // one of APPLIED_THROUGH in modules/posts/posts.options.ts
+  searchStartDate DateTime @db.Date
+  searchEndDate   DateTime @db.Date
+  role            String
+  otherDetails    Json     @default("{}") // open-ended extra fields; shape checked in posts.validators.ts
+
+  company Company @relation(fields: [companyId], references: [companyId])
+  post    Post?
+
+  @@index([companyId])
 }

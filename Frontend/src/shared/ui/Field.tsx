@@ -1,0 +1,62 @@
+import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react';
+import styles from './Field.module.css';
+
+type ShellProps = { id: string; label: string; hint?: ReactNode; children: ReactNode };
+
+function FieldShell({ id, label, hint, children }: ShellProps) {
+  return (
+    <div className={styles.field}>
+      <label className={styles.label} htmlFor={id}>
+        {label}
+      </label>
+      {children}
+      {hint && (
+        <p className={styles.hint} id={`${id}-hint`}>
+          {hint}
+        </p>
+      )}
+    </div>
+  );
+}
+
+type TextFieldProps = InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: ReactNode };
+
+export function TextField({ label, hint, id, ...input }: TextFieldProps) {
+  const autoId = useId();
+  const fieldId = id ?? autoId;
+  return (
+    <FieldShell id={fieldId} label={label} hint={hint}>
+      <input id={fieldId} className={styles.control} aria-describedby={hint ? `${fieldId}-hint` : undefined} {...input} />
+    </FieldShell>
+  );
+}
+
+export type Option = { value: string; label: string };
+
+type SelectFieldProps = SelectHTMLAttributes<HTMLSelectElement> & {
+  label: string;
+  hint?: ReactNode;
+  options: readonly Option[];
+  placeholder?: string;
+};
+
+export function SelectField({ label, hint, id, options, placeholder, ...select }: SelectFieldProps) {
+  const autoId = useId();
+  const fieldId = id ?? autoId;
+  return (
+    <FieldShell id={fieldId} label={label} hint={hint}>
+      <select id={fieldId} className={styles.control} aria-describedby={hint ? `${fieldId}-hint` : undefined} {...select}>
+        {placeholder && (
+          <option value="" disabled>
+            {placeholder}
+          </option>
+        )}
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </FieldShell>
+  );
+}

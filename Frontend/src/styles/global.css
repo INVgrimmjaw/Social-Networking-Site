@@ -1,0 +1,104 @@
+/* Design tokens. Every color, radius and shadow in the app comes from here. */
+:root {
+  color-scheme: light dark;
+
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --surface-muted: #f0f2f5;
+  --border: #e3e6ea;
+  --border-strong: #cdd2d9;
+  --text: #14171c;
+  --text-muted: #5b6573;
+  --accent: #0f766e;
+  --accent-hover: #0b5f58;
+  --accent-soft: #e2f3f0;
+  --accent-soft-text: #0b5f58;
+  --accent-text: #ffffff;
+  --danger: #b42318;
+  --danger-soft: #fdf0ef;
+  --focus-ring: 0 0 0 3px rgb(15 118 110 / 0.25);
+
+  --radius: 14px;
+  --radius-sm: 9px;
+  --shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.06);
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1015;
+    --surface: #151a21;
+    --surface-muted: #1c222b;
+    --border: #262d37;
+    --border-strong: #38414d;
+    --text: #e8ecf1;
+    --text-muted: #9aa4b2;
+    --accent: #2fb4a4;
+    --accent-hover: #46c7b7;
+    --accent-soft: rgb(47 180 164 / 0.14);
+    --accent-soft-text: #74d8ca;
+    --accent-text: #052421;
+    --danger: #f97066;
+    --danger-soft: rgb(249 112 102 / 0.12);
+    --focus-ring: 0 0 0 3px rgb(47 180 164 / 0.35);
+    --shadow: none;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+dl,
+dd {
+  margin: 0;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}

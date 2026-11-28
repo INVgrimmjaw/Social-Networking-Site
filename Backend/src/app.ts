@@ -1,14 +1,22 @@
 import cookieParser from 'cookie-parser';
 import express from 'express';
-import { errorHandler, notFound } from './middlewares/error.middleware';
-import routes from './routes';
+import { authModule } from './modules/auth';
+import { feedModule } from './modules/feed';
+import { postsModule } from './modules/posts';
+import { errorHandler, notFound } from './shared/middlewares/error.middleware';
+
+// Each feature lives in src/modules/<name> and is plugged in here.
+// To add, remove or replace a feature, change this list.
+const modules = [authModule, postsModule, feedModule];
 
 const app = express();
 
 app.use(express.json());
 app.use(cookieParser());
 
-app.use('/api', routes);
+for (const { basePath, router } of modules) {
+  app.use(basePath, router);
+}
 
 app.use(notFound);
 app.use(errorHandler);

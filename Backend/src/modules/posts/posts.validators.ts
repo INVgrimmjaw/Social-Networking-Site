@@ -1,0 +1,39 @@
+import { z } from 'zod';
+import { APPLIED_THROUGH, HIRING_METHODS } from './posts.options';
+
+// "Other details" is open-ended for now: up to 30 named fields holding text, numbers,
+// true/false or lists of text. Tighten this schema once you decide the real fields.
+// It's stored as JSON, so changing it needs no database migration.
+const otherDetailsSchema = z
+  .record(
+    z.string().min(1).max(50),
+    z.union([z.string().max(1000), z.number(), z.boolean(), z.array(z.string().max(200)).max(50)]),
+    { error: 'Other details must be an object of named fields' },
+  )
+  .refine((details) => Object.keys(details).length <= 30, 'Other details can have at most 30 fields');
+
+// One day of slack past today (UTC), so users in time zones ahead of UTC can enter their local today.
+const latestAllowedDate = () => new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+
+export const createPostSchema = z
+  .object({
+    companyName: z
+      .string({ error: 'Company name is required' })
+      .trim()
+      .min(1, 'Company name is required')
+      .max(100, 'Company name must be at most 100 characters'),
+    role: z
+      .string({ error: 'Role is required' })
+      .trim()
+      .min(1, 'Role is required')
+      .max(100, 'Role must be at most 100 characters'),
+    hiringMethod: z.enum(HIRING_METHODS, { error: `Hiring method must be one of: ${HIRING_METHODS.join(', ')}` }),
+    appliedThrough: z.enum(APPLIED_THROUGH, { error: `Applied through must be one of: ${APPLIED_THROUGH.join(', ')}` }),
+    searchStartDate: z.iso.date({ error: 'Search start date must be a date like 2026-01-31' }),
+    searchEndDate: z.iso.date({ error: 'Search end date must be a date like 2026-01-31' }),
+    otherDetails: otherDetailsSchema.default({}),
+  })
+  .refine((post) => post.searchEndDate >= post.searchStartDate, 'Search end date cannot be before the start date')
+  .refine((post) => post.searchEndDate <= latestAllowedDate(), 'Search end date cannot be in the future');
+
+export type CreatePostInput = z.output<typeof createPostSchema>;
