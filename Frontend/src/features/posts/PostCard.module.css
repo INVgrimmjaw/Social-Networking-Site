@@ -58,8 +58,8 @@
   align-items: flex-end;
   padding: 8px 14px;
   border-radius: var(--radius-sm);
-  background: var(--accent-soft);
-  color: var(--accent-soft-text);
+  background: var(--highlight);
+  color: var(--highlight-text);
   line-height: 1.2;
 }
 

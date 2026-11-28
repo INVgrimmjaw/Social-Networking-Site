@@ -108,7 +108,7 @@
   padding: 6px 2px;
   border: 0;
   background: none;
-  color: var(--accent);
+  color: var(--link);
   font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;

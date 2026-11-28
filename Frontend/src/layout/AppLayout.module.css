@@ -11,6 +11,17 @@
   backdrop-filter: blur(10px);
 }
 
+/* The brand's blue-to-yellow line along the bottom of the header. */
+.header::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: var(--brand-gradient);
+  content: '';
+}
+
 .headerInner {
   display: flex;
   max-width: 1040px;

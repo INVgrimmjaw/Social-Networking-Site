@@ -4,7 +4,8 @@
   padding: 48px 20px;
   place-items: center;
   background:
-    radial-gradient(circle at 15% 0%, var(--accent-soft), transparent 45%),
+    radial-gradient(circle at 10% 0%, rgb(59 130 246 / 0.18), transparent 45%),
+    radial-gradient(circle at 95% 100%, rgb(250 204 21 / 0.22), transparent 40%),
     var(--bg);
 }
 
