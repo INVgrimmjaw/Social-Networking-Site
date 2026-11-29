@@ -1,0 +1,18 @@
+.wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Smaller than a normal button, to sit in a post's footer. */
+.wrap .button {
+  height: 32px;
+  padding: 0 12px;
+  gap: 6px;
+  font-size: 0.875rem;
+}
+
+.error {
+  color: var(--danger);
+  font-size: 0.8125rem;
+}

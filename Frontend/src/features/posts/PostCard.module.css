@@ -119,9 +119,16 @@
 .footer {
   display: flex;
   margin-top: 16px;
-  gap: 18px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
   color: var(--text-muted);
   font-size: 0.875rem;
+}
+
+/* The Message button, pushed to the right. */
+.footerEnd {
+  margin-left: auto;
 }
 
 .stat {

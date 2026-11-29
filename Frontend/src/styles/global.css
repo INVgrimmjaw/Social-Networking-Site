@@ -17,11 +17,13 @@
   --accent-text: #ffffff;
   --link: #1d4ed8;
 
-  /* Yellow: highlights (the job-search duration, the logo mark). Always paired with dark text. */
+  /* Yellow: highlights (the job-search duration, unread counts). Always paired with dark text. */
   --highlight: #fcd34d;
   --highlight-text: #3a2a00;
 
   --brand-gradient: linear-gradient(90deg, #1d4ed8 0%, #3b82f6 45%, #facc15 100%);
+  /* The app name in the header and on the login screens. Dark enough to read on white. */
+  --wordmark-gradient: linear-gradient(90deg, #1e3a8a 0%, #1d4ed8 55%, #2563eb 100%);
 
   --danger: #b42318;
   --danger-soft: #fdf0ef;
@@ -53,6 +55,7 @@
     --highlight-text: #2a1f00;
 
     --brand-gradient: linear-gradient(90deg, #2563eb 0%, #60a5fa 45%, #facc15 100%);
+    --wordmark-gradient: linear-gradient(90deg, #93c5fd 0%, #bfdbfe 50%, #facc15 100%);
 
     --danger: #f97066;
     --danger-soft: rgb(249 112 102 / 0.12);

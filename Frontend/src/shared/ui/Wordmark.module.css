@@ -1,0 +1,18 @@
+.wordmark {
+  background: var(--wordmark-gradient);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.medium {
+  font-size: 1.3125rem;
+}
+
+.large {
+  font-size: 2rem;
+}

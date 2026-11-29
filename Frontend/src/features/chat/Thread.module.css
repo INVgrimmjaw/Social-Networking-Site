@@ -1,0 +1,306 @@
+.thread {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  flex-direction: column;
+}
+
+/* Same height as the chat list's header, so their bottom lines meet. */
+.header {
+  display: flex;
+  height: 61px;
+  flex-shrink: 0;
+  padding: 0 16px;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Only on narrow screens, where the chat replaces the list. */
+.back {
+  display: none;
+  width: 36px;
+  height: 36px;
+  margin-left: -8px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+}
+
+.back:hover {
+  background: var(--surface-muted);
+}
+
+.who {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.name {
+  overflow: hidden;
+  font-size: 1rem;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.handle {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+/* position: relative keeps the hidden screen-reader labels inside this scrolling box. */
+.scroller {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  padding: 12px 16px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* The auto margin keeps a short chat at the bottom, next to the message box. */
+.stack {
+  display: flex;
+  margin-top: auto;
+  flex-direction: column;
+}
+
+.center {
+  display: flex;
+  margin: auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.older {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.intro {
+  display: flex;
+  margin: 24px auto 16px;
+  max-width: 340px;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.introName {
+  margin-top: 6px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.introText {
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
+
+.entry {
+  display: flex;
+  flex-direction: column;
+}
+
+.day {
+  display: flex;
+  margin: 18px 0 6px;
+  justify-content: center;
+}
+
+.day span {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.row {
+  display: flex;
+  margin-top: 2px;
+  flex-direction: column;
+}
+
+.first {
+  margin-top: 10px;
+}
+
+.theirs {
+  align-items: flex-start;
+}
+
+.mine {
+  align-items: flex-end;
+}
+
+.bubble {
+  max-width: min(78%, 540px);
+  padding: 8px 13px;
+  border-radius: 18px;
+  background: var(--surface-muted);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.mine .bubble {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+/* Messages in one group share the corners on the sender's side. */
+.theirs:not(.first) .bubble {
+  border-top-left-radius: 6px;
+}
+
+.theirs:not(.last) .bubble {
+  border-bottom-left-radius: 6px;
+}
+
+.mine:not(.first) .bubble {
+  border-top-right-radius: 6px;
+}
+
+.mine:not(.last) .bubble {
+  border-bottom-right-radius: 6px;
+}
+
+.mine .sending {
+  opacity: 0.65;
+}
+
+.mine .failed {
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.meta {
+  margin-top: 3px;
+  padding: 0 6px;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.failedMeta {
+  color: var(--danger);
+}
+
+.textButton {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font-size: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Read out by screen readers (who sent each message), hidden on screen. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.composer {
+  display: flex;
+  flex-shrink: 0;
+  padding: 12px 16px;
+  align-items: flex-end;
+  gap: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.input {
+  min-width: 0;
+  min-height: 42px;
+  flex: 1;
+  padding: 10px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 21px;
+  background: var(--surface);
+  line-height: 1.4;
+  resize: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.input:hover {
+  border-color: var(--text-muted);
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+
+.input::placeholder {
+  color: var(--text-muted);
+  opacity: 0.8;
+}
+
+.count {
+  align-self: center;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.send {
+  display: inline-flex;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-text);
+  cursor: pointer;
+  transition: background-color 0.15s, opacity 0.15s;
+}
+
+.send:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.send:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (max-width: 760px) {
+  .back {
+    display: inline-flex;
+  }
+
+  .scroller {
+    padding: 8px 12px 12px;
+  }
+
+  .composer {
+    padding: 10px 12px;
+  }
+}

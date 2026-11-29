@@ -1,0 +1,220 @@
+/* The left side of the Messages page: the chat list, or the New message search in its place. */
+
+/* Same height as the open chat's header, so their bottom lines meet. */
+.header {
+  display: flex;
+  height: 61px;
+  flex-shrink: 0;
+  padding: 0 10px 0 16px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* With a back button, the title sits right after it instead of across from it. */
+.header > .iconButton:first-child {
+  margin-left: -8px;
+}
+
+.header > .iconButton:first-child + .title {
+  margin-right: auto;
+}
+
+.title {
+  font-size: 1.125rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.header .iconButton {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  padding: 0;
+}
+
+.center {
+  display: flex;
+  margin: auto 0;
+  padding: 24px;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.emptyTitle {
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.hint {
+  max-width: 260px;
+  font-size: 0.9375rem;
+}
+
+.list {
+  min-height: 0;
+  flex: 1;
+  padding: 6px 8px 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.item {
+  display: flex;
+  width: 100%;
+  padding: 10px;
+  align-items: center;
+  gap: 12px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text);
+  font-weight: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.item:hover {
+  background: var(--surface-muted);
+  text-decoration: none;
+}
+
+.item:disabled {
+  cursor: wait;
+}
+
+.itemActive,
+.itemActive:hover {
+  background: var(--accent-soft);
+}
+
+.itemText {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  line-height: 1.3;
+}
+
+.itemTop,
+.itemBottom {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.itemName {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.itemTime {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.preview {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.itemUnread .itemName,
+.itemUnread .preview {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.itemUnread .itemTime {
+  color: var(--link);
+  font-weight: 700;
+}
+
+.unread {
+  display: inline-flex;
+  min-width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  padding: 0 6px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 0.6875rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.searchArea {
+  display: flex;
+  padding: 12px 12px 4px;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* The magnifying glass sits inside the input, over its left padding. */
+.searchBox {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.searchBox > svg {
+  position: absolute;
+  left: 12px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.searchInput {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px 0 36px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  appearance: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.searchInput:hover {
+  border-color: var(--text-muted);
+}
+
+.searchInput:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+
+.searchInput::placeholder {
+  color: var(--text-muted);
+  opacity: 0.8;
+}
+
+.searchHint {
+  padding: 12px 20px;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+
+.searchLoading {
+  display: flex;
+  padding: 20px;
+  justify-content: center;
+  color: var(--text-muted);
+}

@@ -1,5 +1,5 @@
 // Shown in the header, the browser tab and the login screens.
-export const APP_NAME = 'InspiredX';
+export const APP_NAME = 'InspyreX';
 export const APP_TAGLINE = 'Real data on the skills and time it takes to get hired.';
 
 // Where API requests go. In development Vite forwards /api to the backend (see vite.config.ts).

@@ -21,7 +21,9 @@ model User {
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 
-  posts Post[]
+  posts         Post[]
+  conversations ConversationParticipant[]
+  messages      Message[]
 }
 
 model Company {
@@ -64,4 +66,45 @@ model Content {
   post    Post?
 
   @@index([companyId])
+}
+
+// A chat between users. Only one-to-one chats exist for now, but who is in a chat lives in
+// ConversationParticipant, so group chats can be added without changing these tables.
+model Conversation {
+  conversationId String    @id @default(uuid())
+  directKey      String?   @unique // for one-to-one chats: the two userIds sorted and joined by ":", so each pair has one chat
+  lastMessageAt  DateTime? // null until the first message; chats without messages stay out of the chat list
+  createdAt      DateTime  @default(now())
+
+  participants ConversationParticipant[]
+  messages     Message[]
+
+  @@index([lastMessageAt])
+}
+
+model ConversationParticipant {
+  conversationId String
+  userId         String
+  lastReadAt     DateTime @default(now()) // messages created after this are unread for this user
+  joinedAt       DateTime @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [conversationId], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@id([conversationId, userId])
+  @@index([userId])
+}
+
+model Message {
+  messageId      String   @id @default(uuid())
+  conversationId String
+  senderId       String
+  body           String // plain text; the length limit is in modules/chat/chat.options.ts
+  createdAt      DateTime @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [conversationId], onDelete: Cascade)
+  sender       User         @relation(fields: [senderId], references: [userId], onDelete: Cascade)
+
+  @@index([conversationId, createdAt, messageId]) // a chat's messages in order
+  @@index([senderId])
 }

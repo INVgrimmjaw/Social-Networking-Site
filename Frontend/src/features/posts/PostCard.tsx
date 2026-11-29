@@ -1,6 +1,7 @@
 import { Avatar } from '../../shared/ui/Avatar';
 import { Card } from '../../shared/ui/Card';
 import { BookmarkIcon, HeartIcon } from '../../shared/ui/icons';
+import { MessageButton } from '../chat';
 import { formatDay, formatDetailKey, formatDetailValue, searchDuration, timeAgo } from './format';
 import { APPLIED_THROUGH, HIRING_METHODS, labelFor } from './options';
 import styles from './PostCard.module.css';
@@ -72,6 +73,9 @@ export function PostCard({ post }: { post: Post }) {
         </span>
         <span className={styles.stat}>
           <BookmarkIcon /> {post.saves} {post.saves === 1 ? 'save' : 'saves'}
+        </span>
+        <span className={styles.footerEnd}>
+          <MessageButton userId={author.userId} />
         </span>
       </footer>
     </Card>

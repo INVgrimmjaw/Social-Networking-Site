@@ -1,4 +1,6 @@
+/* --header-height is the header's exact height. Full-height pages (Messages) use it to fill the rest of the screen. */
 .shell {
+  --header-height: 64px;
   min-height: 100vh;
 }
 
@@ -6,6 +8,7 @@
   position: sticky;
   top: 0;
   z-index: 10;
+  height: var(--header-height);
   border-bottom: 1px solid var(--border);
   background: color-mix(in srgb, var(--surface) 88%, transparent);
   backdrop-filter: blur(10px);
@@ -25,7 +28,7 @@
 .headerInner {
   display: flex;
   max-width: 1040px;
-  height: 64px;
+  height: 100%;
   margin: 0 auto;
   padding: 0 20px;
   align-items: center;
@@ -36,11 +39,6 @@
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  color: var(--text);
-  font-size: 1.125rem;
-  font-weight: 750;
-  letter-spacing: -0.02em;
 }
 
 .brand:hover {
@@ -56,11 +54,13 @@
 }
 
 .navLink {
+  position: relative;
   display: inline-flex;
   height: 36px;
   padding: 0 12px;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   border-radius: var(--radius-sm);
   color: var(--text-muted);
   font-size: 0.9375rem;
@@ -78,6 +78,23 @@
 .navLinkActive:hover {
   background: var(--accent-soft);
   color: var(--link);
+}
+
+/* How many chats have unread messages. */
+.badge {
+  display: inline-flex;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--highlight);
+  color: var(--highlight-text);
+  font-size: 0.6875rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
 
 .account {
@@ -108,20 +125,29 @@
   font-size: 0.8125rem;
 }
 
-.main {
+.column {
   max-width: 680px;
   margin: 0 auto;
   padding: 28px 20px 64px;
 }
 
+@media (max-width: 760px) {
+  .who {
+    display: none;
+  }
+}
+
 @media (max-width: 560px) {
-  /* Too narrow for one row: the menu moves to a second row, its links splitting the width. */
+  /* Too narrow for one row: the menu moves to a second row as tabs, icon above label. */
+  .shell {
+    --header-height: 100px;
+  }
+
   .headerInner {
-    height: auto;
-    padding-top: 10px;
-    padding-bottom: 8px;
+    padding: 0 12px;
     flex-wrap: wrap;
-    row-gap: 8px;
+    align-content: center;
+    row-gap: 6px;
   }
 
   .nav {
@@ -131,14 +157,20 @@
   }
 
   .navLink {
+    height: 44px;
     flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 0.75rem;
   }
 
-  .who {
-    display: none;
+  .badge {
+    position: absolute;
+    top: 3px;
+    left: calc(50% + 6px);
   }
 
-  .main {
+  .column {
     padding: 20px 12px 48px;
   }
 }

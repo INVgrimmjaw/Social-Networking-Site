@@ -1,0 +1,89 @@
+/* Fills the screen below the header (AppLayout sets --header-height), so only the chat scrolls. */
+.page {
+  max-width: 1040px;
+  height: calc(100vh - var(--header-height));
+  height: calc(100dvh - var(--header-height));
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.panel {
+  display: grid;
+  height: 100%;
+  grid-template-columns: 320px minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.sidebar {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  border-right: 1px solid var(--border);
+}
+
+.chat {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.placeholder {
+  display: flex;
+  margin: auto;
+  padding: 24px;
+  max-width: 380px;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.placeholderIcon {
+  display: inline-flex;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 4px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--link);
+}
+
+.placeholderIcon svg {
+  width: 26px;
+  height: 26px;
+}
+
+.placeholderTitle {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.placeholderText {
+  margin-bottom: 6px;
+  color: var(--text-muted);
+}
+
+/* Narrow screens: edge to edge, and either the list or the open chat. */
+@media (max-width: 760px) {
+  .page {
+    padding: 0;
+  }
+
+  .panel {
+    border-width: 0;
+    border-radius: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sidebar {
+    border-right: none;
+  }
+
+  .showingChat .sidebar,
+  .showingList .chat {
+    display: none;
+  }
+}

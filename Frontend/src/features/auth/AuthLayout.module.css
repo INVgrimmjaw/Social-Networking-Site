@@ -17,18 +17,6 @@
   align-items: center;
 }
 
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.name {
-  font-size: 1.5rem;
-  font-weight: 750;
-  letter-spacing: -0.02em;
-}
-
 .tagline {
   margin-top: 8px;
   color: var(--text-muted);

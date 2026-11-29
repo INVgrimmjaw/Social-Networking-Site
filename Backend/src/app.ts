@@ -1,14 +1,16 @@
 import cookieParser from 'cookie-parser';
 import express from 'express';
 import { authModule } from './modules/auth';
+import { chatModule } from './modules/chat';
 import { exploreModule } from './modules/explore';
 import { feedModule } from './modules/feed';
 import { postsModule } from './modules/posts';
+import { usersModule } from './modules/users';
 import { errorHandler, notFound } from './shared/middlewares/error.middleware';
 
 // Each feature lives in src/modules/<name> and is plugged in here.
 // To add, remove or replace a feature, change this list.
-const modules = [authModule, postsModule, feedModule, exploreModule];
+const modules = [authModule, postsModule, feedModule, exploreModule, usersModule, chatModule];
 
 const app = express();
 
