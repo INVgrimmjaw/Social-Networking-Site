@@ -32,5 +32,13 @@ export const loginSchema = z
   })
   .refine((input) => input.email || input.username, 'Enter your email or username');
 
+// The ID token Google's sign-in button hands the browser (a signed JWT, usually 1-2 KB).
+export const googleLoginSchema = z.object({
+  credential: z
+    .string({ error: 'Google credential is required' })
+    .min(1, 'Google credential is required')
+    .max(10_000, 'Google credential is too long'),
+});
+
 export type RegisterInput = z.output<typeof registerSchema>;
 export type LoginInput = z.output<typeof loginSchema>;

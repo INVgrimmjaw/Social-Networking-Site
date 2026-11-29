@@ -6,6 +6,7 @@ import { FormError } from '../../shared/ui/FormError';
 import { useAuth } from './AuthContext';
 import { AuthLayout } from './AuthLayout';
 import styles from './AuthLayout.module.css';
+import { GoogleSignIn } from './GoogleSignIn';
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -38,6 +39,7 @@ export function LoginPage() {
         </>
       }
     >
+      <GoogleSignIn />
       <form className={styles.form} onSubmit={handleSubmit}>
         <FormError error={error} />
         <TextField

@@ -18,3 +18,8 @@ export type RegisterInput = {
 };
 
 export type LoginInput = ({ email: string } | { username: string }) & { password: string };
+
+// Extra sign-in options the backend has switched on. Mirrors getSignInProviders in auth.service.ts.
+export type AuthProviders = {
+  google: { clientId: string } | null;
+};

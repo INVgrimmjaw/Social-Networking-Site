@@ -30,6 +30,10 @@ export const authRepository: AuthRepository = {
     return db.user.findUnique({ where: { userId } });
   },
 
+  findUserByGoogleId(googleId) {
+    return db.user.findUnique({ where: { googleId } });
+  },
+
   async setRefreshTokenHash(userId, hash) {
     await db.user.update({ where: { userId }, data: { refreshTokenHash: hash } });
   },

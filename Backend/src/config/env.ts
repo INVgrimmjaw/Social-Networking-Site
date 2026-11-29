@@ -33,6 +33,8 @@ export const env = {
   refreshTokenSecret: required('JWT_REFRESH_TOKEN_SECRET'),
   accessTokenTtlMs: duration('ACCESS_TOKEN_EXPIRY'),
   refreshTokenTtlMs: duration('REFRESH_TOKEN_EXPIRY'),
+  // Optional. Without it, "Continue with Google" is switched off.
+  googleClientId: process.env['GOOGLE_CLIENT_ID']?.trim() || null,
 };
 
 // With one shared secret, a refresh token would also be accepted as an access token.

@@ -12,7 +12,8 @@ model User {
   userId           String   @id @default(uuid())
   username         String   @unique
   email            String   @unique
-  password         String // bcrypt hash, never the plain password
+  password         String? // bcrypt hash, never the plain password; null for Google-only accounts
+  googleId         String?  @unique // Google's ID for the account ("sub"), set when it signs in with Google
   realName         String
   userImageId      String? // ID of the profile image in whatever image storage you pick
   about            String?

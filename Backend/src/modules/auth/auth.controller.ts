@@ -3,8 +3,16 @@ import { ApiError } from '../../shared/http/ApiError';
 import { ApiResponse } from '../../shared/http/ApiResponse';
 import { parseInput } from '../../shared/http/validate';
 import { clearauthcookie, setauthcookie } from './auth.cookies';
-import { endSession, getUserById, loginUser, refreshSession, registerUser } from './auth.service';
-import { loginSchema, registerSchema } from './auth.validators';
+import {
+  endSession,
+  getSignInProviders,
+  getUserById,
+  loginUser,
+  loginWithGoogle,
+  refreshSession,
+  registerUser,
+} from './auth.service';
+import { googleLoginSchema, loginSchema, registerSchema } from './auth.validators';
 
 // POST /api/auth/register: creates the account and logs the new user in.
 export const register = async (req: Request, res: Response) => {
@@ -18,6 +26,20 @@ export const login = async (req: Request, res: Response) => {
   const { user, tokens } = await loginUser(parseInput(loginSchema, req.body));
   setauthcookie(res, tokens);
   res.status(200).json(new ApiResponse(200, { user }, 'Logged in'));
+};
+
+// POST /api/auth/google: body { credential } is the ID token from Google's sign-in button.
+// Logs in, creating the account on first sign-in.
+export const google = async (req: Request, res: Response) => {
+  const { credential } = parseInput(googleLoginSchema, req.body);
+  const { user, tokens } = await loginWithGoogle(credential);
+  setauthcookie(res, tokens);
+  res.status(200).json(new ApiResponse(200, { user }, 'Logged in with Google'));
+};
+
+// GET /api/auth/providers: which extra sign-in options are switched on, for the login page.
+export const providers = (_req: Request, res: Response) => {
+  res.status(200).json(new ApiResponse(200, getSignInProviders()));
 };
 
 // POST /api/auth/refresh: trades the refresh token cookie for a fresh pair of tokens.

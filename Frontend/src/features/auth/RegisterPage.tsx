@@ -6,6 +6,7 @@ import { FormError } from '../../shared/ui/FormError';
 import { useAuth } from './AuthContext';
 import { AuthLayout } from './AuthLayout';
 import styles from './AuthLayout.module.css';
+import { GoogleSignIn } from './GoogleSignIn';
 import type { RegisterInput } from './types';
 
 const emptyForm: RegisterInput = { realName: '', username: '', email: '', password: '' };
@@ -42,6 +43,7 @@ export function RegisterPage() {
         </>
       }
     >
+      <GoogleSignIn />
       <form className={styles.form} onSubmit={handleSubmit}>
         <FormError error={error} />
         <TextField

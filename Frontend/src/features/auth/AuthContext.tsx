@@ -8,6 +8,7 @@ type AuthContextValue = {
   // 'loading' until we know whether the browser already has a session.
   status: 'loading' | 'ready';
   login: (input: LoginInput) => Promise<void>;
+  loginWithGoogle: (credential: string) => Promise<void>;
   register: (input: RegisterInput) => Promise<void>;
   logout: () => Promise<void>;
 };
@@ -32,6 +33,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       status,
       login: async (input) => setUser(await authApi.login(input)),
+      loginWithGoogle: async (credential) => setUser(await authApi.loginWithGoogle(credential)),
       register: async (input) => setUser(await authApi.register(input)),
       // Log out locally even if the server can't be reached.
       logout: async () => {
