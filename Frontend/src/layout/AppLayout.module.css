@@ -47,6 +47,39 @@
   text-decoration: none;
 }
 
+/* Sits right after the brand; the auto margin pushes the account to the far right. */
+.nav {
+  display: flex;
+  margin-right: auto;
+  margin-left: 12px;
+  gap: 4px;
+}
+
+.navLink {
+  display: inline-flex;
+  height: 36px;
+  padding: 0 12px;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.navLink:hover {
+  background: var(--surface-muted);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.navLinkActive,
+.navLinkActive:hover {
+  background: var(--accent-soft);
+  color: var(--link);
+}
+
 .account {
   display: flex;
   min-width: 0;
@@ -82,6 +115,25 @@
 }
 
 @media (max-width: 560px) {
+  /* Too narrow for one row: the menu moves to a second row, its links splitting the width. */
+  .headerInner {
+    height: auto;
+    padding-top: 10px;
+    padding-bottom: 8px;
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+
+  .nav {
+    width: 100%;
+    margin: 0;
+    order: 3;
+  }
+
+  .navLink {
+    flex: 1;
+  }
+
   .who {
     display: none;
   }

@@ -1,11 +1,18 @@
 import { useState } from 'react';
-import { Link, Outlet } from 'react-router';
+import { Link, NavLink, Outlet } from 'react-router';
 import { APP_NAME } from '../config';
 import { useAuth } from '../features/auth';
 import { Avatar } from '../shared/ui/Avatar';
 import { Button } from '../shared/ui/Button';
+import { cx } from '../shared/ui/cx';
 import { Logo } from '../shared/ui/Logo';
 import styles from './AppLayout.module.css';
+
+// The pages in the header menu. `end` makes Feed active only on "/" itself, not on every page under it.
+const NAV_ITEMS = [
+  { to: '/', label: 'Feed', end: true },
+  { to: '/explore', label: 'Explore', end: false },
+];
 
 // The frame around every logged-in page: header on top, the page below.
 export function AppLayout() {
@@ -25,6 +32,19 @@ export function AppLayout() {
             <Logo size={28} />
             <span>{APP_NAME}</span>
           </Link>
+
+          <nav className={styles.nav} aria-label="Main">
+            {NAV_ITEMS.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) => cx(styles.navLink, isActive && styles.navLinkActive)}
+              >
+                {item.label}
+              </NavLink>
+            ))}
+          </nav>
 
           {user && (
             <div className={styles.account}>
