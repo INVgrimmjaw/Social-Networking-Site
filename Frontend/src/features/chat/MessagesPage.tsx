@@ -8,6 +8,7 @@ import { FormError } from '../../shared/ui/FormError';
 import { ChatIcon, PenSquareIcon } from '../../shared/ui/icons';
 import { Spinner } from '../../shared/ui/Spinner';
 import { useAuth } from '../auth';
+import { refreshNotificationCount } from '../notifications';
 import { ConversationList } from './ConversationList';
 import styles from './MessagesPage.module.css';
 import { NewMessage } from './NewMessage';
@@ -27,10 +28,12 @@ export function MessagesPage() {
   const [composing, setComposing] = useState(false);
   const { reload } = chats;
 
-  // After a message is sent or read, the list (order, previews, counts) and the header badge catch up.
+  // After a message is sent or read, the list (order, previews, counts) and the header badges catch up.
+  // Reading a chat also clears its notification, so the Notifications badge re-checks too.
   const handleActivity = useCallback(() => {
     void reload();
     refreshUnreadCount();
+    refreshNotificationCount();
   }, [reload]);
 
   function handleStarted(conversation: Conversation) {

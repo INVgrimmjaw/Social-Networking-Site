@@ -21,9 +21,11 @@ model User {
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 
-  posts         Post[]
-  conversations ConversationParticipant[]
-  messages      Message[]
+  posts               Post[]
+  conversations       ConversationParticipant[]
+  messages            Message[]
+  notifications       Notification[]            @relation("NotificationRecipient")
+  notificationsCaused Notification[]            @relation("NotificationActor")
 }
 
 model Company {
@@ -107,4 +109,27 @@ model Message {
 
   @@index([conversationId, createdAt, messageId]) // a chat's messages in order
   @@index([senderId])
+}
+
+// Something a user should know about, listed on their Notifications page. The kinds of
+// notification, and what subjectId and data hold for each, are in modules/notifications/notifications.options.ts.
+model Notification {
+  notificationId String    @id @default(uuid())
+  recipientId    String
+  actorId        String? // who caused it; null for notifications from the app itself
+  type           String // one of NOTIFICATION_TYPES in modules/notifications/notifications.options.ts
+  subjectId      String? // what it's about, such as a conversationId, so opening it can go there
+  data           Json      @default("{}") // details for its type, such as a preview of the latest message
+  eventCount     Int       @default(1) // how many events it stands for, such as "sent you 3 messages"
+  groupKey       String?   @unique // set while unread for types that group events, so each subject has one unread notification
+  readAt         DateTime?
+  occurredAt     DateTime // when its newest event happened; grouping a new event moves it forward
+  createdAt      DateTime  @default(now())
+
+  recipient User  @relation("NotificationRecipient", fields: [recipientId], references: [userId], onDelete: Cascade)
+  actor     User? @relation("NotificationActor", fields: [actorId], references: [userId], onDelete: Cascade)
+
+  @@index([recipientId, occurredAt, notificationId]) // a user's notifications, newest first
+  @@index([recipientId, readAt]) // a user's unread count
+  @@index([actorId])
 }

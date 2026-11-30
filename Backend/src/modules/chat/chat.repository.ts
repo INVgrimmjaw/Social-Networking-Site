@@ -91,6 +91,14 @@ export const chatRepository: ChatRepository = {
     return participant !== null;
   },
 
+  async listParticipantIds(conversationId) {
+    const participants = await db.conversationParticipant.findMany({
+      where: { conversationId },
+      select: { userId: true },
+    });
+    return participants.map((participant) => participant.userId);
+  },
+
   async findConversation(conversationId, viewerId) {
     const row = await db.conversation.findFirst({
       where: { conversationId, participants: { some: { userId: viewerId } } },

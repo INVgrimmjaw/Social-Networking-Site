@@ -3,6 +3,7 @@ import { AuthProvider, GuestOnly, LoginPage, RegisterPage, RequireAuth } from '.
 import { MessagesPage } from './features/chat';
 import { ExplorePage } from './features/explore';
 import { FeedPage } from './features/feed';
+import { NotificationsPage } from './features/notifications';
 import { AppLayout, PageColumn } from './layout/AppLayout';
 
 export function App() {
@@ -17,6 +18,7 @@ export function App() {
             <Route element={<PageColumn />}>
               <Route path="/" element={<FeedPage />} />
               <Route path="/explore" element={<ExplorePage />} />
+              <Route path="/notifications" element={<NotificationsPage />} />
             </Route>
             {/* Full width and height. */}
             <Route path="/messages/:conversationId?" element={<MessagesPage />} />

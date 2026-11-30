@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { usePolling } from '../../shared/hooks/usePolling';
 import { chatApi } from './api';
 import { POLL_INTERVAL_MS } from './options';
 import type { Conversation } from './types';
-import { usePolling } from './usePolling';
 
 // The chat list. It re-checks on a timer, and whenever reload() is called (after sending or reading).
 export function useConversations() {

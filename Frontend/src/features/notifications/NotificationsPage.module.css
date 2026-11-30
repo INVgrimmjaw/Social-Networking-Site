@@ -1,0 +1,221 @@
+.page {
+  display: flex;
+  flex-direction: column;
+}
+
+.card {
+  overflow: hidden;
+}
+
+.header {
+  display: flex;
+  min-height: 61px;
+  padding: 10px 12px 10px 20px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.title {
+  font-size: 1.25rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.header .markAll {
+  height: 36px;
+  padding: 0 12px;
+  color: var(--link);
+  font-size: 0.875rem;
+}
+
+.notice {
+  padding: 12px 20px 0;
+}
+
+.center {
+  display: flex;
+  padding: 40px 24px;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.emptyIcon {
+  display: inline-flex;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 4px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--link);
+}
+
+.emptyIcon svg {
+  width: 26px;
+  height: 26px;
+}
+
+.emptyTitle {
+  color: var(--text);
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.emptyText {
+  max-width: 320px;
+}
+
+.list > li + li {
+  border-top: 1px solid var(--border);
+}
+
+.item {
+  display: flex;
+  width: 100%;
+  padding: 14px 20px;
+  align-items: flex-start;
+  gap: 14px;
+  border: none;
+  background: none;
+  color: var(--text);
+  font-weight: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.item:hover {
+  background: var(--surface-muted);
+  text-decoration: none;
+}
+
+.unread {
+  background: color-mix(in srgb, var(--accent-soft) 70%, transparent);
+}
+
+.unread:hover {
+  background: var(--accent-soft);
+}
+
+/* The avatar, with a small badge that says what kind of notification it is. */
+.picture {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.appPicture {
+  display: inline-flex;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--link);
+}
+
+.kind {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.kind svg {
+  width: 11px;
+  height: 11px;
+}
+
+.body {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.4;
+}
+
+.text {
+  overflow-wrap: anywhere;
+}
+
+.text strong {
+  font-weight: 700;
+}
+
+.detail {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.time {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+.unread .time {
+  color: var(--link);
+  font-weight: 600;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  margin-top: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* Read out by screen readers, hidden on screen. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.end {
+  margin-top: 24px;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+@media (max-width: 560px) {
+  .header {
+    padding-left: 16px;
+  }
+
+  .item {
+    padding: 12px 16px;
+  }
+}

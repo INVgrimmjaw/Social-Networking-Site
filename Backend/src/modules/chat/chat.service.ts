@@ -1,6 +1,7 @@
 import { ApiError } from '../../shared/http/ApiError';
+import { markNotificationsReadAbout, notify } from '../notifications';
 import { findUserSummary } from '../users';
-import { CONVERSATION_LIST_LIMIT } from './chat.options';
+import { CONVERSATION_LIST_LIMIT, NOTIFICATION_PREVIEW_LENGTH } from './chat.options';
 import { chatRepository } from './chat.repository';
 import type { ConversationView, MessagePage, MessageQuery, MessageView } from './chat.types';
 
@@ -33,16 +34,47 @@ export const listMessages = async (viewerId: string, query: MessageQuery): Promi
   return chatRepository.listMessages(query);
 };
 
-export const sendMessage = async (senderId: string, conversationId: string, body: string): Promise<MessageView> => {
-  await requireParticipant(conversationId, senderId);
-  return chatRepository.createMessage({ conversationId, senderId, body });
+// The start of a message for its notification, cut at a whole character (Array.from keeps emoji intact).
+const previewOf = (body: string) => {
+  const characters = Array.from(body);
+  return characters.length > NOTIFICATION_PREVIEW_LENGTH
+    ? `${characters.slice(0, NOTIFICATION_PREVIEW_LENGTH - 1).join('')}…`
+    : body;
 };
 
+// Everyone else in the chat gets a notification. The sender's own notification about this chat
+// is cleared, because replying means they've read it.
+async function notifyAboutMessage(message: MessageView) {
+  const { conversationId, senderId } = message;
+  const participantIds = await chatRepository.listParticipantIds(conversationId);
+  await Promise.all([
+    ...participantIds.map((recipientId) =>
+      notify({
+        recipientId,
+        actorId: senderId,
+        type: 'new_message',
+        subjectId: conversationId,
+        data: { preview: previewOf(message.body) },
+      }),
+    ),
+    markNotificationsReadAbout({ recipientId: senderId, type: 'new_message', subjectId: conversationId }),
+  ]);
+}
+
+export const sendMessage = async (senderId: string, conversationId: string, body: string): Promise<MessageView> => {
+  await requireParticipant(conversationId, senderId);
+  const message = await chatRepository.createMessage({ conversationId, senderId, body });
+  await notifyAboutMessage(message);
+  return message;
+};
+
+// Reading a chat also clears the notification about it.
 export const markRead = async (userId: string, conversationId: string, messageId: string): Promise<void> => {
   await requireParticipant(conversationId, userId);
   if (!(await chatRepository.markRead({ conversationId, userId, messageId }))) {
     throw new ApiError(404, 'Message not found');
   }
+  await markNotificationsReadAbout({ recipientId: userId, type: 'new_message', subjectId: conversationId });
 };
 
 export const countUnreadConversations = (userId: string): Promise<number> =>

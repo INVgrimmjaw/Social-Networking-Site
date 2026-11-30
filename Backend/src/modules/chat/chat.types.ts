@@ -38,6 +38,7 @@ export interface ChatRepository {
   // Returns the one-to-one chat between the two users, creating it if they have none.
   findOrCreateDirect(userIds: [string, string]): Promise<string>;
   isParticipant(conversationId: string, userId: string): Promise<boolean>;
+  listParticipantIds(conversationId: string): Promise<string[]>;
   findConversation(conversationId: string, viewerId: string): Promise<ConversationView | null>;
   // Chats that have at least one message, newest message first.
   listConversations(viewerId: string, limit: number): Promise<ConversationView[]>;

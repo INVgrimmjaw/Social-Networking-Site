@@ -2,27 +2,33 @@ import { useState, type ReactNode } from 'react';
 import { Link, NavLink, Outlet } from 'react-router';
 import { useAuth } from '../features/auth';
 import { useUnreadCount } from '../features/chat';
+import { useUnreadNotificationCount } from '../features/notifications';
 import { Avatar } from '../shared/ui/Avatar';
 import { Button } from '../shared/ui/Button';
 import { cx } from '../shared/ui/cx';
-import { ChatIcon, CompassIcon, HomeIcon } from '../shared/ui/icons';
+import { BellIcon, ChatIcon, CompassIcon, HomeIcon } from '../shared/ui/icons';
 import { Wordmark } from '../shared/ui/Wordmark';
 import styles from './AppLayout.module.css';
 
-type NavItem = { to: string; label: string; icon: ReactNode; end: boolean; showsUnread?: boolean };
+type Badge = 'unreadChats' | 'unreadNotifications';
+type NavItem = { to: string; label: string; icon: ReactNode; end: boolean; badge?: Badge };
 
 // The pages in the header menu. `end` makes Feed active only on "/" itself, not on every page under it.
-// `showsUnread` puts the number of chats with unread messages next to the link.
+// `badge` puts a count next to the link: chats with unread messages, or unread notifications.
 const NAV_ITEMS: NavItem[] = [
   { to: '/', label: 'Feed', icon: <HomeIcon />, end: true },
   { to: '/explore', label: 'Explore', icon: <CompassIcon />, end: false },
-  { to: '/messages', label: 'Messages', icon: <ChatIcon />, end: false, showsUnread: true },
+  { to: '/messages', label: 'Messages', icon: <ChatIcon />, end: false, badge: 'unreadChats' },
+  { to: '/notifications', label: 'Notifications', icon: <BellIcon />, end: false, badge: 'unreadNotifications' },
 ];
 
 // The frame around every logged-in page: header on top, the page below.
 export function AppLayout() {
   const { user, logout } = useAuth();
-  const unreadChats = useUnreadCount();
+  const badges: Record<Badge, number> = {
+    unreadChats: useUnreadCount(),
+    unreadNotifications: useUnreadNotificationCount(),
+  };
   const [loggingOut, setLoggingOut] = useState(false);
 
   async function handleLogout() {
@@ -40,7 +46,7 @@ export function AppLayout() {
 
           <nav className={styles.nav} aria-label="Main">
             {NAV_ITEMS.map((item) => {
-              const unread = item.showsUnread ? unreadChats : 0;
+              const unread = item.badge ? badges[item.badge] : 0;
               return (
                 <NavLink
                   key={item.to}

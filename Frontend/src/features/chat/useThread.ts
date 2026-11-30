@@ -1,8 +1,8 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { usePolling } from '../../shared/hooks/usePolling';
 import { chatApi } from './api';
 import { MESSAGE_PAGE_SIZE, POLL_INTERVAL_MS } from './options';
 import type { Message, PendingMessage } from './types';
-import { usePolling } from './usePolling';
 
 // Each check for new messages also asks again for this many messages it already has. A message
 // saved a moment before another can reach the database a moment after it; asking from a little
