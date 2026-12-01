@@ -5,6 +5,7 @@ import { AuthorAvatar } from './AuthorAvatar';
 import { formatDay, formatDetailKey, formatDetailValue, searchDuration } from './format';
 import { hiringMethodText } from './options';
 import styles from './StoryCard.module.css';
+import { StoryText } from './StoryText';
 import type { Post } from './types';
 
 type Props = {
@@ -14,7 +15,7 @@ type Props = {
 };
 
 // A post in brief, for grids of stories (the landing and stories pages): who and when, the role and
-// company, how long the search took and how, the start of their story, a few details, and the cheers.
+// company, how long the search took and how, their story (folded), a few details, and the cheers.
 // PostCard shows everything.
 export function StoryCard({ post, details: detailsShown = 3, className }: Props) {
   const { author, content } = post;
@@ -39,8 +40,8 @@ export function StoryCard({ post, details: detailsShown = 3, className }: Props)
       <span className={styles.tag}>{hiringMethodText(content)}</span>
       <h3 className={styles.title}>{content.role}</h3>
       <p className={styles.company}>{content.company.name}</p>
-      {/* The start of their story; the whole of it is on the post itself. */}
-      {content.story && <p className={styles.excerpt}>{content.story}</p>}
+      {/* The first lines of their story, with Read more for the rest. */}
+      {content.story && <StoryText story={content.story} lines={3} compact />}
 
       <dl className={styles.facts}>
         <div>

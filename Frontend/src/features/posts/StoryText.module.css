@@ -9,12 +9,12 @@
   overflow-wrap: anywhere;
 }
 
-/* The first lines only, until "Read more". */
+/* The first lines only (--lines, set by the component), until "Read more". */
 .folded {
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 6;
+  -webkit-line-clamp: var(--lines);
 }
 
 .toggle {
@@ -34,4 +34,21 @@
 .toggle:hover {
   background: var(--accent-soft);
   box-shadow: var(--hover-glow);
+}
+
+/* On story cards: smaller, softer text, to sit with the card's other lines. */
+.compact {
+  margin-top: 12px;
+}
+
+.compact .text {
+  color: #3c4842;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.compact .toggle {
+  margin-top: 4px;
+  color: #1f6b3a;
+  font-size: 13px;
 }
