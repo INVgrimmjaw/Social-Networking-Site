@@ -1,3 +1,4 @@
+import type { RateLimit } from '../../shared/http/rateLimit';
 import type { PostSearchField } from '../posts';
 
 // The "search in" choices on the Explore page, and the parts of a post each one looks in
@@ -14,3 +15,8 @@ export const FIELDS_BY_SCOPE: Record<SearchScope, PostSearchField[]> = {
   user: ['author'],
   words: ['content'],
 };
+
+// Per logged-in user. A search is one of the heavier queries, so it's capped well above normal browsing.
+export const EXPLORE_RATE_LIMITS = {
+  search: { name: 'explore-search', max: 120, windowMs: 60_000, key: 'user' },
+} satisfies Record<string, RateLimit>;

@@ -1,3 +1,5 @@
+import type { RateLimit } from '../../shared/http/rateLimit';
+
 // The allowed values for a post's hiring method. Edit the list here: values are stored
 // as plain text, so adding or removing one needs no database migration.
 // Removing a value only stops new posts from using it; existing posts keep theirs.
@@ -23,3 +25,8 @@ export const STORY_MAX_CHARACTERS = 20_000;
 
 // How many images one post can have. The frontend mirrors it in Frontend/src/features/posts/options.ts.
 export const POST_IMAGE_LIMIT = 4;
+
+// Per logged-in user. Far above anyone sharing their own stories, low enough to stop a spam script.
+export const POST_RATE_LIMITS = {
+  create: { name: 'posts-create', max: 30, windowMs: 60 * 60_000, key: 'user' },
+} satisfies Record<string, RateLimit>;

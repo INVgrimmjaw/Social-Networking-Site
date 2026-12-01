@@ -2,6 +2,7 @@
 // Run it from Backend/ with `npm run seed:stories`. Running it again replaces the example stories
 // with what stories.ts says now; nobody else's posts are touched.
 import { findOrCreateCompany } from '../../modules/companies';
+import { buildSearchText } from '../../modules/posts';
 import { db } from '../db';
 import { SEED_AUTHOR, SEED_STORIES } from './stories';
 
@@ -34,6 +35,13 @@ async function seedStories() {
             hiringMethod: story.hiringMethod,
             hiringMethodOther: story.hiringMethodOther ?? null,
             story: story.story ?? null,
+            searchText: buildSearchText({
+              role: story.role,
+              hiringMethod: story.hiringMethod,
+              hiringMethodOther: story.hiringMethodOther ?? null,
+              story: story.story ?? null,
+              otherDetails: story.otherDetails,
+            }),
             searchStartDate: new Date(story.searchStartDate),
             searchEndDate: new Date(story.searchEndDate),
             otherDetails: story.otherDetails,

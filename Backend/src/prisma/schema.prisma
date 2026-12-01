@@ -75,6 +75,7 @@ model Post {
 
   @@index([authorId])
   @@index([createdAt, postId]) // the feed's newest-first order
+  @@index([isAnonymous, createdAt, postId]) // the public feed: anonymous stories, newest first
 }
 
 // The images in a post, in order. The most a post can have is in modules/posts/posts.options.ts.
@@ -117,6 +118,7 @@ model Content {
   searchEndDate     DateTime @db.Date
   role              String
   story             String? // the author's whole story in their own words; word limit in modules/posts/posts.options.ts
+  searchText        String   @default("") // lowercase words Explore searches (role, hiring method, story, details); see posts.search.ts
   otherDetails      Json     @default("{}") // open-ended extra fields; shape checked in posts.validators.ts
 
   company Company @relation(fields: [companyId], references: [companyId])

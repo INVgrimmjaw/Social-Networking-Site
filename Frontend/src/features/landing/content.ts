@@ -11,12 +11,12 @@ export const HERO = {
   badge: '1,240 stories shared this month',
   titleLines: ['Every hard-won', 'story', 'deserves a'], // followed by the gold titleAccent
   titleAccent: 'stage.',
-  text: `Months of applications, rejections and interview rounds — and then the offer letter. ${APP_NAME} is where developers, designers and data folks celebrate landing their tech job, and show the next job-seeker the path that worked.`,
+  text: `Months of applications, rejections and interview rounds — and then the yes. ${APP_NAME} is where people share the story of how they got there, and cheer each other on so the next person finds their way too.`,
   primary: { label: 'Share your story', href: '/register' },
   secondary: { label: 'Explore stories', href: '#stories' },
   proof: {
-    title: 'Join 85,000+ tech job-seekers',
-    text: 'who turned rejections into offer letters',
+    title: 'Join people who never gave up',
+    text: 'and share the stories behind their wins',
     people: [
       { initials: 'PK', tone: 'gold' },
       { initials: 'SR', tone: 'silver' },
@@ -31,19 +31,19 @@ export const HERO = {
 
 export const HOW_IT_WORKS = {
   eyebrow: 'How it works',
-  titleLines: ['Three steps from', 'offer letter to inspiration.'],
+  titleLines: ['Three steps from', 'your story to someone’s inspiration.'],
   steps: [
     {
       title: 'Share your story',
       text: 'Post your role, company and the real journey — how many applications, rounds and months it took.',
     },
     {
-      title: 'Get verified as a hire',
-      text: 'Upload your offer letter (we hide the salary) to earn the gold Verified Hire badge and climb the wall.',
+      title: 'Find your people',
+      text: 'Follow people whose journeys speak to you, and message them once they accept.',
     },
     {
       title: 'Pay it forward',
-      text: 'Share the prep plan, resources and referrals that worked, so the next job-seeker gets there faster.',
+      text: 'Share the prep plan, resources and referrals that worked, so the next person gets there faster.',
     },
   ],
 };
@@ -59,7 +59,7 @@ export const STORIES = {
 };
 
 export const JOIN = {
-  titleLines: ['Your offer letter could be the reason', 'someone'], // followed by the gold titleAccent
+  titleLines: ['Your story could be the reason', 'someone'], // followed by the gold titleAccent
   titleAccent: 'doesn’t give up.',
   text: 'Still searching? Every story here started with rejections. Already hired? Share how you did it.',
   primary: { label: 'Share your story — it’s free', href: '/register' },

@@ -1,3 +1,5 @@
+import type { RateLimit } from '../../shared/http/rateLimit';
+
 // The image formats people can upload. A file's format is read from the bytes it starts with, never
 // from its name or the type the browser reports, so videos, PDFs, SVGs and everything else are refused.
 // To accept another format: add it here, give it encoder settings in images.processing.ts (sharp must
@@ -41,3 +43,8 @@ export const MAX_DIMENSION = 2560;
 
 // For formats that lose some detail when saved (JPEG and WebP): 1 to 100, higher looks better but is bigger.
 export const OUTPUT_QUALITY = 85;
+
+// Per logged-in user: each upload costs disk space and image processing time.
+export const IMAGE_RATE_LIMITS = {
+  upload: { name: 'images-upload', max: 60, windowMs: 60 * 60_000, key: 'user' },
+} satisfies Record<string, RateLimit>;

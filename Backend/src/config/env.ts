@@ -38,7 +38,24 @@ export const env = {
   googleClientId: process.env['GOOGLE_CLIENT_ID']?.trim() || null,
   // Optional. The folder uploaded files are kept in, relative to Backend/ unless absolute. Defaults to Backend/uploads.
   uploadsDir: path.resolve(process.env['UPLOADS_DIR']?.trim() || 'uploads'),
+
+  // ---- Production settings (all optional)
+  // How many proxies (load balancer, host's router) sit in front of the app, so req.ip is the visitor's
+  // address and not the proxy's. Rate limits depend on it. 0 when the app is reached directly.
+  trustProxy: Number(process.env['TRUST_PROXY'] ?? 0),
+  // "off" turns rate limits off (for automated tests that sign up many users from one address). Never in production.
+  rateLimits: process.env['RATE_LIMITS']?.trim() !== 'off',
+  // The built frontend (Frontend/dist) to serve from the same address as the API. Served only if the folder exists.
+  frontendDir: path.resolve(process.env['FRONTEND_DIR']?.trim() || '../Frontend/dist'),
+  // How many database connections the app keeps open at most.
+  databasePoolSize: Number(process.env['DATABASE_POOL_SIZE'] ?? 10),
+  // One log line per request (method, path, status, time). On by default in production.
+  logRequests: (process.env['LOG_REQUESTS']?.trim() ?? (process.env['NODE_ENV'] === 'production' ? 'on' : 'off')) === 'on',
 };
+
+if (!Number.isInteger(env.trustProxy) || env.trustProxy < 0) problems.push('TRUST_PROXY must be a whole number, such as 1.');
+if (!Number.isInteger(env.databasePoolSize) || env.databasePoolSize < 1) problems.push('DATABASE_POOL_SIZE must be a whole number of at least 1.');
+if (env.isProduction && !env.rateLimits) problems.push('RATE_LIMITS=off is only for tests; remove it in production.');
 
 // With one shared secret, a refresh token would also be accepted as an access token.
 if (env.accessTokenSecret && env.accessTokenSecret === env.refreshTokenSecret) {

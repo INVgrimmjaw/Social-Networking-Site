@@ -1,5 +1,6 @@
 import { Prisma } from '../../generated/prisma/client';
 import { db } from '../../prisma/db';
+import { buildSearchText } from './posts.search';
 import type { PostSearchField, PostView, PostsRepository } from './posts.types';
 
 // Everything a PostView needs, fetched in the same query as the post.
@@ -44,13 +45,9 @@ const fieldContains: Record<PostSearchField, (pattern: string) => Prisma.Sql> = 
   // An anonymous post never matches its author's name, or searching a name would reveal their anonymous posts.
   author: (pattern) =>
     Prisma.sql`(NOT p."isAnonymous" AND (u."username" ILIKE ${pattern} OR u."realName" ILIKE ${pattern}))`,
-  content: (pattern) => Prisma.sql`(
-    c."role" ILIKE ${pattern}
-    OR c."hiringMethod" ILIKE ${pattern}
-    OR c."hiringMethodOther" ILIKE ${pattern}
-    OR c."story" ILIKE ${pattern}
-    OR EXISTS (SELECT 1 FROM jsonb_each_text(c."otherDetails") AS detail WHERE detail.value ILIKE ${pattern})
-  )`,
+  // The role, hiring method, "Please specify", story and detail values, prepared as one lowercase column
+  // when the post was created (posts.search.ts), so a plain LIKE on a lowercase pattern is enough.
+  content: (pattern) => Prisma.sql`c."searchText" LIKE ${pattern.toLowerCase()}`,
 };
 
 // The only file in the posts module that talks to the database.
@@ -66,6 +63,7 @@ export const postsRepository: PostsRepository = {
           content: {
             create: {
               ...fields,
+              searchText: buildSearchText({ ...fields, otherDetails }),
               company: { connect: { companyId } },
               searchStartDate: new Date(searchStartDate),
               searchEndDate: new Date(searchEndDate),

@@ -59,11 +59,10 @@ const previewOf = (body: string) => {
 
 // Everyone else in the chat gets a notification. The sender's own notification about this chat
 // is cleared, because replying means they've read it.
-async function notifyAboutMessage(message: MessageView) {
+async function notifyAboutMessage(message: MessageView, recipientIds: string[]) {
   const { conversationId, senderId } = message;
-  const participantIds = await chatRepository.listParticipantIds(conversationId);
   await Promise.all([
-    ...participantIds.map((recipientId) =>
+    ...recipientIds.map((recipientId) =>
       notify({
         recipientId,
         actorId: senderId,
@@ -77,12 +76,14 @@ async function notifyAboutMessage(message: MessageView) {
 }
 
 export const sendMessage = async (senderId: string, conversationId: string, body: string): Promise<MessageView> => {
-  await requireParticipant(conversationId, senderId);
-  const recipientIds = (await chatRepository.listParticipantIds(conversationId)).filter((id) => id !== senderId);
+  // One lookup answers both "is the sender in this chat?" and "who else gets it?".
+  const participantIds = await chatRepository.listParticipantIds(conversationId);
+  if (!participantIds.includes(senderId)) throw conversationNotFound();
+  const recipientIds = participantIds.filter((id) => id !== senderId);
   const allowed = await whoCanBeMessagedBy(senderId, recipientIds);
   if (!recipientIds.every((id) => allowed.has(id))) throw notAllowedToMessage();
   const message = await chatRepository.createMessage({ conversationId, senderId, body });
-  await notifyAboutMessage(message);
+  await notifyAboutMessage(message, recipientIds);
   return message;
 };
 

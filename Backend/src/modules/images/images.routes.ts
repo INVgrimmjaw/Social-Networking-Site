@@ -1,8 +1,9 @@
 import express, { Router, type RequestHandler } from 'express';
 import { ApiError } from '../../shared/http/ApiError';
+import { rateLimit } from '../../shared/http/rateLimit';
 import { requireAuth } from '../auth';
 import { show, upload } from './images.controller';
-import { MAX_UPLOAD_BYTES } from './images.options';
+import { IMAGE_RATE_LIMITS, MAX_UPLOAD_BYTES } from './images.options';
 
 // Reads the upload into req.body as raw bytes, whatever Content-Type it was sent with: the content is
 // checked later, not the label. An upload over the limit is refused with a readable message.
@@ -19,7 +20,7 @@ const readUpload: RequestHandler = (req, res, next) => {
 
 const router = Router();
 
-router.post('/', requireAuth, readUpload, upload);
+router.post('/', requireAuth, rateLimit(IMAGE_RATE_LIMITS.upload), readUpload, upload);
 router.get('/:imageId', show);
 
 export default router;

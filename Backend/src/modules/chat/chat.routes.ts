@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { rateLimit } from '../../shared/http/rateLimit';
 import { requireAuth } from '../auth';
 import {
   getConversation,
@@ -9,6 +10,7 @@ import {
   startConversation,
   unread,
 } from './chat.controller';
+import { CHAT_RATE_LIMITS } from './chat.options';
 
 const router = Router();
 
@@ -16,10 +18,10 @@ const router = Router();
 router.use(requireAuth);
 
 router.get('/conversations', listConversations);
-router.post('/conversations', startConversation);
+router.post('/conversations', rateLimit(CHAT_RATE_LIMITS.start), startConversation);
 router.get('/conversations/:conversationId', getConversation);
 router.get('/conversations/:conversationId/messages', listMessages);
-router.post('/conversations/:conversationId/messages', sendMessage);
+router.post('/conversations/:conversationId/messages', rateLimit(CHAT_RATE_LIMITS.send), sendMessage);
 router.post('/conversations/:conversationId/read', markRead);
 router.get('/unread', unread);
 
