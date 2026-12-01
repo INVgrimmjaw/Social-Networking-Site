@@ -6,6 +6,7 @@ export type NewPost = {
   role: string;
   hiringMethod: string;
   hiringMethodOther: string | null; // only when hiringMethod is 'other'
+  story: string | null; // the author's whole story, if they wrote one
   searchStartDate: string; // YYYY-MM-DD
   searchEndDate: string; // YYYY-MM-DD
   otherDetails: Record<string, unknown>;
@@ -33,6 +34,7 @@ export type PostView = {
     role: string;
     hiringMethod: string;
     hiringMethodOther: string | null; // what the author typed under "Please specify" for 'other'
+    story: string | null; // the author's whole story in their own words, if they wrote one
     searchStartDate: string; // YYYY-MM-DD
     searchEndDate: string; // YYYY-MM-DD
     otherDetails: Record<string, unknown>;
@@ -49,7 +51,7 @@ export type PostPage = {
 // The parts of a post a search can look in:
 //   company: the company's name
 //   author:  the author's username and real name (never matches an anonymous post)
-//   content: the role, hiring method (and what was typed for "Other") and every value in other details
+//   content: the role, hiring method (and what was typed for "Other"), the story and every value in other details
 export type PostSearchField = 'company' | 'author' | 'content';
 
 // Finds posts that contain every word (in any letter case, also inside longer words),

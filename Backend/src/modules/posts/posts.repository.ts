@@ -26,6 +26,7 @@ const toPostView = ({ content, ...post }: PostRow): PostView => ({
     role: content.role,
     hiringMethod: content.hiringMethod,
     hiringMethodOther: content.hiringMethodOther,
+    story: content.story,
     searchStartDate: toDateString(content.searchStartDate),
     searchEndDate: toDateString(content.searchEndDate),
     otherDetails: content.otherDetails as Record<string, unknown>,
@@ -47,6 +48,7 @@ const fieldContains: Record<PostSearchField, (pattern: string) => Prisma.Sql> = 
     c."role" ILIKE ${pattern}
     OR c."hiringMethod" ILIKE ${pattern}
     OR c."hiringMethodOther" ILIKE ${pattern}
+    OR c."story" ILIKE ${pattern}
     OR EXISTS (SELECT 1 FROM jsonb_each_text(c."otherDetails") AS detail WHERE detail.value ILIKE ${pattern})
   )`,
 };

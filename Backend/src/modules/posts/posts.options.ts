@@ -15,5 +15,11 @@ export const HIRING_METHODS = [
 export const OTHER_HIRING_METHOD = 'other';
 export const HIRING_METHOD_OTHER_MAX_LENGTH = 50;
 
+// The story section: the author's whole story in their own words. Words are what users see counted;
+// the character cap only stops one giant "word" from getting around the word limit.
+// The frontend mirrors both in Frontend/src/features/posts/options.ts.
+export const STORY_MAX_WORDS = 2000;
+export const STORY_MAX_CHARACTERS = 20_000;
+
 // How many images one post can have. The frontend mirrors it in Frontend/src/features/posts/options.ts.
 export const POST_IMAGE_LIMIT = 4;

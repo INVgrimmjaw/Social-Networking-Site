@@ -4,12 +4,20 @@ import { ImageUploader, useImageUploads } from '../images';
 import { Avatar } from '../../shared/ui/Avatar';
 import { Button } from '../../shared/ui/Button';
 import { Card } from '../../shared/ui/Card';
-import { SelectField, TextField } from '../../shared/ui/Field';
+import { SelectField, TextAreaField, TextField } from '../../shared/ui/Field';
 import { FormError } from '../../shared/ui/FormError';
 import { CloseIcon, PlusIcon } from '../../shared/ui/icons';
 import { postsApi } from './api';
 import styles from './CreatePostForm.module.css';
-import { HIRING_METHOD_OTHER_MAX_LENGTH, HIRING_METHODS, OTHER_HIRING_METHOD, POST_IMAGE_LIMIT } from './options';
+import {
+  countWords,
+  HIRING_METHOD_OTHER_MAX_LENGTH,
+  HIRING_METHODS,
+  OTHER_HIRING_METHOD,
+  POST_IMAGE_LIMIT,
+  STORY_MAX_CHARACTERS,
+  STORY_MAX_WORDS,
+} from './options';
 import type { CreatePostInput, Post } from './types';
 
 type Fields = Omit<CreatePostInput, 'otherDetails'>;
@@ -20,6 +28,7 @@ const emptyFields: Fields = {
   role: '',
   hiringMethod: '',
   hiringMethodOther: '',
+  story: '',
   searchStartDate: '',
   searchEndDate: '',
 };
@@ -45,6 +54,8 @@ export function CreatePostForm({ onCreated }: { onCreated: (post: Post) => void 
     blockedByFailedImages && images.failed ? new Error('Remove the images that failed to upload, then share again.') : null;
   // "Other" asks what it was. What's typed is kept while switching options, but only sent with "Other".
   const isOther = fields.hiringMethod === OTHER_HIRING_METHOD;
+  const storyWords = countWords(fields.story ?? '');
+  const storyTooLong = storyWords > STORY_MAX_WORDS;
 
   const update = (field: keyof Fields) => (event: { target: { value: string } }) =>
     setFields((current) => ({ ...current, [field]: event.target.value }));
@@ -66,6 +77,10 @@ export function CreatePostForm({ onCreated }: { onCreated: (post: Post) => void 
     event.preventDefault();
     if (images.failed) {
       setBlockedByFailedImages(true);
+      return;
+    }
+    if (storyTooLong) {
+      setError(new Error(`Your story is ${storyWords} words. Please shorten it to ${STORY_MAX_WORDS} words or fewer.`));
       return;
     }
     setSubmitting(true);
@@ -177,6 +192,21 @@ export function CreatePostForm({ onCreated }: { onCreated: (post: Post) => void 
             onChange={update('searchEndDate')}
           />
         </div>
+
+        <TextAreaField
+          label="Your story"
+          placeholder="Tell it your way: where you started, what was hard, what finally worked…"
+          rows={8}
+          maxLength={STORY_MAX_CHARACTERS}
+          value={fields.story ?? ''}
+          onChange={update('story')}
+          aria-invalid={storyTooLong || undefined}
+          hint={
+            <span className={storyTooLong ? styles.overLimit : undefined}>
+              Optional · {storyWords} / {STORY_MAX_WORDS} words
+            </span>
+          }
+        />
 
         <fieldset className={styles.details}>
           <legend className={styles.detailsLegend}>

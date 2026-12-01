@@ -8,6 +8,7 @@ import { formatDay, formatDetailKey, formatDetailValue, searchDuration } from '.
 import { hiringMethodText } from './options';
 import styles from './PostCard.module.css';
 import { PostImages } from './PostImages';
+import { StoryText } from './StoryText';
 import type { Post } from './types';
 
 export function PostCard({ post }: { post: Post }) {
@@ -67,6 +68,8 @@ export function PostCard({ post }: { post: Post }) {
           </dd>
         </div>
       </dl>
+
+      {content.story && <StoryText story={content.story} />}
 
       {details.length > 0 && (
         <dl className={styles.details}>

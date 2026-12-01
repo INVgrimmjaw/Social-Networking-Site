@@ -33,6 +33,7 @@ async function seedStories() {
             role: story.role,
             hiringMethod: story.hiringMethod,
             hiringMethodOther: story.hiringMethodOther ?? null,
+            story: story.story ?? null,
             searchStartDate: new Date(story.searchStartDate),
             searchEndDate: new Date(story.searchEndDate),
             otherDetails: story.otherDetails,

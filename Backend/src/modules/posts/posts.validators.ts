@@ -1,5 +1,15 @@
 import { z } from 'zod';
-import { HIRING_METHOD_OTHER_MAX_LENGTH, HIRING_METHODS, OTHER_HIRING_METHOD, POST_IMAGE_LIMIT } from './posts.options';
+import {
+  HIRING_METHOD_OTHER_MAX_LENGTH,
+  HIRING_METHODS,
+  OTHER_HIRING_METHOD,
+  POST_IMAGE_LIMIT,
+  STORY_MAX_CHARACTERS,
+  STORY_MAX_WORDS,
+} from './posts.options';
+
+// Words are runs of non-space characters, the same way the frontend counts them.
+export const countWords = (text: string) => text.split(/\s+/).filter(Boolean).length;
 
 // "Other details" is open-ended for now: up to 30 named fields holding text, numbers,
 // true/false or lists of text. Tighten this schema once you decide the real fields.
@@ -34,6 +44,14 @@ export const createPostSchema = z
       .trim()
       .max(HIRING_METHOD_OTHER_MAX_LENGTH, `Please keep the hiring method to ${HIRING_METHOD_OTHER_MAX_LENGTH} characters`)
       .optional(),
+    // The whole story, optional. Blank means no story.
+    story: z
+      .string({ error: 'Story must be text' })
+      .trim()
+      .max(STORY_MAX_CHARACTERS, `Your story must be at most ${STORY_MAX_CHARACTERS} characters`)
+      .refine((story) => countWords(story) <= STORY_MAX_WORDS, `Your story must be at most ${STORY_MAX_WORDS} words`)
+      .transform((story) => story || null)
+      .optional(),
     searchStartDate: z.iso.date({ error: 'Search start date must be a date like 2026-01-31' }),
     searchEndDate: z.iso.date({ error: 'Search end date must be a date like 2026-01-31' }),
     otherDetails: otherDetailsSchema.default({}),
@@ -53,9 +71,10 @@ export const createPostSchema = z
     path: ['hiringMethodOther'],
   })
   // Kept only for 'other', so a post never carries words that don't match its hiring method.
-  .transform(({ hiringMethodOther, ...post }) => ({
+  .transform(({ hiringMethodOther, story, ...post }) => ({
     ...post,
     hiringMethodOther: post.hiringMethod === OTHER_HIRING_METHOD ? hiringMethodOther! : null,
+    story: story ?? null,
   }));
 
 export type CreatePostInput = z.output<typeof createPostSchema>;

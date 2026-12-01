@@ -138,3 +138,16 @@
   color: #e0a526;
   fill: currentColor;
 }
+
+/* The first three lines of the story. */
+.excerpt {
+  display: -webkit-box;
+  margin-top: 12px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  color: #3c4842;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}

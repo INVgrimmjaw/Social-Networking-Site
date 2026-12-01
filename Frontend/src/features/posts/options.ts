@@ -17,6 +17,13 @@ export const HIRING_METHODS: readonly Option[] = [
 export const OTHER_HIRING_METHOD = 'other';
 export const HIRING_METHOD_OTHER_MAX_LENGTH = 50;
 
+// The story section. Mirrors STORY_MAX_WORDS and STORY_MAX_CHARACTERS in the backend's posts.options.ts.
+export const STORY_MAX_WORDS = 2000;
+export const STORY_MAX_CHARACTERS = 20_000;
+
+// Words are runs of non-space characters, the same way the backend counts them.
+export const countWords = (text: string) => text.split(/\s+/).filter(Boolean).length;
+
 // How many images one post can have. Mirrors POST_IMAGE_LIMIT in Backend/src/modules/posts/posts.options.ts.
 export const POST_IMAGE_LIMIT = 4;
 

@@ -205,3 +205,9 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* The story's word count once it's over the limit. */
+.overLimit {
+  color: var(--danger);
+  font-weight: 600;
+}

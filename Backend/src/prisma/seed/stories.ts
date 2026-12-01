@@ -17,6 +17,7 @@ export type SeedStory = {
   searchStartDate: string; // YYYY-MM-DD
   searchEndDate: string; // YYYY-MM-DD
   otherDetails: Record<string, string>;
+  story?: string; // the whole story in the author's words (up to 2000 words); blank lines separate paragraphs
   cheers: number;
   postedHoursAgo: number; // how long before seeding it appears to have been posted
 };

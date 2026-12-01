@@ -20,6 +20,7 @@ export type Post = {
     role: string;
     hiringMethod: string;
     hiringMethodOther: string | null; // what the author typed under "Please specify" for 'other'
+    story: string | null; // the author's whole story in their own words, if they wrote one
     searchStartDate: string; // YYYY-MM-DD
     searchEndDate: string; // YYYY-MM-DD
     otherDetails: Record<string, unknown>;
@@ -33,6 +34,7 @@ export type CreatePostInput = {
   role: string;
   hiringMethod: string;
   hiringMethodOther?: string; // required when hiringMethod is 'other' ("Please specify")
+  story?: string; // up to STORY_MAX_WORDS words; blank means no story
   searchStartDate: string;
   searchEndDate: string;
   otherDetails?: Record<string, string>;

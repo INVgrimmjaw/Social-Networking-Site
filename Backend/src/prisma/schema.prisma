@@ -116,6 +116,7 @@ model Content {
   searchStartDate   DateTime @db.Date
   searchEndDate     DateTime @db.Date
   role              String
+  story             String? // the author's whole story in their own words; word limit in modules/posts/posts.options.ts
   otherDetails      Json     @default("{}") // open-ended extra fields; shape checked in posts.validators.ts
 
   company Company @relation(fields: [companyId], references: [companyId])
