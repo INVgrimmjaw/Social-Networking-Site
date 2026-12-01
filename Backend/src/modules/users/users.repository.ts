@@ -28,4 +28,8 @@ export const usersRepository: UsersRepository = {
       select: summarySelect,
     });
   },
+
+  setImage(userId, imageId) {
+    return db.user.update({ where: { userId }, data: { userImageId: imageId }, select: summarySelect });
+  },
 };

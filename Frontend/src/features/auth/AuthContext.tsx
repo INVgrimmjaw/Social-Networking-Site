@@ -11,6 +11,8 @@ type AuthContextValue = {
   loginWithGoogle: (credential: string) => Promise<void>;
   register: (input: RegisterInput) => Promise<void>;
   logout: () => Promise<void>;
+  // Applies changes the server has confirmed, such as a new profile photo, to the logged-in user.
+  updateUser: (changes: Partial<User>) => void;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -40,6 +42,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await authApi.logout().catch(() => {});
         setUser(null);
       },
+      updateUser: (changes) => setUser((current) => (current ? { ...current, ...changes } : current)),
     }),
     [user, status],
   );

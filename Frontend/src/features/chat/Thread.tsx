@@ -73,7 +73,7 @@ export function Thread({ conversation, viewerId, onActivity }: Props) {
         <Link to="/messages" className={styles.back} aria-label="Back to chats">
           <ArrowLeftIcon />
         </Link>
-        <Avatar name={otherUser.realName} seed={otherUser.userId} size={36} />
+        <Avatar name={otherUser.realName} seed={otherUser.userId} imageId={otherUser.userImageId} size={36} />
         <div className={styles.who}>
           <h2 className={styles.name}>{otherUser.realName}</h2>
           <span className={styles.handle}>@{otherUser.username}</span>
@@ -115,7 +115,7 @@ export function Thread({ conversation, viewerId, onActivity }: Props) {
 
             {isEmpty && (
               <div className={styles.intro}>
-                <Avatar name={otherUser.realName} seed={otherUser.userId} size={64} />
+                <Avatar name={otherUser.realName} seed={otherUser.userId} imageId={otherUser.userImageId} size={64} />
                 <p className={styles.introName}>{otherUser.realName}</p>
                 <p className={styles.introText}>
                   This is the start of your chat with {firstName(otherUser.realName)}. Say hello, or ask how their job

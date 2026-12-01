@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useAuth } from '../auth';
+import { ImageUploader, useImageUploads } from '../images';
 import { Avatar } from '../../shared/ui/Avatar';
 import { Button } from '../../shared/ui/Button';
 import { Card } from '../../shared/ui/Card';
@@ -8,7 +9,7 @@ import { FormError } from '../../shared/ui/FormError';
 import { CloseIcon, PlusIcon } from '../../shared/ui/icons';
 import { postsApi } from './api';
 import styles from './CreatePostForm.module.css';
-import { APPLIED_THROUGH, HIRING_METHODS } from './options';
+import { APPLIED_THROUGH, HIRING_METHODS, POST_IMAGE_LIMIT } from './options';
 import type { CreatePostInput, Post } from './types';
 
 type Fields = Omit<CreatePostInput, 'otherDetails'>;
@@ -33,8 +34,14 @@ export function CreatePostForm({ onCreated }: { onCreated: (post: Post) => void 
   const [open, setOpen] = useState(false);
   const [fields, setFields] = useState<Fields>(emptyFields);
   const [details, setDetails] = useState<DetailRow[]>([]);
+  const images = useImageUploads(POST_IMAGE_LIMIT);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<unknown>(null);
+  // Set when sharing was stopped by images that failed to upload. The message goes away by itself
+  // once those images are removed.
+  const [blockedByFailedImages, setBlockedByFailedImages] = useState(false);
+  const failedImagesError =
+    blockedByFailedImages && images.failed ? new Error('Remove the images that failed to upload, then share again.') : null;
 
   const update = (field: keyof Fields) => (event: { target: { value: string } }) =>
     setFields((current) => ({ ...current, [field]: event.target.value }));
@@ -46,11 +53,17 @@ export function CreatePostForm({ onCreated }: { onCreated: (post: Post) => void 
     setOpen(false);
     setFields(emptyFields);
     setDetails([]);
+    images.reset();
     setError(null);
+    setBlockedByFailedImages(false);
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (images.failed) {
+      setBlockedByFailedImages(true);
+      return;
+    }
     setSubmitting(true);
     setError(null);
 
@@ -60,7 +73,7 @@ export function CreatePostForm({ onCreated }: { onCreated: (post: Post) => void 
     );
 
     try {
-      const post = await postsApi.create({ ...fields, otherDetails });
+      const post = await postsApi.create({ ...fields, otherDetails, imageIds: images.imageIds });
       onCreated(post);
       close();
     } catch (err) {
@@ -73,7 +86,7 @@ export function CreatePostForm({ onCreated }: { onCreated: (post: Post) => void 
   if (!open) {
     return (
       <Card className={styles.prompt}>
-        {user && <Avatar name={user.realName} seed={user.userId} />}
+        {user && <Avatar name={user.realName} seed={user.userId} imageId={user.userImageId} />}
         <button type="button" className={styles.promptButton} onClick={() => setOpen(true)}>
           Share how you got hired…
         </button>
@@ -96,7 +109,7 @@ export function CreatePostForm({ onCreated }: { onCreated: (post: Post) => void 
       </div>
 
       <form className={styles.form} onSubmit={handleSubmit}>
-        <FormError error={error} />
+        <FormError error={error ?? failedImagesError} />
 
         <div className={styles.grid}>
           <TextField
@@ -194,12 +207,19 @@ export function CreatePostForm({ onCreated }: { onCreated: (post: Post) => void 
           )}
         </fieldset>
 
+        <fieldset className={styles.details}>
+          <legend className={styles.detailsLegend}>
+            Images <span className={styles.optional}>(optional)</span>
+          </legend>
+          <ImageUploader uploads={images} limit={POST_IMAGE_LIMIT} />
+        </fieldset>
+
         <div className={styles.actions}>
           <Button variant="ghost" onClick={close} disabled={submitting}>
             Cancel
           </Button>
-          <Button type="submit" loading={submitting}>
-            Share post
+          <Button type="submit" loading={submitting} disabled={images.uploading}>
+            {images.uploading ? 'Uploading images…' : 'Share post'}
           </Button>
         </div>
       </form>

@@ -15,3 +15,9 @@ export const peopleQuerySchema = z.object({
 });
 
 export type PeopleQuery = z.output<typeof peopleQuerySchema>;
+
+export const profileImageSchema = z.object({
+  imageId: z.uuid({ error: 'imageId must be the ID of an image you uploaded' }),
+});
+
+export type ProfileImageInput = z.output<typeof profileImageSchema>;

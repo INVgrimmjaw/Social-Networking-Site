@@ -1,9 +1,32 @@
-import type { CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
+import { imageUrl } from '../api/imageUrl';
 import styles from './Avatar.module.css';
 
-// Initials on a color picked from the seed, so each user keeps the same color.
-// Swap in the profile image once image uploads exist (users have a userImageId for it).
-export function Avatar({ name, seed, size = 40 }: { name: string; seed: string; size?: number }) {
+type Props = {
+  name: string;
+  seed: string;
+  imageId?: string | null; // the user's profile photo (their userImageId)
+  size?: number;
+};
+
+// The user's profile photo. Without one, or if it fails to load, their initials on a color picked
+// from the seed, so each user keeps the same color.
+export function Avatar({ name, seed, imageId, size = 40 }: Props) {
+  const [failedImageId, setFailedImageId] = useState<string | null>(null);
+
+  if (imageId && imageId !== failedImageId) {
+    return (
+      <img
+        className={styles.photo}
+        src={imageUrl(imageId)}
+        alt=""
+        width={size}
+        height={size}
+        onError={() => setFailedImageId(imageId)}
+      />
+    );
+  }
+
   const initials =
     name
       .trim()

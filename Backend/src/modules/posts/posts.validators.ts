@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { APPLIED_THROUGH, HIRING_METHODS } from './posts.options';
+import { APPLIED_THROUGH, HIRING_METHODS, POST_IMAGE_LIMIT } from './posts.options';
 
 // "Other details" is open-ended for now: up to 30 named fields holding text, numbers,
 // true/false or lists of text. Tighten this schema once you decide the real fields.
@@ -32,6 +32,12 @@ export const createPostSchema = z
     searchStartDate: z.iso.date({ error: 'Search start date must be a date like 2026-01-31' }),
     searchEndDate: z.iso.date({ error: 'Search end date must be a date like 2026-01-31' }),
     otherDetails: otherDetailsSchema.default({}),
+    // Images uploaded first with POST /api/images, in the order they should appear.
+    imageIds: z
+      .array(z.uuid('Each image must be the ID of an uploaded image'), { error: 'Images must be a list of image IDs' })
+      .max(POST_IMAGE_LIMIT, `A post can have at most ${POST_IMAGE_LIMIT} images`)
+      .refine((imageIds) => new Set(imageIds).size === imageIds.length, 'The same image is in the post twice')
+      .default([]),
   })
   .refine((post) => post.searchEndDate >= post.searchStartDate, 'Search end date cannot be before the start date')
   .refine((post) => post.searchEndDate <= latestAllowedDate(), 'Search end date cannot be in the future');

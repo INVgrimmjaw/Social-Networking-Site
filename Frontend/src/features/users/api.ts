@@ -9,4 +9,11 @@ export const usersApi = {
     const { users } = await apiRequest<{ users: UserSummary[] }>(`/users?${params}`);
     return users;
   },
+
+  // Makes an image the logged-in user uploaded (imagesApi.upload) their profile photo.
+  setMyImage: (imageId: string) =>
+    apiRequest<{ user: UserSummary }>('/users/me/image', { method: 'PUT', body: { imageId } }).then((data) => data.user),
+
+  removeMyImage: () =>
+    apiRequest<{ user: UserSummary }>('/users/me/image', { method: 'DELETE' }).then((data) => data.user),
 };

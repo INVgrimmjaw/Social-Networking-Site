@@ -1,9 +1,11 @@
 import { Router } from 'express';
 import { requireAuth } from '../auth';
-import { search } from './users.controller';
+import { removeMyImage, search, setMyImage } from './users.controller';
 
 const router = Router();
 
 router.get('/', requireAuth, search);
+router.put('/me/image', requireAuth, setMyImage);
+router.delete('/me/image', requireAuth, removeMyImage);
 
 export default router;

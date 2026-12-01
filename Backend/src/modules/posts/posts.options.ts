@@ -20,3 +20,6 @@ export const APPLIED_THROUGH = [
   'campus',
   'other',
 ] as const;
+
+// How many images one post can have. The frontend mirrors it in Frontend/src/features/posts/options.ts.
+export const POST_IMAGE_LIMIT = 4;

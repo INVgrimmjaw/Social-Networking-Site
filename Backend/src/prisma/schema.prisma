@@ -15,7 +15,7 @@ model User {
   password         String? // bcrypt hash, never the plain password; null for Google-only accounts
   googleId         String?  @unique // Google's ID for the account ("sub"), set when it signs in with Google
   realName         String
-  userImageId      String? // ID of the profile image in whatever image storage you pick
+  userImageId      String? // the profile photo: an Image this user uploaded; null shows their initials
   about            String?
   refreshTokenHash String? // SHA-256 of the current refresh token; null when logged out
   createdAt        DateTime @default(now())
@@ -26,6 +26,8 @@ model User {
   messages            Message[]
   notifications       Notification[]            @relation("NotificationRecipient")
   notificationsCaused Notification[]            @relation("NotificationActor")
+  images              Image[]                   @relation("ImageOwner")
+  userImage           Image?                    @relation("UserImage", fields: [userImageId], references: [imageId], onDelete: SetNull)
 }
 
 model Company {
@@ -47,11 +49,43 @@ model Post {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  author  User    @relation(fields: [authorId], references: [userId], onDelete: Cascade)
-  content Content @relation(fields: [contentId], references: [contentId], onDelete: Cascade)
+  author  User        @relation(fields: [authorId], references: [userId], onDelete: Cascade)
+  content Content     @relation(fields: [contentId], references: [contentId], onDelete: Cascade)
+  images  PostImage[]
 
   @@index([authorId])
   @@index([createdAt, postId]) // the feed's newest-first order
+}
+
+// The images in a post, in order. The most a post can have is in modules/posts/posts.options.ts.
+model PostImage {
+  postId   String
+  imageId  String @unique // an image can be in one post only
+  position Int // 0 for the first image
+
+  post  Post  @relation(fields: [postId], references: [postId], onDelete: Cascade)
+  image Image @relation(fields: [imageId], references: [imageId], onDelete: Cascade)
+
+  @@id([postId, position])
+}
+
+// An uploaded image. The file itself is kept by the storage in modules/images/images.storage.ts,
+// under storageKey; this row says whose it is and how to send it.
+model Image {
+  imageId     String   @id @default(uuid())
+  ownerId     String // who uploaded it: only they can put it in a post or make it their profile photo
+  storageKey  String // the file's name in the storage
+  contentType String // such as image/jpeg, sent along with the file
+  byteSize    Int
+  width       Int // in pixels, after any scaling down; for an animation, one frame's size
+  height      Int
+  createdAt   DateTime @default(now())
+
+  owner          User       @relation("ImageOwner", fields: [ownerId], references: [userId], onDelete: Cascade)
+  profileImageOf User[]     @relation("UserImage")
+  postImage      PostImage?
+
+  @@index([ownerId])
 }
 
 model Content {

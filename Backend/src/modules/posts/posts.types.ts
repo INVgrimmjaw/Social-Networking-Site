@@ -1,3 +1,5 @@
+import type { ImageView } from '../images';
+
 export type NewPost = {
   authorId: string;
   companyId: string;
@@ -7,6 +9,7 @@ export type NewPost = {
   searchStartDate: string; // YYYY-MM-DD
   searchEndDate: string; // YYYY-MM-DD
   otherDetails: Record<string, unknown>;
+  imageIds: string[]; // in display order
 };
 
 // A post as the API returns it. The reports count is left out on purpose: it's moderation data.
@@ -32,6 +35,7 @@ export type PostView = {
     searchEndDate: string; // YYYY-MM-DD
     otherDetails: Record<string, unknown>;
   };
+  images: ImageView[]; // in display order
 };
 
 // Newest first. Pass nextCursor back to get the following page; null means there are no more posts.
@@ -57,7 +61,8 @@ export type PostSearch = {
 
 // Every database operation the posts module needs. posts.repository.ts implements it with Prisma.
 export interface PostsRepository {
-  create(post: NewPost): Promise<PostView>;
+  // null when one of the images is already in another post.
+  create(post: NewPost): Promise<PostView | null>;
   listNewest(options: { limit: number; cursor?: string }): Promise<PostPage>;
   search(search: PostSearch): Promise<PostPage>;
 }

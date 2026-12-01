@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet } from 'react-router';
 import { useAuth } from '../features/auth';
 import { useUnreadCount } from '../features/chat';
 import { useUnreadNotificationCount } from '../features/notifications';
-import { Avatar } from '../shared/ui/Avatar';
+import { ProfilePhotoButton } from '../features/users';
 import { Button } from '../shared/ui/Button';
 import { cx } from '../shared/ui/cx';
 import { BellIcon, ChatIcon, CompassIcon, HomeIcon } from '../shared/ui/icons';
@@ -69,7 +69,7 @@ export function AppLayout() {
 
           {user && (
             <div className={styles.account}>
-              <Avatar name={user.realName} seed={user.userId} size={34} />
+              <ProfilePhotoButton size={34} />
               <div className={styles.who}>
                 <span className={styles.name}>{user.realName}</span>
                 <span className={styles.handle}>@{user.username}</span>

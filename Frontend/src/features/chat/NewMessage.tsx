@@ -83,7 +83,7 @@ export function NewMessage({ onClose, onStarted }: Props) {
           {search.people.map((person) => (
             <li key={person.userId}>
               <button type="button" className={styles.item} onClick={() => open(person)} disabled={opening !== null}>
-                <Avatar name={person.realName} seed={person.userId} size={40} />
+                <Avatar name={person.realName} seed={person.userId} imageId={person.userImageId} size={40} />
                 <span className={styles.itemText}>
                   <span className={styles.itemName}>{person.realName}</span>
                   <span className={styles.preview}>@{person.username}</span>

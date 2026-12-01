@@ -1,4 +1,5 @@
 import dotenv from 'dotenv';
+import path from 'node:path';
 
 // Load the same files prisma.config.ts reads: Backend/.env, then Backend/src/.env.
 // A variable that is already set (by the shell or an earlier file) is not overwritten.
@@ -35,6 +36,8 @@ export const env = {
   refreshTokenTtlMs: duration('REFRESH_TOKEN_EXPIRY'),
   // Optional. Without it, "Continue with Google" is switched off.
   googleClientId: process.env['GOOGLE_CLIENT_ID']?.trim() || null,
+  // Optional. The folder uploaded files are kept in, relative to Backend/ unless absolute. Defaults to Backend/uploads.
+  uploadsDir: path.resolve(process.env['UPLOADS_DIR']?.trim() || 'uploads'),
 };
 
 // With one shared secret, a refresh token would also be accepted as an access token.

@@ -1,3 +1,5 @@
+import type { UploadedImage } from '../images';
+
 // Mirrors PostView in Backend/src/modules/posts/posts.types.ts.
 export type Post = {
   postId: string;
@@ -21,6 +23,7 @@ export type Post = {
     searchEndDate: string; // YYYY-MM-DD
     otherDetails: Record<string, unknown>;
   };
+  images: UploadedImage[]; // in display order
 };
 
 // Mirrors createPostSchema in Backend/src/modules/posts/posts.validators.ts.
@@ -32,4 +35,5 @@ export type CreatePostInput = {
   searchStartDate: string;
   searchEndDate: string;
   otherDetails?: Record<string, string>;
+  imageIds?: string[]; // uploaded first with imagesApi.upload, in display order
 };

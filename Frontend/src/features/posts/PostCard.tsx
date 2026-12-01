@@ -2,21 +2,26 @@ import { timeAgo } from '../../shared/format/timeAgo';
 import { Avatar } from '../../shared/ui/Avatar';
 import { Card } from '../../shared/ui/Card';
 import { BookmarkIcon, HeartIcon } from '../../shared/ui/icons';
+import { useAuth } from '../auth';
 import { MessageButton } from '../chat';
 import { formatDay, formatDetailKey, formatDetailValue, searchDuration } from './format';
 import { APPLIED_THROUGH, HIRING_METHODS, labelFor } from './options';
 import styles from './PostCard.module.css';
+import { PostImages } from './PostImages';
 import type { Post } from './types';
 
 export function PostCard({ post }: { post: Post }) {
+  const { user } = useAuth();
   const { author, content } = post;
+  // Your own posts show your current photo, even one you changed after the feed loaded.
+  const authorImageId = user?.userId === author.userId ? user.userImageId : author.userImageId;
   const duration = searchDuration(content.searchStartDate, content.searchEndDate);
   const details = Object.entries(content.otherDetails);
 
   return (
     <Card as="article" className={styles.card}>
       <header className={styles.header}>
-        <Avatar name={author.realName} seed={author.userId} />
+        <Avatar name={author.realName} seed={author.userId} imageId={authorImageId} />
         <div className={styles.byline}>
           <span className={styles.author}>{author.realName}</span>
           <span className={styles.meta}>
@@ -66,6 +71,8 @@ export function PostCard({ post }: { post: Post }) {
           ))}
         </dl>
       )}
+
+      <PostImages images={post.images} authorName={author.realName} />
 
       {/* Counts only for now: liking and saving don't exist on the backend yet. */}
       <footer className={styles.footer}>

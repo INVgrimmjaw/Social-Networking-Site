@@ -17,6 +17,7 @@ export class ApiError extends Error {
 
 type RequestOptions = {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+  // Sent as JSON. A File or Blob (an upload) is sent as it is, labelled with its own type.
   body?: unknown;
   // Set by the login/register/logout calls: a 401 there means bad credentials, not an expired session.
   skipRefresh?: boolean;
@@ -42,18 +43,20 @@ const refreshSession = (): Promise<boolean> => {
   return refreshInFlight;
 };
 
+// The request body and the Content-Type that describes it.
+function encodeBody(body: unknown): Pick<RequestInit, 'headers' | 'body'> {
+  if (body === undefined) return {};
+  if (body instanceof Blob) return { headers: { 'Content-Type': body.type || 'application/octet-stream' }, body };
+  return { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
+}
+
 // Every API call goes through here. Resolves with the response's `data` field.
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = 'GET', body, skipRefresh = false } = options;
 
   let res: Response;
   try {
-    res = await fetch(`${API_BASE_URL}${path}`, {
-      method,
-      credentials: 'include',
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
+    res = await fetch(`${API_BASE_URL}${path}`, { method, credentials: 'include', ...encodeBody(body) });
   } catch {
     throw new ApiError(0, SERVER_UNREACHABLE);
   }

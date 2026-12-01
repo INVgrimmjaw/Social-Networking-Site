@@ -99,7 +99,12 @@ function NotificationItem({ notification, onOpen }: ItemProps) {
     <>
       <span className={styles.picture}>
         {notification.actor ? (
-          <Avatar name={notification.actor.realName} seed={notification.actor.userId} size={44} />
+          <Avatar
+            name={notification.actor.realName}
+            seed={notification.actor.userId}
+            imageId={notification.actor.userImageId}
+            size={44}
+          />
         ) : (
           <span className={styles.appPicture}>
             <BellIcon />

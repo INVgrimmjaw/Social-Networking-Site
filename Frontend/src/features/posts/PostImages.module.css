@@ -1,0 +1,66 @@
+.images {
+  margin-top: 16px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+}
+
+.cell {
+  display: block;
+  min-width: 0;
+  min-height: 0;
+}
+
+.image {
+  display: block;
+  width: 100%;
+}
+
+/* One image: shown whole, as tall as its shape needs, up to a limit. */
+.single .image {
+  height: auto;
+  max-height: 520px;
+  margin: 0 auto;
+  object-fit: contain;
+}
+
+/* Two to four images: a grid of tiles, cropped to fill them. */
+.grid2,
+.grid3,
+.grid4 {
+  display: grid;
+  height: 340px;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  background: var(--surface);
+}
+
+.grid3,
+.grid4 {
+  grid-template-rows: 1fr 1fr;
+}
+
+/* With three, the first image takes the whole left side. */
+.grid3 .cell:first-child {
+  grid-row: span 2;
+}
+
+.grid2 .image,
+.grid3 .image,
+.grid4 .image {
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (max-width: 560px) {
+  .single .image {
+    max-height: 420px;
+  }
+
+  .grid2,
+  .grid3,
+  .grid4 {
+    height: 240px;
+  }
+}

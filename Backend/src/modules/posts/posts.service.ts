@@ -1,11 +1,16 @@
+import { ApiError } from '../../shared/http/ApiError';
 import { findOrCreateCompany } from '../companies';
+import { assertOwnsImages } from '../images';
 import { postsRepository } from './posts.repository';
 import type { PostPage, PostSearch, PostView } from './posts.types';
 import type { CreatePostInput } from './posts.validators';
 
 export const createPost = async (authorId: string, { companyName, ...fields }: CreatePostInput): Promise<PostView> => {
+  await assertOwnsImages(authorId, fields.imageIds);
   const company = await findOrCreateCompany(companyName);
-  return postsRepository.create({ authorId, companyId: company.companyId, ...fields });
+  const post = await postsRepository.create({ authorId, companyId: company.companyId, ...fields });
+  if (!post) throw new ApiError(409, 'An image in this post is already in another post. Upload it again to use it here.');
+  return post;
 };
 
 export const listNewestPosts = (options: { limit: number; cursor?: string }): Promise<PostPage> =>

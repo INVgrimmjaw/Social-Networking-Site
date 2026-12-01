@@ -6,6 +6,7 @@ import type { PostSearchField, PostView, PostsRepository } from './posts.types';
 const postViewInclude = {
   author: { select: { userId: true, username: true, realName: true, userImageId: true } },
   content: { include: { company: { select: { companyId: true, name: true } } } },
+  images: { orderBy: { position: 'asc' }, select: { image: { select: { imageId: true, width: true, height: true } } } },
 } satisfies Prisma.PostInclude;
 
 type PostRow = Prisma.PostGetPayload<{ include: typeof postViewInclude }>;
@@ -29,6 +30,7 @@ const toPostView = ({ content, ...post }: PostRow): PostView => ({
     searchEndDate: toDateString(content.searchEndDate),
     otherDetails: content.otherDetails as Record<string, unknown>,
   },
+  images: post.images.map(({ image }) => image),
 });
 
 // In LIKE patterns % and _ are wildcards and \ escapes them. Escaping them means a search for "50%" finds "50%".
@@ -49,24 +51,36 @@ const fieldContains: Record<PostSearchField, (pattern: string) => Prisma.Sql> = 
 
 // The only file in the posts module that talks to the database.
 export const postsRepository: PostsRepository = {
-  async create({ authorId, companyId, searchStartDate, searchEndDate, otherDetails, ...fields }) {
-    // Creates the content and the post that points to it in one query.
-    const row = await db.post.create({
-      data: {
-        author: { connect: { userId: authorId } },
-        content: {
-          create: {
-            ...fields,
-            company: { connect: { companyId } },
-            searchStartDate: new Date(searchStartDate),
-            searchEndDate: new Date(searchEndDate),
-            otherDetails: otherDetails as Prisma.InputJsonObject,
+  async create({ authorId, companyId, searchStartDate, searchEndDate, otherDetails, imageIds, ...fields }) {
+    // Creates the content, the post that points to it and its images in one query.
+    let postId: string;
+    try {
+      ({ postId } = await db.post.create({
+        data: {
+          author: { connect: { userId: authorId } },
+          content: {
+            create: {
+              ...fields,
+              company: { connect: { companyId } },
+              searchStartDate: new Date(searchStartDate),
+              searchEndDate: new Date(searchEndDate),
+              otherDetails: otherDetails as Prisma.InputJsonObject,
+            },
           },
+          // Plain imageIds rather than `connect`, so an image already in a post is always caught the
+          // same way: by PostImage's unique imageId, even when two posts race for it.
+          images: { create: imageIds.map((imageId, position) => ({ imageId, position })) },
         },
-      },
-      include: postViewInclude,
-    });
-    return toPostView(row);
+        select: { postId: true },
+      }));
+    } catch (error) {
+      // Every other ID in the query is new, so a duplicate can only be an image that's already in a post.
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') return null;
+      throw error;
+    }
+    // Read back separately: including the images in the create makes Prisma's pg adapter overlap queries
+    // on one connection, which pg 8 warns about and pg 9 will refuse.
+    return toPostView(await db.post.findUniqueOrThrow({ where: { postId }, include: postViewInclude }));
   },
 
   async listNewest({ limit, cursor }) {

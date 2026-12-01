@@ -76,7 +76,7 @@ export function ConversationList({ conversations, status, error, onRetry, active
                   className={cx(styles.item, isActive && styles.itemActive, unread > 0 && styles.itemUnread)}
                   aria-label={unread > 0 ? `${otherUser.realName}, ${unread} unread` : otherUser.realName}
                 >
-                  <Avatar name={otherUser.realName} seed={otherUser.userId} size={44} />
+                  <Avatar name={otherUser.realName} seed={otherUser.userId} imageId={otherUser.userImageId} size={44} />
                   <span className={styles.itemText}>
                     <span className={styles.itemTop}>
                       <span className={styles.itemName}>{otherUser.realName}</span>

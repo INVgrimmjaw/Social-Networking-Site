@@ -22,6 +22,9 @@ export const APPLIED_THROUGH: readonly Option[] = [
   { value: 'other', label: 'Other' },
 ];
 
+// How many images one post can have. Mirrors POST_IMAGE_LIMIT in Backend/src/modules/posts/posts.options.ts.
+export const POST_IMAGE_LIMIT = 4;
+
 // Falls back to a readable form of the raw value, so a value added on the backend
 // still displays before it's added here.
 export const labelFor = (options: readonly Option[], value: string) =>
