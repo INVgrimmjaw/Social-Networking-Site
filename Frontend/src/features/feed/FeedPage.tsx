@@ -29,7 +29,7 @@ export function FeedPage() {
     <div className={styles.page}>
       <CreatePostForm onCreated={addPost} />
 
-      <h1 className={styles.heading}>Latest hiring stories</h1>
+      <h1 className={styles.heading}>Latest stories</h1>
 
       {status === 'loading' && <LoadingPlaceholder />}
 
@@ -44,8 +44,8 @@ export function FeedPage() {
 
       {status === 'ready' && posts.length === 0 && (
         <Card className={styles.message}>
-          <h2 className={styles.messageTitle}>No hiring stories yet</h2>
-          <p className={styles.messageText}>Be the first to share how you got hired. It helps everyone see what it really takes.</p>
+          <h2 className={styles.messageTitle}>No stories yet</h2>
+          <p className={styles.messageText}>Be the first to share your story. It helps everyone see what it really takes.</p>
         </Card>
       )}
 

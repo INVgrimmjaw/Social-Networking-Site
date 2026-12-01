@@ -1,0 +1,110 @@
+.followControls,
+.answer {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* "Request sent", "Following": where you stand, next to the button that changes it. */
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.state svg {
+  color: var(--link);
+}
+
+.error {
+  flex-basis: 100%;
+  color: var(--danger);
+  font-size: 0.8125rem;
+}
+
+/* The list of requests waiting for an answer. */
+.requests {
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+
+.requestsTitle {
+  display: flex;
+  padding: 16px 20px;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--border);
+  font-size: 1.0625rem;
+  font-weight: 800;
+}
+
+.count {
+  display: inline-flex;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--gold-fill);
+  color: var(--on-gold);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.requestList > li + li {
+  border-top: 1px solid var(--border);
+}
+
+.request {
+  display: flex;
+  padding: 14px 20px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.person {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+  color: var(--text);
+}
+
+.person:hover {
+  text-decoration: none;
+}
+
+.person:hover .personName {
+  text-decoration: underline;
+}
+
+.personText {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  line-height: 1.35;
+}
+
+.personName {
+  font-weight: 700;
+}
+
+.personMeta {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+@media (max-width: 560px) {
+  .requestsTitle,
+  .request {
+    padding-inline: 16px;
+  }
+}

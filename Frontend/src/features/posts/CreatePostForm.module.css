@@ -21,6 +21,7 @@
 .promptButton:hover {
   border-color: var(--accent);
   background: var(--surface);
+  box-shadow: var(--hover-glow);
 }
 
 .card {
@@ -54,6 +55,14 @@
 
 .grid {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+}
+
+/* A row of its own: the hiring method, and "Please specify" beside it once "Other" is chosen. */
+.hiringRow {
+  display: grid;
+  grid-column: 1 / -1;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px 16px;
 }
@@ -114,8 +123,17 @@
   cursor: pointer;
 }
 
+/* Room around the text for the hover glow, without moving the text itself. */
+.addDetail {
+  margin-left: -10px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  transition: box-shadow 0.15s, background-color 0.15s;
+}
+
 .addDetail:hover {
-  text-decoration: underline;
+  background: var(--accent-soft);
+  box-shadow: var(--hover-glow);
 }
 
 .iconButton {
@@ -133,6 +151,40 @@
 .iconButton:hover {
   background: var(--surface-muted);
   color: var(--text);
+  box-shadow: var(--hover-glow);
+}
+
+/* "Post anonymously": a checkbox with what it does underneath. */
+.anonymous {
+  display: flex;
+  padding: 14px 16px;
+  align-items: flex-start;
+  gap: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  cursor: pointer;
+}
+
+.anonymous input {
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  flex-shrink: 0;
+  accent-color: var(--accent-hover);
+  cursor: pointer;
+}
+
+.anonymousTitle {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.anonymousHint {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
 }
 
 .actions {
@@ -148,7 +200,8 @@
     padding: 16px;
   }
 
-  .grid {
+  .grid,
+  .hiringRow {
     grid-template-columns: 1fr;
   }
 }

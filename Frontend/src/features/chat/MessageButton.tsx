@@ -7,7 +7,8 @@ import { chatApi } from './api';
 import styles from './MessageButton.module.css';
 
 // Opens a chat with this user (creating it the first time). Shows nothing on the user's own posts.
-export function MessageButton({ userId }: { userId: string }) {
+// compact: the smaller size that sits in a post's footer; turn it off next to normal-size buttons.
+export function MessageButton({ userId, compact = true }: { userId: string; compact?: boolean }) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [opening, setOpening] = useState(false);
@@ -34,7 +35,7 @@ export function MessageButton({ userId }: { userId: string }) {
           {error instanceof Error ? error.message : "Couldn't open the chat"}
         </span>
       )}
-      <Button variant="secondary" className={styles.button} loading={opening} onClick={open}>
+      <Button variant="secondary" className={compact ? styles.button : undefined} loading={opening} onClick={open}>
         {!opening && <ChatIcon />}
         Message
       </Button>

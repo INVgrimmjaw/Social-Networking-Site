@@ -9,7 +9,7 @@ import { FormError } from '../../shared/ui/FormError';
 import { CloseIcon, PlusIcon } from '../../shared/ui/icons';
 import { postsApi } from './api';
 import styles from './CreatePostForm.module.css';
-import { APPLIED_THROUGH, HIRING_METHODS, POST_IMAGE_LIMIT } from './options';
+import { HIRING_METHOD_OTHER_MAX_LENGTH, HIRING_METHODS, OTHER_HIRING_METHOD, POST_IMAGE_LIMIT } from './options';
 import type { CreatePostInput, Post } from './types';
 
 type Fields = Omit<CreatePostInput, 'otherDetails'>;
@@ -19,7 +19,7 @@ const emptyFields: Fields = {
   companyName: '',
   role: '',
   hiringMethod: '',
-  appliedThrough: '',
+  hiringMethodOther: '',
   searchStartDate: '',
   searchEndDate: '',
 };
@@ -35,6 +35,7 @@ export function CreatePostForm({ onCreated }: { onCreated: (post: Post) => void 
   const [fields, setFields] = useState<Fields>(emptyFields);
   const [details, setDetails] = useState<DetailRow[]>([]);
   const images = useImageUploads(POST_IMAGE_LIMIT);
+  const [anonymous, setAnonymous] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<unknown>(null);
   // Set when sharing was stopped by images that failed to upload. The message goes away by itself
@@ -42,6 +43,8 @@ export function CreatePostForm({ onCreated }: { onCreated: (post: Post) => void 
   const [blockedByFailedImages, setBlockedByFailedImages] = useState(false);
   const failedImagesError =
     blockedByFailedImages && images.failed ? new Error('Remove the images that failed to upload, then share again.') : null;
+  // "Other" asks what it was. What's typed is kept while switching options, but only sent with "Other".
+  const isOther = fields.hiringMethod === OTHER_HIRING_METHOD;
 
   const update = (field: keyof Fields) => (event: { target: { value: string } }) =>
     setFields((current) => ({ ...current, [field]: event.target.value }));
@@ -54,6 +57,7 @@ export function CreatePostForm({ onCreated }: { onCreated: (post: Post) => void 
     setFields(emptyFields);
     setDetails([]);
     images.reset();
+    setAnonymous(false);
     setError(null);
     setBlockedByFailedImages(false);
   }
@@ -73,7 +77,13 @@ export function CreatePostForm({ onCreated }: { onCreated: (post: Post) => void 
     );
 
     try {
-      const post = await postsApi.create({ ...fields, otherDetails, imageIds: images.imageIds });
+      const post = await postsApi.create({
+        ...fields,
+        hiringMethodOther: isOther ? fields.hiringMethodOther : undefined,
+        otherDetails,
+        imageIds: images.imageIds,
+        isAnonymous: anonymous,
+      });
       onCreated(post);
       close();
     } catch (err) {
@@ -129,22 +139,26 @@ export function CreatePostForm({ onCreated }: { onCreated: (post: Post) => void 
             value={fields.role}
             onChange={update('role')}
           />
-          <SelectField
-            label="Hiring method"
-            placeholder="Choose one"
-            required
-            options={HIRING_METHODS}
-            value={fields.hiringMethod}
-            onChange={update('hiringMethod')}
-          />
-          <SelectField
-            label="Applied through"
-            placeholder="Choose one"
-            required
-            options={APPLIED_THROUGH}
-            value={fields.appliedThrough}
-            onChange={update('appliedThrough')}
-          />
+          <div className={styles.hiringRow}>
+            <SelectField
+              label="Hiring method"
+              placeholder="Choose one"
+              required
+              options={HIRING_METHODS}
+              value={fields.hiringMethod}
+              onChange={update('hiringMethod')}
+            />
+            {isOther && (
+              <TextField
+                label="Please specify"
+                placeholder="e.g. Hackathon, freelance client"
+                required
+                maxLength={HIRING_METHOD_OTHER_MAX_LENGTH}
+                value={fields.hiringMethodOther ?? ''}
+                onChange={update('hiringMethodOther')}
+              />
+            )}
+          </div>
           <TextField
             label="Search started"
             type="date"
@@ -213,6 +227,14 @@ export function CreatePostForm({ onCreated }: { onCreated: (post: Post) => void 
           </legend>
           <ImageUploader uploads={images} limit={POST_IMAGE_LIMIT} />
         </fieldset>
+
+        <label className={styles.anonymous}>
+          <input type="checkbox" checked={anonymous} onChange={(event) => setAnonymous(event.target.checked)} />
+          <span>
+            <span className={styles.anonymousTitle}>Post anonymously</span>
+            <span className={styles.anonymousHint}>Your name and photo won’t be shown on this story.</span>
+          </span>
+        </label>
 
         <div className={styles.actions}>
           <Button variant="ghost" onClick={close} disabled={submitting}>

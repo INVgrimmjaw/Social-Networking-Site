@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { usersApi, type UserSummary } from '../users';
+import { usersApi, type PersonResult } from '../users';
 
 // Waits this long after the last key press before searching, so typing a name sends one request.
 const TYPING_PAUSE_MS = 250;
 
-type Answer = { query: string; people: UserSummary[] } | { query: string; error: unknown };
+type Answer = { query: string; people: PersonResult[] } | { query: string; error: unknown };
 
 // People to start a chat with, found by name or @username as the user types.
 export function usePeopleSearch(text: string) {

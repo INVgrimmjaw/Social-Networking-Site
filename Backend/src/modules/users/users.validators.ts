@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ABOUT_MAX_LENGTH, LOCATION_MAX_LENGTH } from './users.options';
 
 export const peopleQuerySchema = z.object({
   q: z
@@ -21,3 +22,38 @@ export const profileImageSchema = z.object({
 });
 
 export type ProfileImageInput = z.output<typeof profileImageSchema>;
+
+// Usernames are stored lowercase; the same rule as signing up (auth.validators.ts).
+export const usernameParamsSchema = z.object({
+  username: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(/^[a-z0-9_.]{3,30}$/, 'That is not a username'),
+});
+
+// Optional text: blank means "remove it".
+const optionalText = (max: number, label: string) =>
+  z
+    .string({ error: `${label} must be text` })
+    .trim()
+    .max(max, `${label} must be at most ${max} characters`)
+    .transform((value) => value || null)
+    .nullable()
+    .optional();
+
+// PATCH /api/users/me: any of these, at least one. The name follows the sign-up rule.
+export const updateProfileSchema = z
+  .object({
+    realName: z
+      .string({ error: 'Name must be text' })
+      .trim()
+      .min(1, 'Name is required')
+      .max(50, 'Name must be at most 50 characters')
+      .optional(),
+    about: optionalText(ABOUT_MAX_LENGTH, 'About'),
+    location: optionalText(LOCATION_MAX_LENGTH, 'Location'),
+  })
+  .refine((changes) => Object.values(changes).some((value) => value !== undefined), 'Nothing to change');
+
+export type UpdateProfileInput = z.output<typeof updateProfileSchema>;

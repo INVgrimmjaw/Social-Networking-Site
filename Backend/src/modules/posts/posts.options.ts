@@ -1,4 +1,4 @@
-// The allowed values for these two post fields. Edit the lists here: values are stored
+// The allowed values for a post's hiring method. Edit the list here: values are stored
 // as plain text, so adding or removing one needs no database migration.
 // Removing a value only stops new posts from using it; existing posts keep theirs.
 
@@ -11,15 +11,9 @@ export const HIRING_METHODS = [
   'other',
 ] as const;
 
-export const APPLIED_THROUGH = [
-  'linkedin',
-  'company_website',
-  'job_portal', // Naukri, Indeed, ...
-  'referral',
-  'recruiter_or_agency',
-  'campus',
-  'other',
-] as const;
+// Choosing this one asks the author to say what it was ("Please specify"); posts show their words instead.
+export const OTHER_HIRING_METHOD = 'other';
+export const HIRING_METHOD_OTHER_MAX_LENGTH = 50;
 
 // How many images one post can have. The frontend mirrors it in Frontend/src/features/posts/options.ts.
 export const POST_IMAGE_LIMIT = 4;

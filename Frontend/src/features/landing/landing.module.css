@@ -1,0 +1,19 @@
+/* The landing page's own pieces. The page background, headings and buttons are shared by every page
+   (styles/global.css, layout/page.module.css, shared/ui/Button). */
+
+/* Initials badges, in the hero's "join" line. */
+.green {
+  background: linear-gradient(135deg, #46b46d, #0f6b34);
+}
+
+.gold {
+  background: linear-gradient(135deg, #ecc860, #b3832a);
+}
+
+.forest {
+  background: linear-gradient(135deg, #2a7a49, #0a3d21);
+}
+
+.silver {
+  background: linear-gradient(135deg, #dfe5e1, #8f9a94);
+}

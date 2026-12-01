@@ -32,7 +32,7 @@ function GoogleButton({ clientId, onCredential, onLoadError }: ButtonProps) {
         if (cancelled) return;
         google.renderButton(container, {
           type: 'standard',
-          theme: window.matchMedia('(prefers-color-scheme: dark)').matches ? 'filled_black' : 'outline',
+          theme: 'outline', // it sits on a white card
           size: 'large',
           text: 'continue_with',
           shape: 'rectangular',

@@ -17,10 +17,3 @@
   background: var(--surface-muted);
   object-fit: cover;
 }
-
-@media (prefers-color-scheme: dark) {
-  .avatar {
-    background: hsl(var(--hue) 30% 24%);
-    color: hsl(var(--hue) 55% 82%);
-  }
-}

@@ -92,9 +92,9 @@ function SearchResults({ text, scope, onSearchAll }: ResultsProps) {
   if (status === 'idle') {
     return (
       <Card className={styles.message}>
-        <h2 className={styles.messageTitle}>Find hiring stories</h2>
+        <h2 className={styles.messageTitle}>Find stories</h2>
         <p className={styles.messageText}>
-          Search for a company, a person by name or @username, or any word in a post, like a role, a skill or how
+          Search for a company, a person by name or @username, or any word in a story, like a role, a skill or how
           someone applied.
         </p>
       </Card>
@@ -123,7 +123,7 @@ function SearchResults({ text, scope, onSearchAll }: ResultsProps) {
   if (posts.length === 0) {
     return (
       <Card className={styles.message}>
-        <h2 className={styles.messageTitle}>No posts match “{text}”</h2>
+        <h2 className={styles.messageTitle}>No stories match “{text}”</h2>
         {scope === 'all' ? (
           <p className={styles.messageText}>Check the spelling, or try fewer or shorter words.</p>
         ) : (

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <title>InspyreX</title>
+  <defs>
+    <linearGradient id="inspyrex-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F8DA7A" />
+      <stop offset="1" stop-color="#C38E28" />
+    </linearGradient>
+    <linearGradient id="inspyrex-silver" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" />
+      <stop offset="1" stop-color="#BFC9C3" />
+    </linearGradient>
+    <!-- A straight line has no width, so its gradient is set in the drawing's own coordinates. -->
+    <linearGradient id="inspyrex-stem" x1="23" y1="22" x2="23" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F8DA7A" />
+      <stop offset="1" stop-color="#C38E28" />
+    </linearGradient>
+  </defs>
+  <!-- Stem -->
+  <path d="M23 41V23" stroke="url(#inspyrex-stem)" stroke-width="3" stroke-linecap="round" />
+  <!-- Left leaf -->
+  <path d="M23 25C13.5 25 7 19 7 9.5C16.5 9.5 23 15.5 23 25Z" fill="url(#inspyrex-silver)" />
+  <path d="M21.5 23.5C17.5 19.5 14 15.5 10.5 12.5" stroke="#0B3B20" stroke-opacity="0.18" stroke-width="1.2" stroke-linecap="round" />
+  <!-- Right leaf -->
+  <path d="M23 22C23 12.5 29.5 6 39 6C39 15.5 32.5 22 23 22Z" fill="url(#inspyrex-gold)" />
+  <path d="M24.5 20.5C28.5 16.5 32 12.5 35.5 9.5" stroke="#5C3F07" stroke-opacity="0.22" stroke-width="1.2" stroke-linecap="round" />
+  <!-- Ground -->
+  <path d="M16.5 42.5H29.5" stroke="#97A39C" stroke-width="2.5" stroke-linecap="round" />
+  <!-- Sparkle -->
+  <path d="M36 28L37.4 31.6L41 33L37.4 34.4L36 38L34.6 34.4L31 33L34.6 31.6Z" fill="url(#inspyrex-gold)" />
+</svg>

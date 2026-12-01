@@ -1,10 +1,11 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router';
 import { Avatar } from '../../shared/ui/Avatar';
 import { Button } from '../../shared/ui/Button';
 import { FormError } from '../../shared/ui/FormError';
 import { ArrowLeftIcon, SearchIcon } from '../../shared/ui/icons';
 import { Spinner } from '../../shared/ui/Spinner';
-import type { UserSummary } from '../users';
+import type { PersonResult } from '../users';
 import { chatApi } from './api';
 import styles from './ChatSidebar.module.css';
 import type { Conversation } from './types';
@@ -16,13 +17,19 @@ type Props = {
 };
 
 // Shown in place of the chat list: find a person by name or @username and open a chat with them.
+// Someone you can't message yet (you don't follow them) opens their profile instead, to follow them.
 export function NewMessage({ onClose, onStarted }: Props) {
+  const navigate = useNavigate();
   const [text, setText] = useState('');
   const search = usePeopleSearch(text);
   const [opening, setOpening] = useState<string | null>(null);
   const [openError, setOpenError] = useState<unknown>(null);
 
-  async function open(person: UserSummary) {
+  async function open(person: PersonResult) {
+    if (!person.canMessage) {
+      navigate(`/u/${person.username}`);
+      return;
+    }
     setOpening(person.userId);
     setOpenError(null);
     try {
@@ -88,6 +95,7 @@ export function NewMessage({ onClose, onStarted }: Props) {
                   <span className={styles.itemName}>{person.realName}</span>
                   <span className={styles.preview}>@{person.username}</span>
                 </span>
+                {!person.canMessage && <span className={styles.followFirst}>Follow to message</span>}
                 {opening === person.userId && <Spinner size={16} label={`Opening chat with ${person.realName}`} />}
               </button>
             </li>

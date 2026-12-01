@@ -55,7 +55,7 @@ export function ConversationList({ conversations, status, error, onRetry, active
       {status === 'ready' && conversations.length === 0 && (
         <div className={styles.center}>
           <p className={styles.emptyTitle}>No chats yet</p>
-          <p className={styles.hint}>Ask someone about their hiring story, or find people by name.</p>
+          <p className={styles.hint}>Ask someone about their story, or find people by name.</p>
           <Button onClick={onNewMessage}>
             <PenSquareIcon /> New message
           </Button>

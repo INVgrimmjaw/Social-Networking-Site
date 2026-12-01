@@ -1,0 +1,56 @@
+.section {
+  padding: 120px 0 110px;
+  scroll-margin-top: 24px;
+}
+
+.panel {
+  display: flex;
+  padding: 76px 32px 80px;
+  flex-direction: column;
+  align-items: center;
+  border: 1px solid rgb(250 205 94 / 0.16);
+  border-radius: 30px;
+  background:
+    radial-gradient(48% 70% at 72% 18%, rgb(214 180 72 / 0.36), transparent 70%),
+    linear-gradient(120deg, #010a07 0%, #06301b 45%, #0c4b2d 100%);
+  text-align: center;
+  box-shadow: 0 40px 80px -40px rgb(0 0 0 / 0.7);
+}
+
+.title {
+  max-width: 17em;
+  margin-top: 28px;
+  font-size: clamp(30px, 3.6vw, 50px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.text {
+  max-width: 48em;
+  margin-top: 22px;
+  color: var(--on-page-muted);
+  font-size: 16px;
+  line-height: 1.6;
+  text-wrap: balance;
+}
+
+.actions {
+  display: flex;
+  margin-top: 34px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+}
+
+@media (max-width: 900px) {
+  .section {
+    padding: 88px 0 72px;
+  }
+
+  .panel {
+    padding: 56px 22px 60px;
+    border-radius: 24px;
+  }
+}

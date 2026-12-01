@@ -5,7 +5,7 @@
 
 .heading {
   margin: 28px 0 12px;
-  color: var(--text-muted);
+  color: var(--on-page-muted);
   font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -47,7 +47,7 @@
 
 .end {
   margin-top: 24px;
-  color: var(--text-muted);
+  color: var(--on-page-muted);
   font-size: 0.875rem;
   text-align: center;
 }

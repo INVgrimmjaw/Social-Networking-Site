@@ -1,66 +1,76 @@
-/* Design tokens. Every color, radius and shadow in the app comes from here. */
+/* Design tokens. Every color, radius and shadow in the app comes from here.
+   One look on every page, the same in light and dark mode: a black-to-green page, white cards, gold. */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
-  --bg: #f4f6fb;
+  /* The page: black on the left, through dark green and green, to light green on the right. */
+  --page-gradient: linear-gradient(
+    90deg,
+    #010101 0%,
+    #031b13 20%,
+    #042a1c 30%,
+    #0a4e2b 41%,
+    #138544 58%,
+    #42a66a 72%,
+    #79c797 86%,
+    #a8dbb8 100%
+  );
+  --page-width: 1280px;
+  --page-gutter: clamp(20px, 5.5vw, 80px);
+
+  /* Text straight on the page. */
+  --on-page: #ffffff;
+  --on-page-muted: rgb(226 236 230 / 0.74);
+  /* Text on the bright right-hand side of the page (the header's Log in, the footer links). */
+  --on-light: #0b1d12;
+  --on-light-muted: #13291c;
+
+  /* Cards, forms and dialogs: white with dark text. */
   --surface: #ffffff;
-  --surface-muted: #eef1f8;
-  --border: #e1e6f0;
-  --border-strong: #c9d1e0;
-  --text: #111827;
-  --text-muted: #556079;
+  --surface-muted: #f2f5f3;
+  --border: #e3e9e5;
+  --border-strong: #c7d2cb;
+  --text: #0d1a12;
+  --text-muted: #5f6b64;
 
-  /* Blue: the main brand color (buttons, links, focus). */
-  --accent: #1d4ed8;
-  --accent-hover: #1e40af;
-  --accent-soft: #e3ebff;
-  --accent-text: #ffffff;
-  --link: #1d4ed8;
+  /* Gold: the brand's highlight (main buttons, the selected tab, unread counts) and its silver partner. */
+  --gold: #facd5e;
+  --gold-fill: linear-gradient(135deg, #f8da7a 0%, #e2b84c 48%, #c38e28 100%);
+  --gold-text: linear-gradient(180deg, #ffe39a 0%, #eebf4f 55%, #c99a36 100%);
+  --on-gold: #241a04;
+  --silver-fill: linear-gradient(135deg, #ffffff 0%, #bfc9c3 100%);
+  --black: #050806;
 
-  /* Yellow: highlights (the job-search duration, unread counts). Always paired with dark text. */
+  --accent: #d9a83f; /* solid gold: dots, borders, small fills */
+  --accent-hover: #c99a36;
+  --accent-soft: #fbf1d3; /* a light gold wash: selected rows, icon circles */
+  --accent-text: #241a04; /* text on gold */
+  --link: #11673a; /* dark green, for links on white */
+
+  /* The job-search duration on a post. */
   --highlight: #fcd34d;
   --highlight-text: #3a2a00;
 
-  --brand-gradient: linear-gradient(90deg, #1d4ed8 0%, #3b82f6 45%, #facc15 100%);
-  /* The app name in the header and on the login screens. Dark enough to read on white. */
-  --wordmark-gradient: linear-gradient(90deg, #1e3a8a 0%, #1d4ed8 55%, #2563eb 100%);
-
   --danger: #b42318;
   --danger-soft: #fdf0ef;
-  --focus-ring: 0 0 0 3px rgb(29 78 216 / 0.25);
+  --focus-ring: 0 0 0 3px rgb(226 184 76 / 0.55);
+  /* Every button glows like this under the pointer. */
+  --hover-glow: 0 0 0 3px rgb(250 205 94 / 0.22), 0 10px 26px -8px rgb(250 205 94 / 0.65);
 
-  --radius: 14px;
-  --radius-sm: 9px;
-  --shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.06);
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --radius: 18px;
+  --radius-sm: 10px;
+  --shadow: 0 24px 50px -28px rgb(0 0 0 / 0.55);
+  --font: 'Plus Jakarta Sans Variable', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  /* The gold italic words, such as "stage." */
+  --font-serif: 'Playfair Display Variable', Georgia, serif;
 }
 
-@media (prefers-color-scheme: dark) {
+/* On narrow screens the bright side would sit behind content, so the whole page stays dark. */
+@media (max-width: 900px) {
   :root {
-    --bg: #0a0f1e;
-    --surface: #111a2e;
-    --surface-muted: #17223a;
-    --border: #22304d;
-    --border-strong: #33446a;
-    --text: #e8edf7;
-    --text-muted: #9aa7c0;
-
-    --accent: #2563eb;
-    --accent-hover: #3b82f6;
-    --accent-soft: rgb(59 130 246 / 0.16);
-    --accent-text: #ffffff;
-    --link: #93c5fd;
-
-    --highlight: #facc15;
-    --highlight-text: #2a1f00;
-
-    --brand-gradient: linear-gradient(90deg, #2563eb 0%, #60a5fa 45%, #facc15 100%);
-    --wordmark-gradient: linear-gradient(90deg, #93c5fd 0%, #bfdbfe 50%, #facc15 100%);
-
-    --danger: #f97066;
-    --danger-soft: rgb(249 112 102 / 0.12);
-    --focus-ring: 0 0 0 3px rgb(96 165 250 / 0.4);
-    --shadow: none;
+    --page-gradient: linear-gradient(170deg, #010101 0%, #031b13 30%, #06341f 62%, #0f6b38 100%);
+    --on-light: #ffffff;
+    --on-light-muted: var(--on-page-muted);
   }
 }
 
@@ -76,11 +86,12 @@ body {
 }
 
 body {
+  min-height: 100vh;
   font-family: var(--font);
   font-size: 15px;
   line-height: 1.5;
-  color: var(--text);
-  background: var(--bg);
+  color: var(--on-page);
+  background: var(--page-gradient);
   -webkit-font-smoothing: antialiased;
 }
 

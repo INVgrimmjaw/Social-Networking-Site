@@ -13,6 +13,16 @@ export const usersRepository: UsersRepository = {
     return db.user.findUnique({ where: { userId }, select: summarySelect });
   },
 
+  async findProfile(username) {
+    const row = await db.user.findUnique({
+      where: { username },
+      select: { ...summarySelect, about: true, location: true, createdAt: true },
+    });
+    if (!row) return null;
+    const { createdAt, ...profile } = row;
+    return { ...profile, joinedAt: createdAt };
+  },
+
   search({ text, excludeUserId, limit }) {
     const pattern = escapeLike(text);
     return db.user.findMany({
@@ -31,5 +41,10 @@ export const usersRepository: UsersRepository = {
 
   setImage(userId, imageId) {
     return db.user.update({ where: { userId }, data: { userImageId: imageId }, select: summarySelect });
+  },
+
+  async updateProfile(userId, changes) {
+    const { username } = await db.user.update({ where: { userId }, data: changes, select: { username: true } });
+    return username;
   },
 };

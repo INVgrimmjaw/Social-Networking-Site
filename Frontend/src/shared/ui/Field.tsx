@@ -1,4 +1,4 @@
-import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react';
+import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import styles from './Field.module.css';
 
 type ShellProps = { id: string; label: string; hint?: ReactNode; children: ReactNode };
@@ -27,6 +27,24 @@ export function TextField({ label, hint, id, ...input }: TextFieldProps) {
   return (
     <FieldShell id={fieldId} label={label} hint={hint}>
       <input id={fieldId} className={styles.control} aria-describedby={hint ? `${fieldId}-hint` : undefined} {...input} />
+    </FieldShell>
+  );
+}
+
+type TextAreaFieldProps = TextareaHTMLAttributes<HTMLTextAreaElement> & { label: string; hint?: ReactNode };
+
+// Several lines of text, such as the About part of a profile.
+export function TextAreaField({ label, hint, id, className, ...textarea }: TextAreaFieldProps) {
+  const autoId = useId();
+  const fieldId = id ?? autoId;
+  return (
+    <FieldShell id={fieldId} label={label} hint={hint}>
+      <textarea
+        id={fieldId}
+        className={className ? `${styles.control} ${styles.textarea} ${className}` : `${styles.control} ${styles.textarea}`}
+        aria-describedby={hint ? `${fieldId}-hint` : undefined}
+        {...textarea}
+      />
     </FieldShell>
   );
 }

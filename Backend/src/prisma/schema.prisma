@@ -15,6 +15,7 @@ model User {
   password         String? // bcrypt hash, never the plain password; null for Google-only accounts
   googleId         String?  @unique // Google's ID for the account ("sub"), set when it signs in with Google
   realName         String
+  location         String? // where they are, such as "Pune, India"; optional
   userImageId      String? // the profile photo: an Image this user uploaded; null shows their initials
   about            String?
   refreshTokenHash String? // SHA-256 of the current refresh token; null when logged out
@@ -28,6 +29,25 @@ model User {
   notificationsCaused Notification[]            @relation("NotificationActor")
   images              Image[]                   @relation("ImageOwner")
   userImage           Image?                    @relation("UserImage", fields: [userImageId], references: [imageId], onDelete: SetNull)
+  following           Follow[]                  @relation("FollowFrom") // people this user follows or asked to follow
+  followers           Follow[]                  @relation("FollowTo") // people who follow this user or asked to
+}
+
+// One user following another. It starts as a request; the person followed accepts it (status becomes
+// 'accepted') or denies it (the row is deleted, so it can be asked again). Statuses are in
+// modules/follows/follows.options.ts. Only accepted follows count, for example to send messages.
+model Follow {
+  followerId  String
+  followingId String
+  status      String // 'pending' or 'accepted'
+  createdAt   DateTime  @default(now())
+  acceptedAt  DateTime?
+
+  follower  User @relation("FollowFrom", fields: [followerId], references: [userId], onDelete: Cascade)
+  following User @relation("FollowTo", fields: [followingId], references: [userId], onDelete: Cascade)
+
+  @@id([followerId, followingId])
+  @@index([followingId, status]) // someone's followers and the requests waiting for them
 }
 
 model Company {
@@ -40,14 +60,14 @@ model Company {
 }
 
 model Post {
-  postId    String   @id @default(uuid())
-  authorId  String
-  contentId String   @unique
-  likes     Int      @default(0)
-  saves     Int      @default(0)
-  reports   Int      @default(0)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  postId      String   @id @default(uuid())
+  authorId    String
+  contentId   String   @unique
+  isAnonymous Boolean  @default(false) // the author chose to hide their name and photo on this post
+  cheers      Int      @default(0)
+  reports     Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   author  User        @relation(fields: [authorId], references: [userId], onDelete: Cascade)
   content Content     @relation(fields: [contentId], references: [contentId], onDelete: Cascade)
@@ -89,14 +109,14 @@ model Image {
 }
 
 model Content {
-  contentId       String   @id @default(uuid())
-  companyId       String
-  hiringMethod    String // one of HIRING_METHODS in modules/posts/posts.options.ts
-  appliedThrough  String // one of APPLIED_THROUGH in modules/posts/posts.options.ts
-  searchStartDate DateTime @db.Date
-  searchEndDate   DateTime @db.Date
-  role            String
-  otherDetails    Json     @default("{}") // open-ended extra fields; shape checked in posts.validators.ts
+  contentId         String   @id @default(uuid())
+  companyId         String
+  hiringMethod      String // one of HIRING_METHODS in modules/posts/posts.options.ts
+  hiringMethodOther String? // what the author typed under "Please specify" when hiringMethod is 'other'; null otherwise
+  searchStartDate   DateTime @db.Date
+  searchEndDate     DateTime @db.Date
+  role              String
+  otherDetails      Json     @default("{}") // open-ended extra fields; shape checked in posts.validators.ts
 
   company Company @relation(fields: [companyId], references: [companyId])
   post    Post?

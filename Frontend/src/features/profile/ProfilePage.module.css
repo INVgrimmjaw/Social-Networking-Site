@@ -1,0 +1,157 @@
+.card {
+  padding: 28px;
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.identity {
+  display: flex;
+  min-width: 0;
+  padding-top: 6px;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.name {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.handle {
+  color: var(--text-muted);
+}
+
+.meta {
+  display: flex;
+  margin-top: 4px;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.metaItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.counts {
+  display: flex;
+  margin-top: 8px;
+  gap: 18px;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
+
+.counts strong {
+  color: var(--text);
+  font-weight: 800;
+}
+
+/* "Priya wants to follow you", with Accept and Deny. */
+.request {
+  display: flex;
+  margin-top: 22px;
+  padding: 14px 16px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid #efe1b4;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+}
+
+.actions {
+  display: flex;
+  margin-top: 22px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+
+.hint {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.about {
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border);
+}
+
+.sectionTitle {
+  font-size: 1.0625rem;
+  font-weight: 800;
+}
+
+.aboutText {
+  margin-top: 10px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.empty {
+  margin-top: 10px;
+  color: var(--text-muted);
+}
+
+.form {
+  display: flex;
+  margin-top: 16px;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.formActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.center {
+  display: flex;
+  padding: 72px 0;
+  justify-content: center;
+  color: var(--gold);
+}
+
+.message {
+  display: flex;
+  padding: 32px 24px;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+@media (max-width: 560px) {
+  .card {
+    padding: 20px 16px;
+  }
+
+  .head {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .identity {
+    align-items: center;
+  }
+
+  .meta,
+  .counts {
+    justify-content: center;
+  }
+}

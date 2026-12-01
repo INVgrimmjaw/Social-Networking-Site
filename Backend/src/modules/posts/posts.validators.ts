@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { APPLIED_THROUGH, HIRING_METHODS, POST_IMAGE_LIMIT } from './posts.options';
+import { HIRING_METHOD_OTHER_MAX_LENGTH, HIRING_METHODS, OTHER_HIRING_METHOD, POST_IMAGE_LIMIT } from './posts.options';
 
 // "Other details" is open-ended for now: up to 30 named fields holding text, numbers,
 // true/false or lists of text. Tighten this schema once you decide the real fields.
@@ -28,7 +28,12 @@ export const createPostSchema = z
       .min(1, 'Role is required')
       .max(100, 'Role must be at most 100 characters'),
     hiringMethod: z.enum(HIRING_METHODS, { error: `Hiring method must be one of: ${HIRING_METHODS.join(', ')}` }),
-    appliedThrough: z.enum(APPLIED_THROUGH, { error: `Applied through must be one of: ${APPLIED_THROUGH.join(', ')}` }),
+    // What the author typed under "Please specify" for the hiring method 'other'. Ignored for the others.
+    hiringMethodOther: z
+      .string({ error: 'Please specify the hiring method as text' })
+      .trim()
+      .max(HIRING_METHOD_OTHER_MAX_LENGTH, `Please keep the hiring method to ${HIRING_METHOD_OTHER_MAX_LENGTH} characters`)
+      .optional(),
     searchStartDate: z.iso.date({ error: 'Search start date must be a date like 2026-01-31' }),
     searchEndDate: z.iso.date({ error: 'Search end date must be a date like 2026-01-31' }),
     otherDetails: otherDetailsSchema.default({}),
@@ -38,8 +43,19 @@ export const createPostSchema = z
       .max(POST_IMAGE_LIMIT, `A post can have at most ${POST_IMAGE_LIMIT} images`)
       .refine((imageIds) => new Set(imageIds).size === imageIds.length, 'The same image is in the post twice')
       .default([]),
+    // true hides the author's name and photo on this post.
+    isAnonymous: z.boolean({ error: 'isAnonymous must be true or false' }).default(false),
   })
   .refine((post) => post.searchEndDate >= post.searchStartDate, 'Search end date cannot be before the start date')
-  .refine((post) => post.searchEndDate <= latestAllowedDate(), 'Search end date cannot be in the future');
+  .refine((post) => post.searchEndDate <= latestAllowedDate(), 'Search end date cannot be in the future')
+  .refine((post) => post.hiringMethod !== OTHER_HIRING_METHOD || !!post.hiringMethodOther, {
+    message: 'Please specify the hiring method',
+    path: ['hiringMethodOther'],
+  })
+  // Kept only for 'other', so a post never carries words that don't match its hiring method.
+  .transform(({ hiringMethodOther, ...post }) => ({
+    ...post,
+    hiringMethodOther: post.hiringMethod === OTHER_HIRING_METHOD ? hiringMethodOther! : null,
+  }));
 
 export type CreatePostInput = z.output<typeof createPostSchema>;

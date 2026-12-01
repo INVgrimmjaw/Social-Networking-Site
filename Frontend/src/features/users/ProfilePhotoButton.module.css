@@ -6,11 +6,26 @@
   border-radius: 50%;
   background: none;
   cursor: pointer;
-  transition: opacity 0.15s;
+  transition: box-shadow 0.15s;
 }
 
 .trigger:hover {
-  opacity: 0.85;
+  box-shadow: var(--hover-glow);
+}
+
+/* With the "Change photo" caption under the avatar. */
+.withLabel {
+  padding: 8px 10px 10px;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  border-radius: var(--radius);
+}
+
+.caption {
+  color: var(--link);
+  font-size: 0.875rem;
+  font-weight: 700;
 }
 
 .dialog {
@@ -56,11 +71,13 @@
   background: none;
   color: var(--text-muted);
   cursor: pointer;
+  transition: background-color 0.15s, box-shadow 0.15s;
 }
 
 .close:hover {
   background: var(--surface-muted);
   color: var(--text);
+  box-shadow: var(--hover-glow);
 }
 
 .preview {

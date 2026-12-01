@@ -1,6 +1,6 @@
 import { Prisma } from '../../generated/prisma/client';
 import { db } from '../../prisma/db';
-import type { ChatRepository, ConversationView, MessageView } from './chat.types';
+import type { ChatRepository, ConversationRecord, MessageView } from './chat.types';
 
 const messageSelect = {
   messageId: true,
@@ -13,7 +13,7 @@ const messageSelect = {
 const newestFirst = [{ createdAt: 'desc' }, { messageId: 'desc' }] satisfies Prisma.MessageOrderByWithRelationInput[];
 const oldestFirst = [{ createdAt: 'asc' }, { messageId: 'asc' }] satisfies Prisma.MessageOrderByWithRelationInput[];
 
-// Everything a ConversationView needs except the unread count, as seen by viewerId.
+// Everything a ConversationRecord needs except the unread count, as seen by viewerId.
 const conversationInclude = (viewerId: string) =>
   ({
     participants: {
@@ -26,7 +26,7 @@ const conversationInclude = (viewerId: string) =>
 type ConversationRow = Prisma.ConversationGetPayload<{ include: ReturnType<typeof conversationInclude> }>;
 
 // A chat whose other person deleted their account has no one left to show, so it's skipped.
-const toConversationView = (row: ConversationRow, unreadCount: number): ConversationView | null => {
+const toConversationRecord = (row: ConversationRow, unreadCount: number): ConversationRecord | null => {
   const otherUser = row.participants[0]?.user;
   if (!otherUser) return null;
   return {
@@ -54,9 +54,9 @@ async function unreadCounts(viewerId: string, conversationIds: string[]): Promis
   return new Map(rows.map((row) => [row.conversationId, row.unreadCount]));
 }
 
-async function withUnreadCounts(viewerId: string, rows: ConversationRow[]): Promise<ConversationView[]> {
+async function withUnreadCounts(viewerId: string, rows: ConversationRow[]): Promise<ConversationRecord[]> {
   const counts = await unreadCounts(viewerId, rows.map((row) => row.conversationId));
-  return rows.flatMap((row) => toConversationView(row, counts.get(row.conversationId) ?? 0) ?? []);
+  return rows.flatMap((row) => toConversationRecord(row, counts.get(row.conversationId) ?? 0) ?? []);
 }
 
 // The only file in the chat module that talks to the database.

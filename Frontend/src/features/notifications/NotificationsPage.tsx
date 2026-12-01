@@ -7,9 +7,11 @@ import { cx } from '../../shared/ui/cx';
 import { FormError } from '../../shared/ui/FormError';
 import { BellIcon } from '../../shared/ui/icons';
 import { Spinner } from '../../shared/ui/Spinner';
+import { FollowRequests } from '../follows';
 import { displayFor } from './display';
 import styles from './NotificationsPage.module.css';
 import type { AppNotification } from './types';
+import { refreshNotificationCount } from './unread';
 import { useNotifications } from './useNotifications';
 
 export function NotificationsPage() {
@@ -18,6 +20,9 @@ export function NotificationsPage() {
 
   return (
     <div className={styles.page}>
+      {/* Answering a request also clears its notification, so the count goes down. */}
+      <FollowRequests onAnswered={refreshNotificationCount} />
+
       <Card className={styles.card}>
         <header className={styles.header}>
           <h1 className={styles.title}>Notifications</h1>
@@ -55,7 +60,7 @@ export function NotificationsPage() {
               <BellIcon />
             </span>
             <h2 className={styles.emptyTitle}>No notifications yet</h2>
-            <p className={styles.emptyText}>When someone messages you, you'll see it here.</p>
+            <p className={styles.emptyText}>When someone messages you or asks to follow you, you'll see it here.</p>
           </div>
         )}
 

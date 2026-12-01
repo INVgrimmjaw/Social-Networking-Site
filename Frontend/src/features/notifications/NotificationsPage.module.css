@@ -205,7 +205,7 @@
 
 .end {
   margin-top: 24px;
-  color: var(--text-muted);
+  color: var(--on-page-muted);
   font-size: 0.875rem;
   text-align: center;
 }

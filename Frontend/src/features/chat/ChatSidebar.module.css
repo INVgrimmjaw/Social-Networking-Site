@@ -218,3 +218,15 @@
   justify-content: center;
   color: var(--text-muted);
 }
+
+/* On a person you can't message yet: opening them goes to their profile, where you can follow them. */
+.followFirst {
+  flex-shrink: 0;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: #8a6410;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}

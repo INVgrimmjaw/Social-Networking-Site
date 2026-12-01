@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { BellIcon, ChatIcon } from '../../shared/ui/icons';
+import { BellIcon, ChatIcon, CheckIcon, UserPlusIcon } from '../../shared/ui/icons';
 import type { AppNotification } from './types';
 
 // How one kind of notification looks and where opening it goes.
@@ -11,6 +11,7 @@ type Display = {
 };
 
 const actorName = (notification: AppNotification) => notification.actor?.realName ?? 'Someone';
+const actorProfile = (notification: AppNotification) => (notification.actor ? `/u/${notification.actor.username}` : null);
 
 // One entry per type in NOTIFICATION_TYPES (Backend/src/modules/notifications/notifications.options.ts).
 // Adding a kind of notification means adding its entry here.
@@ -25,6 +26,26 @@ const DISPLAYS: Record<string, Display> = {
     ),
     detail: (notification) => (typeof notification.data.preview === 'string' ? notification.data.preview : null),
     link: (notification) => (notification.subjectId ? `/messages/${notification.subjectId}` : '/messages'),
+  },
+  // Accept or deny it at the top of this page, or on their profile.
+  follow_request: {
+    icon: <UserPlusIcon />,
+    text: (notification) => (
+      <>
+        <strong>{actorName(notification)}</strong> wants to follow you
+      </>
+    ),
+    link: actorProfile,
+  },
+  follow_accepted: {
+    icon: <CheckIcon />,
+    text: (notification) => (
+      <>
+        <strong>{actorName(notification)}</strong> accepted your follow request
+      </>
+    ),
+    detail: () => 'You can message them now.',
+    link: actorProfile,
   },
 };
 

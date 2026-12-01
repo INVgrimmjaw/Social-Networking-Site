@@ -6,6 +6,7 @@ export type PublicUser = {
   realName: string;
   userImageId: string | null;
   about: string | null;
+  location: string | null;
   createdAt: Date;
   updatedAt: Date;
 };

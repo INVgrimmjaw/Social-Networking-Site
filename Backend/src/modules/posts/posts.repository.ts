@@ -15,17 +15,17 @@ const toDateString = (date: Date) => date.toISOString().slice(0, 10);
 
 const toPostView = ({ content, ...post }: PostRow): PostView => ({
   postId: post.postId,
-  likes: post.likes,
-  saves: post.saves,
+  cheers: post.cheers,
   createdAt: post.createdAt,
   updatedAt: post.updatedAt,
-  author: post.author,
+  isAnonymous: post.isAnonymous,
+  author: post.isAnonymous ? null : post.author,
   content: {
     contentId: content.contentId,
     company: content.company,
     role: content.role,
     hiringMethod: content.hiringMethod,
-    appliedThrough: content.appliedThrough,
+    hiringMethodOther: content.hiringMethodOther,
     searchStartDate: toDateString(content.searchStartDate),
     searchEndDate: toDateString(content.searchEndDate),
     otherDetails: content.otherDetails as Record<string, unknown>,
@@ -40,24 +40,27 @@ const escapeLike = (text: string) => text.replace(/[\\%_]/g, '\\$&');
 // The table names are the aliases from the query in search(): p = Post, c = Content, co = Company, u = User.
 const fieldContains: Record<PostSearchField, (pattern: string) => Prisma.Sql> = {
   company: (pattern) => Prisma.sql`co."name" ILIKE ${pattern}`,
-  author: (pattern) => Prisma.sql`(u."username" ILIKE ${pattern} OR u."realName" ILIKE ${pattern})`,
+  // An anonymous post never matches its author's name, or searching a name would reveal their anonymous posts.
+  author: (pattern) =>
+    Prisma.sql`(NOT p."isAnonymous" AND (u."username" ILIKE ${pattern} OR u."realName" ILIKE ${pattern}))`,
   content: (pattern) => Prisma.sql`(
     c."role" ILIKE ${pattern}
     OR c."hiringMethod" ILIKE ${pattern}
-    OR c."appliedThrough" ILIKE ${pattern}
+    OR c."hiringMethodOther" ILIKE ${pattern}
     OR EXISTS (SELECT 1 FROM jsonb_each_text(c."otherDetails") AS detail WHERE detail.value ILIKE ${pattern})
   )`,
 };
 
 // The only file in the posts module that talks to the database.
 export const postsRepository: PostsRepository = {
-  async create({ authorId, companyId, searchStartDate, searchEndDate, otherDetails, imageIds, ...fields }) {
+  async create({ authorId, companyId, searchStartDate, searchEndDate, otherDetails, imageIds, isAnonymous, ...fields }) {
     // Creates the content, the post that points to it and its images in one query.
     let postId: string;
     try {
       ({ postId } = await db.post.create({
         data: {
           author: { connect: { userId: authorId } },
+          isAnonymous,
           content: {
             create: {
               ...fields,
@@ -83,9 +86,10 @@ export const postsRepository: PostsRepository = {
     return toPostView(await db.post.findUniqueOrThrow({ where: { postId }, include: postViewInclude }));
   },
 
-  async listNewest({ limit, cursor }) {
+  async listNewest({ limit, cursor, onlyAnonymous = false }) {
     // Fetching one extra row tells us whether another page exists.
     const rows = await db.post.findMany({
+      where: onlyAnonymous ? { isAnonymous: true } : undefined,
       orderBy: [{ createdAt: 'desc' }, { postId: 'desc' }],
       take: limit + 1,
       ...(cursor ? { cursor: { postId: cursor }, skip: 1 } : {}),

@@ -39,3 +39,11 @@
   font-size: 0.8125rem;
   color: var(--text-muted);
 }
+
+.textarea {
+  height: auto;
+  min-height: 110px;
+  padding: 10px 12px;
+  line-height: 1.5;
+  resize: vertical;
+}

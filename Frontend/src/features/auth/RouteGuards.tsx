@@ -12,13 +12,17 @@ function FullPageSpinner() {
   );
 }
 
-// Pages for logged-in users. Everyone else goes to /login, which sends them back here afterwards.
-export function RequireAuth({ children }: { children: ReactNode }) {
+// Pages for logged-in users. Everyone else goes to /login, which sends them back here afterwards,
+// except on the home page (/), where they see `guestHome` instead when one is given.
+export function RequireAuth({ children, guestHome }: { children: ReactNode; guestHome?: ReactNode }) {
   const { user, status } = useAuth();
   const location = useLocation();
 
   if (status === 'loading') return <FullPageSpinner />;
-  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  if (!user) {
+    if (guestHome && location.pathname === '/') return guestHome;
+    return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  }
   return children;
 }
 

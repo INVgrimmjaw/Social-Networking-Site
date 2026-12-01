@@ -27,10 +27,12 @@
   justify-content: center;
   border-radius: var(--radius-sm);
   color: var(--text);
+  transition: background-color 0.15s, box-shadow 0.15s;
 }
 
 .back:hover {
   background: var(--surface-muted);
+  box-shadow: var(--hover-glow);
 }
 
 .who {
@@ -276,14 +278,15 @@
   justify-content: center;
   border: none;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--gold-fill);
   color: var(--accent-text);
   cursor: pointer;
-  transition: background-color 0.15s, opacity 0.15s;
+  transition: box-shadow 0.15s, opacity 0.15s, transform 0.15s;
 }
 
 .send:hover:not(:disabled) {
-  background: var(--accent-hover);
+  box-shadow: var(--hover-glow);
+  transform: translateY(-1px);
 }
 
 .send:disabled {
@@ -303,4 +306,15 @@
   .composer {
     padding: 10px 12px;
   }
+}
+
+/* In place of the message box, when you can't message this person (you don't follow them). */
+.cantSend {
+  flex-shrink: 0;
+  padding: 14px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-muted);
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  text-align: center;
 }

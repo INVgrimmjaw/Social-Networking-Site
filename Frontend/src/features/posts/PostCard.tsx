@@ -1,31 +1,42 @@
+import { Link } from 'react-router';
 import { timeAgo } from '../../shared/format/timeAgo';
-import { Avatar } from '../../shared/ui/Avatar';
 import { Card } from '../../shared/ui/Card';
-import { BookmarkIcon, HeartIcon } from '../../shared/ui/icons';
-import { useAuth } from '../auth';
+import { HeartIcon } from '../../shared/ui/icons';
 import { MessageButton } from '../chat';
+import { AuthorAvatar } from './AuthorAvatar';
 import { formatDay, formatDetailKey, formatDetailValue, searchDuration } from './format';
-import { APPLIED_THROUGH, HIRING_METHODS, labelFor } from './options';
+import { hiringMethodText } from './options';
 import styles from './PostCard.module.css';
 import { PostImages } from './PostImages';
 import type { Post } from './types';
 
 export function PostCard({ post }: { post: Post }) {
-  const { user } = useAuth();
   const { author, content } = post;
-  // Your own posts show your current photo, even one you changed after the feed loaded.
-  const authorImageId = user?.userId === author.userId ? user.userImageId : author.userImageId;
   const duration = searchDuration(content.searchStartDate, content.searchEndDate);
   const details = Object.entries(content.otherDetails);
+  const authorName = author?.realName ?? 'Anonymous';
 
   return (
     <Card as="article" className={styles.card}>
       <header className={styles.header}>
-        <Avatar name={author.realName} seed={author.userId} imageId={authorImageId} />
+        {/* The author's name and photo open their profile; an anonymous story has neither. */}
+        {author ? (
+          <Link to={`/u/${author.username}`} className={styles.avatarLink} tabIndex={-1} aria-hidden="true">
+            <AuthorAvatar author={author} />
+          </Link>
+        ) : (
+          <AuthorAvatar author={author} />
+        )}
         <div className={styles.byline}>
-          <span className={styles.author}>{author.realName}</span>
+          {author ? (
+            <Link to={`/u/${author.username}`} className={styles.author}>
+              {authorName}
+            </Link>
+          ) : (
+            <span className={styles.author}>{authorName}</span>
+          )}
           <span className={styles.meta}>
-            @{author.username} ·{' '}
+            {author ? `@${author.username}` : 'Shared anonymously'} ·{' '}
             <time dateTime={post.createdAt} title={new Date(post.createdAt).toLocaleString()}>
               {timeAgo(post.createdAt)}
             </time>
@@ -47,11 +58,7 @@ export function PostCard({ post }: { post: Post }) {
       <dl className={styles.facts}>
         <div className={styles.fact}>
           <dt>Hiring method</dt>
-          <dd>{labelFor(HIRING_METHODS, content.hiringMethod)}</dd>
-        </div>
-        <div className={styles.fact}>
-          <dt>Applied through</dt>
-          <dd>{labelFor(APPLIED_THROUGH, content.appliedThrough)}</dd>
+          <dd>{hiringMethodText(content)}</dd>
         </div>
         <div className={styles.fact}>
           <dt>Search period</dt>
@@ -72,19 +79,19 @@ export function PostCard({ post }: { post: Post }) {
         </dl>
       )}
 
-      <PostImages images={post.images} authorName={author.realName} />
+      <PostImages images={post.images} authorName={authorName} />
 
-      {/* Counts only for now: liking and saving don't exist on the backend yet. */}
+      {/* A count only for now: cheering doesn't exist on the backend yet. */}
       <footer className={styles.footer}>
         <span className={styles.stat}>
-          <HeartIcon /> {post.likes} {post.likes === 1 ? 'like' : 'likes'}
+          <HeartIcon /> {post.cheers} {post.cheers === 1 ? 'cheer' : 'cheers'}
         </span>
-        <span className={styles.stat}>
-          <BookmarkIcon /> {post.saves} {post.saves === 1 ? 'save' : 'saves'}
-        </span>
-        <span className={styles.footerEnd}>
-          <MessageButton userId={author.userId} />
-        </span>
+        {/* Nobody can message the author of an anonymous story: that would give them away. */}
+        {author && (
+          <span className={styles.footerEnd}>
+            <MessageButton userId={author.userId} />
+          </span>
+        )}
       </footer>
     </Card>
   );

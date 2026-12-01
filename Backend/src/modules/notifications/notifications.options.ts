@@ -8,6 +8,10 @@
 export const NOTIFICATION_TYPES = {
   // Someone sent you a chat message. subjectId: the conversationId. data: { preview } of the newest message.
   new_message: { groups: true },
+  // Someone asked to follow you. subjectId: who asked (the actor), so answering the request clears it.
+  follow_request: { groups: false },
+  // Someone accepted your follow request, so you can now message them. subjectId: who accepted.
+  follow_accepted: { groups: false },
 } as const satisfies Record<string, { groups: boolean }>;
 
 export type NotificationType = keyof typeof NOTIFICATION_TYPES;

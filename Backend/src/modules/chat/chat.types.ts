@@ -8,14 +8,18 @@ export type MessageView = {
   createdAt: Date;
 };
 
-// A chat as one of its participants sees it.
-export type ConversationView = {
+// A chat as one of its participants sees it, as stored.
+export type ConversationRecord = {
   conversationId: string;
   otherUser: UserSummary; // one-to-one chats only for now
   lastMessage: MessageView | null;
   lastMessageAt: Date | null;
   unreadCount: number; // messages from the other person this user hasn't read
 };
+
+// A chat as the API returns it. canSend: whether this user may send messages in it now
+// (see canMessage in modules/follows).
+export type ConversationView = ConversationRecord & { canSend: boolean };
 
 // Messages oldest first. hasMore says whether more exist past this page, in the direction asked for.
 export type MessagePage = {
@@ -39,9 +43,9 @@ export interface ChatRepository {
   findOrCreateDirect(userIds: [string, string]): Promise<string>;
   isParticipant(conversationId: string, userId: string): Promise<boolean>;
   listParticipantIds(conversationId: string): Promise<string[]>;
-  findConversation(conversationId: string, viewerId: string): Promise<ConversationView | null>;
+  findConversation(conversationId: string, viewerId: string): Promise<ConversationRecord | null>;
   // Chats that have at least one message, newest message first.
-  listConversations(viewerId: string, limit: number): Promise<ConversationView[]>;
+  listConversations(viewerId: string, limit: number): Promise<ConversationRecord[]>;
   listMessages(query: MessageQuery): Promise<MessagePage>;
   createMessage(message: { conversationId: string; senderId: string; body: string }): Promise<MessageView>;
   // Marks everything up to and including messageId as read. Returns false if that message isn't in the chat.

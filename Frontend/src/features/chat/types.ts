@@ -16,6 +16,7 @@ export type Conversation = {
   lastMessage: Message | null;
   lastMessageAt: string | null;
   unreadCount: number;
+  canSend: boolean; // whether you may send messages here: you follow them and they accepted
 };
 
 // Mirrors MessagePage in Backend/src/modules/chat/chat.types.ts.

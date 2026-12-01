@@ -1,0 +1,222 @@
+.hero {
+  position: relative;
+  padding: 88px 0 120px;
+}
+
+/* A warm gold glow behind the headline. */
+.hero::before {
+  position: absolute;
+  top: 10%;
+  left: -12%;
+  width: 62%;
+  height: 90%;
+  background: radial-gradient(closest-side, rgb(201 150 47 / 0.16), transparent);
+  content: '';
+  pointer-events: none;
+}
+
+.inner {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 580px) minmax(0, 1fr);
+  align-items: center;
+  gap: 40px;
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.badge {
+  display: inline-flex;
+  padding: 7px 15px;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid rgb(250 205 94 / 0.38);
+  border-radius: 999px;
+  background: rgb(250 205 94 / 0.06);
+  color: #f5dc9a;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.badgeDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 10px rgb(250 205 94 / 0.8);
+}
+
+.title {
+  margin-top: 26px;
+  font-size: clamp(42px, 5vw, 72px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.03;
+}
+
+.text {
+  max-width: 34em;
+  margin-top: 26px;
+  color: var(--on-page-muted);
+  font-size: 17px;
+  line-height: 1.65;
+}
+
+.actions {
+  display: flex;
+  margin-top: 34px;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.proof {
+  display: flex;
+  margin-top: 34px;
+  align-items: center;
+  gap: 14px;
+}
+
+.faces {
+  display: flex;
+}
+
+.face {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  margin-left: -10px;
+  place-items: center;
+  border: 2px solid #03140b;
+  border-radius: 50%;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.face:first-child {
+  margin-left: 0;
+}
+
+.proofText {
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.proofText strong {
+  font-weight: 700;
+}
+
+.proofText span {
+  color: var(--on-page-muted);
+  font-size: 13px;
+}
+
+/* The stories and the "cheers" toast, laid out as in the design: back to front. */
+.cards {
+  position: relative;
+  width: 605px;
+  height: 700px;
+  justify-self: end;
+}
+
+.card {
+  position: absolute;
+  width: 332px;
+}
+
+.cardBack {
+  top: 25px;
+  left: 2px;
+  z-index: 1;
+  rotate: -5deg;
+}
+
+.cardMiddle {
+  top: 175px;
+  left: 270px;
+  z-index: 2;
+  rotate: 3deg;
+}
+
+.cardFront {
+  top: 370px;
+  left: 40px;
+  z-index: 3;
+  rotate: -2deg;
+}
+
+.toast {
+  position: absolute;
+  top: 62px;
+  left: 330px;
+  z-index: 4;
+  display: inline-flex;
+  height: 48px;
+  padding: 0 18px 0 8px;
+  align-items: center;
+  gap: 10px;
+  border-radius: 999px;
+  background: var(--black);
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.55);
+}
+
+.toastIcon {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--gold-fill);
+  color: #3a2a00;
+}
+
+.toastIcon svg {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+}
+
+/* Too narrow for two columns: the stories go under the text. */
+@media (max-width: 1180px) {
+  .inner {
+    grid-template-columns: 1fr;
+  }
+
+  .cards {
+    margin-top: 16px;
+    justify-self: center;
+  }
+}
+
+@media (max-width: 900px) {
+  .hero {
+    padding: 40px 0 80px;
+  }
+}
+
+/* Phones: the whole arrangement shrinks to fit, like a picture. */
+@media (max-width: 680px) {
+  .hero {
+    padding-top: 24px;
+  }
+
+  .cards {
+    zoom: 0.57;
+  }
+}
+
+@media (max-width: 400px) {
+  .cards {
+    zoom: 0.52;
+  }
+}

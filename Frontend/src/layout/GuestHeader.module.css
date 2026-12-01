@@ -1,0 +1,30 @@
+.nav {
+  display: flex;
+  gap: 8px;
+}
+
+.link {
+  display: inline-flex;
+  height: 40px;
+  padding: 0 14px;
+  align-items: center;
+  border-radius: 999px;
+  color: rgb(255 255 255 / 0.86);
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+.link:hover {
+  background: rgb(255 255 255 / 0.08);
+  color: #ffffff;
+  text-decoration: none;
+  box-shadow: var(--hover-glow);
+}
+
+@media (max-width: 1180px) {
+  .nav {
+    gap: 0;
+  }
+}

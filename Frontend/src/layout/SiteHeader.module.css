@@ -1,0 +1,89 @@
+/* --header-height is the header's exact height. The app's layout sets it (full-height pages
+   such as Messages use it); other pages use the heights below. */
+.header {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  width: min(var(--page-width), 100% - 2 * var(--page-gutter));
+  height: var(--header-height);
+  margin-inline: auto;
+  padding-top: 28px;
+  grid-template-columns: 1fr auto 1fr;
+  grid-template-areas: 'brand nav actions';
+  align-items: center;
+  gap: 24px;
+}
+
+.site {
+  --header-height: 120px;
+}
+
+.brand {
+  grid-area: brand;
+  justify-self: start;
+  border-radius: 10px;
+}
+
+.brand:hover {
+  text-decoration: none;
+}
+
+.nav {
+  display: flex;
+  grid-area: nav;
+}
+
+.actions {
+  display: flex;
+  min-width: 0;
+  grid-area: actions;
+  justify-self: end;
+  align-items: center;
+  gap: 16px;
+}
+
+@media (max-width: 1180px) {
+  .header {
+    gap: 16px;
+  }
+}
+
+/* The site's section links go; the brand and the actions stay. */
+@media (max-width: 900px) {
+  .header {
+    padding-top: 8px;
+  }
+
+  .site {
+    --header-height: 84px;
+
+    grid-template-columns: 1fr auto;
+    grid-template-areas: 'brand actions';
+  }
+
+  .site .nav {
+    display: none;
+  }
+
+  .actions {
+    gap: 10px;
+  }
+}
+
+/* Small phones: smaller buttons, so the brand and both actions fit on one row. */
+@media (max-width: 420px) {
+  .header {
+    gap: 8px;
+  }
+
+  .actions {
+    gap: 4px;
+  }
+
+  .actions > a,
+  .actions > button {
+    height: 36px;
+    padding: 0 10px;
+    font-size: 13.5px;
+  }
+}

@@ -1,17 +1,24 @@
 .button {
   display: inline-flex;
+  height: 40px;
+  padding: 0 18px;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 40px;
-  padding: 0 16px;
   border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+  border-radius: 999px;
   font-size: 0.9375rem;
-  font-weight: 600;
+  font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+  transition: transform 0.15s, box-shadow 0.15s, background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+/* Every button lifts and glows a little under the pointer. */
+.button:hover:not(:disabled) {
+  box-shadow: var(--hover-glow);
+  text-decoration: none;
+  transform: translateY(-1px);
 }
 
 .button:disabled {
@@ -19,23 +26,31 @@
   cursor: not-allowed;
 }
 
-.primary {
-  background: var(--accent);
-  color: var(--accent-text);
+.button > svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
 }
 
-.primary:hover:not(:disabled) {
-  background: var(--accent-hover);
+.large {
+  height: 50px;
+  padding: 0 26px;
+}
+
+.primary {
+  background: var(--gold-fill);
+  color: var(--on-gold);
+  box-shadow: 0 12px 30px -14px rgb(226 184 76 / 0.85);
 }
 
 .secondary {
-  background: var(--surface);
   border-color: var(--border-strong);
+  background: var(--surface);
   color: var(--text);
 }
 
 .secondary:hover:not(:disabled) {
-  background: var(--surface-muted);
+  border-color: var(--accent);
 }
 
 .ghost {
@@ -46,6 +61,32 @@
 .ghost:hover:not(:disabled) {
   background: var(--surface-muted);
   color: var(--text);
+}
+
+.outline {
+  border-color: rgb(255 255 255 / 0.32);
+  background: rgb(255 255 255 / 0.04);
+  color: var(--on-page);
+}
+
+.outline:hover:not(:disabled) {
+  border-color: rgb(255 255 255 / 0.7);
+}
+
+.dark {
+  border-color: rgb(250 205 94 / 0.3);
+  background: var(--black);
+  color: var(--gold);
+}
+
+.plain {
+  padding: 0 14px;
+  background: transparent;
+  color: var(--on-light);
+}
+
+.plain:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.3);
 }
 
 .fullWidth {

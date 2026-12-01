@@ -1,38 +1,27 @@
-.page {
-  display: grid;
+.shell {
+  display: flex;
   min-height: 100vh;
-  padding: 48px 20px;
-  place-items: center;
-  background:
-    radial-gradient(circle at 10% 0%, rgb(59 130 246 / 0.18), transparent 45%),
-    radial-gradient(circle at 95% 100%, rgb(250 204 21 / 0.22), transparent 40%),
-    var(--bg);
+  flex-direction: column;
 }
 
-.column {
+.main {
   display: flex;
-  width: 100%;
-  max-width: 420px;
+  padding: 40px 20px 110px;
+  flex: 1;
   flex-direction: column;
   align-items: center;
 }
 
-.tagline {
-  margin-top: 8px;
-  color: var(--text-muted);
-  text-align: center;
-}
-
 .card {
   width: 100%;
-  margin-top: 28px;
-  padding: 28px;
+  max-width: 440px;
+  padding: 32px;
 }
 
 .title {
-  font-size: 1.25rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
 }
 
 .subtitle {
@@ -48,13 +37,21 @@
 }
 
 .footer {
-  margin-top: 20px;
-  color: var(--text-muted);
+  margin-top: 22px;
+  color: var(--on-page-muted);
   font-size: 0.9375rem;
 }
 
+.footer a {
+  color: var(--gold);
+}
+
 @media (max-width: 480px) {
+  .main {
+    padding: 24px 12px 72px;
+  }
+
   .card {
-    padding: 22px 18px;
+    padding: 24px 18px;
   }
 }

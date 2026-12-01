@@ -1,4 +1,4 @@
-import { useRef, useState, type MouseEvent } from 'react';
+import { useId, useRef, useState, type MouseEvent } from 'react';
 import { useAuth } from '../auth';
 import { ACCEPTED_IMAGE_NAMES, ACCEPTED_IMAGE_TYPES, imageFileProblem, imagesApi, MAX_IMAGE_BYTES } from '../images';
 import { Avatar } from '../../shared/ui/Avatar';
@@ -10,10 +10,12 @@ import styles from './ProfilePhotoButton.module.css';
 import type { UserSummary } from './types';
 
 // The logged-in user's avatar. Clicking it opens a dialog to upload, change or remove their profile photo.
-export function ProfilePhotoButton({ size = 34 }: { size?: number }) {
+// withLabel adds a visible "Change photo" under the avatar (on the profile page).
+export function ProfilePhotoButton({ size = 34, withLabel = false }: { size?: number; withLabel?: boolean }) {
   const { user, updateUser } = useAuth();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const titleId = useId(); // the button can be on the page twice (header and profile), each with its own dialog
   const [busy, setBusy] = useState<'uploading' | 'removing' | null>(null);
   const [error, setError] = useState<unknown>(null);
 
@@ -58,19 +60,20 @@ export function ProfilePhotoButton({ size = 34 }: { size?: number }) {
     <>
       <button
         type="button"
-        className={styles.trigger}
+        className={withLabel ? `${styles.trigger} ${styles.withLabel}` : styles.trigger}
         onClick={open}
         aria-haspopup="dialog"
-        aria-label="Profile photo"
+        aria-label={withLabel ? undefined : 'Profile photo'}
         title="Profile photo"
       >
         <Avatar name={user.realName} seed={user.userId} imageId={user.userImageId} size={size} />
+        {withLabel && <span className={styles.caption}>{hasPhoto ? 'Change photo' : 'Add a photo'}</span>}
       </button>
 
-      <dialog ref={dialogRef} className={styles.dialog} aria-labelledby="profile-photo-title" onClick={closeOnOutsideClick}>
+      <dialog ref={dialogRef} className={styles.dialog} aria-labelledby={titleId} onClick={closeOnOutsideClick}>
         <div className={styles.content}>
           <div className={styles.titleRow}>
-            <h2 id="profile-photo-title" className={styles.title}>
+            <h2 id={titleId} className={styles.title}>
               Profile photo
             </h2>
             <button type="button" className={styles.close} onClick={close} aria-label="Close">

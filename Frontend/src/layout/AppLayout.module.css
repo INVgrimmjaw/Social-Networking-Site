@@ -1,179 +1,255 @@
-/* --header-height is the header's exact height. Full-height pages (Messages) use it to fill the rest of the screen. */
+/* --header-height is the header's exact height (see SiteHeader). --above-content is everything above
+   the page (the header, and on phones the row of tabs): full-height pages (Messages) fill the rest. */
 .shell {
-  --header-height: 64px;
+  --header-height: 120px;
+  --above-content: var(--header-height);
+
+  display: flex;
   min-height: 100vh;
+  flex-direction: column;
 }
 
-.header {
+/* The menu on the left, the page beside it. The menu has three sizes: wide screens show icons and labels,
+   medium screens only the icons, phones a row of tabs. --menu-width and --menu-gap (the space after the menu)
+   are also used by .column to center pages on the whole page. */
+.body {
+  --menu-width: 220px;
+  --menu-gap: 20px;
+
+  display: grid;
+  width: min(var(--page-width), 100% - 2 * var(--page-gutter));
+  margin-inline: auto;
+  flex: 1;
+  grid-template-columns: var(--menu-width) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--menu-gap);
+}
+
+.sidebar {
   position: sticky;
-  top: 0;
-  z-index: 10;
-  height: var(--header-height);
-  border-bottom: 1px solid var(--border);
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  backdrop-filter: blur(10px);
+  top: 24px;
 }
 
-/* The brand's blue-to-yellow line along the bottom of the header. */
-.header::after {
-  position: absolute;
-  right: 0;
-  bottom: -1px;
-  left: 0;
-  height: 2px;
-  background: var(--brand-gradient);
-  content: '';
-}
-
-.headerInner {
-  display: flex;
-  max-width: 1040px;
-  height: 100%;
-  margin: 0 auto;
-  padding: 0 20px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-}
-
-.brand:hover {
-  text-decoration: none;
-}
-
-/* Sits right after the brand; the auto margin pushes the account to the far right. */
 .nav {
   display: flex;
-  margin-right: auto;
-  margin-left: 12px;
+  padding: 10px;
+  flex-direction: column;
   gap: 4px;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: var(--radius);
+  background: rgb(255 255 255 / 0.04);
 }
 
 .navLink {
   position: relative;
-  display: inline-flex;
-  height: 36px;
-  padding: 0 12px;
+  display: flex;
+  height: 48px;
+  padding: 0 14px;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border-radius: var(--radius-sm);
-  color: var(--text-muted);
-  font-size: 0.9375rem;
+  gap: 12px;
+  border-radius: 999px;
+  color: rgb(255 255 255 / 0.86);
+  font-size: 15.5px;
   font-weight: 600;
-  transition: background-color 0.15s, color 0.15s;
+  white-space: nowrap;
+  transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+.navLink > svg {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
 }
 
 .navLink:hover {
-  background: var(--surface-muted);
-  color: var(--text);
+  background: rgb(255 255 255 / 0.08);
+  color: #ffffff;
   text-decoration: none;
+  box-shadow: var(--hover-glow);
 }
 
 .navLinkActive,
 .navLinkActive:hover {
-  background: var(--accent-soft);
-  color: var(--link);
+  background: rgb(250 205 94 / 0.14);
+  color: var(--gold);
 }
 
-/* How many chats have unread messages. */
+/* How many chats have unread messages, or how many notifications are unread. */
 .badge {
   display: inline-flex;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
+  min-width: 20px;
+  height: 20px;
+  margin-left: auto;
+  padding: 0 6px;
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  background: var(--highlight);
-  color: var(--highlight-text);
+  background: var(--gold-fill);
+  color: var(--on-gold);
   font-size: 0.6875rem;
-  font-weight: 750;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
   line-height: 1;
+}
+
+.main {
+  min-width: 0;
 }
 
 .account {
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 .who {
   display: flex;
   min-width: 0;
+  margin-right: 4px;
   flex-direction: column;
   line-height: 1.25;
-  margin-right: 6px;
 }
 
 .name {
   overflow: hidden;
+  color: var(--on-light);
   font-size: 0.9375rem;
-  font-weight: 600;
+  font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .handle {
-  color: var(--text-muted);
+  color: var(--on-light-muted);
   font-size: 0.8125rem;
 }
 
+/* The pages in the narrow column (all but Messages): 640px of content, centered on the whole page rather than
+   in the space beside the menu. Where the page is too narrow for that, the column sits as near the middle as it
+   can without running into the menu. */
 .column {
-  max-width: 680px;
-  margin: 0 auto;
-  padding: 28px 20px 64px;
+  --column-width: 640px;
+
+  max-width: var(--column-width);
+  margin-right: auto;
+  margin-left: max(0px, (100% - var(--column-width) - var(--menu-width) - var(--menu-gap)) / 2);
+  padding: 0 0 72px;
 }
 
-/* The header's single row gets crowded: drop the name and handle first, keeping the avatar. */
-@media (max-width: 980px) {
+/* Medium screens: only the icons, so pages stay centered and Messages keeps room for the list and the chat.
+   Each label stays for screen readers. */
+@media (min-width: 861px) and (max-width: 1180px) {
+  .body {
+    --menu-width: 72px;
+  }
+
+  .navLink {
+    padding: 0;
+    justify-content: center;
+  }
+
+  .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .badge {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    min-width: 18px;
+    height: 18px;
+    margin: 0;
+    padding: 0 5px;
+  }
+}
+
+@media (max-width: 900px) {
+  .shell {
+    --header-height: 84px;
+  }
+}
+
+@media (max-width: 760px) {
   .who {
     display: none;
   }
 }
 
-/* Too narrow for one row: the menu moves to a second row as tabs, icon above label. */
+/* Phones and small tablets: a row of tabs under the header, icon above label, and the pages full width
+   with their own side padding, as before the menu moved to the side. */
 @media (max-width: 860px) {
   .shell {
-    --header-height: 100px;
+    --above-content: calc(var(--header-height) + 52px);
   }
 
-  .headerInner {
-    padding: 0 12px;
-    flex-wrap: wrap;
-    align-content: center;
-    row-gap: 6px;
+  .body {
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .sidebar {
+    position: static;
+    width: min(var(--page-width), 100% - 2 * var(--page-gutter));
+    margin: 0 auto 6px;
   }
 
   .nav {
-    width: 100%;
-    margin: 0;
-    order: 3;
+    padding: 0;
+    flex-direction: row;
+    gap: 2px;
+    border: 0;
+    background: none;
   }
 
+  /* Equal widths, except that a long label gets the room it needs. */
   .navLink {
-    height: 44px;
-    flex: 1;
+    min-width: max-content;
+    height: 46px;
+    padding: 0;
+    flex: 1 1 0;
     flex-direction: column;
+    justify-content: center;
     gap: 2px;
     font-size: 0.75rem;
+  }
+
+  .navLink > svg {
+    width: 18px;
+    height: 18px;
   }
 
   .badge {
     position: absolute;
     top: 3px;
     left: calc(50% + 6px);
+    min-width: 18px;
+    height: 18px;
+    margin: 0;
+    padding: 0 5px;
+  }
+
+  .column {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 8px 20px 72px;
   }
 }
 
 @media (max-width: 560px) {
   .column {
-    padding: 20px 12px 48px;
+    padding: 8px 12px 48px;
+  }
+}
+
+/* Small phones: a slightly smaller label keeps some space between the five tabs. */
+@media (max-width: 400px) {
+  .navLink {
+    font-size: 0.6875rem;
   }
 }

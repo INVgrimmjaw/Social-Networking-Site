@@ -3,22 +3,23 @@ import type { UploadedImage } from '../images';
 // Mirrors PostView in Backend/src/modules/posts/posts.types.ts.
 export type Post = {
   postId: string;
-  likes: number;
-  saves: number;
+  cheers: number;
   createdAt: string;
   updatedAt: string;
+  isAnonymous: boolean;
+  // null on an anonymous post: nobody is shown who wrote it.
   author: {
     userId: string;
     username: string;
     realName: string;
     userImageId: string | null;
-  };
+  } | null;
   content: {
     contentId: string;
     company: { companyId: string; name: string };
     role: string;
     hiringMethod: string;
-    appliedThrough: string;
+    hiringMethodOther: string | null; // what the author typed under "Please specify" for 'other'
     searchStartDate: string; // YYYY-MM-DD
     searchEndDate: string; // YYYY-MM-DD
     otherDetails: Record<string, unknown>;
@@ -31,9 +32,10 @@ export type CreatePostInput = {
   companyName: string;
   role: string;
   hiringMethod: string;
-  appliedThrough: string;
+  hiringMethodOther?: string; // required when hiringMethod is 'other' ("Please specify")
   searchStartDate: string;
   searchEndDate: string;
   otherDetails?: Record<string, string>;
   imageIds?: string[]; // uploaded first with imagesApi.upload, in display order
+  isAnonymous?: boolean; // hides the author's name and photo
 };

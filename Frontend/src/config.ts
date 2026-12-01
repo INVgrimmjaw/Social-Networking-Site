@@ -1,6 +1,8 @@
-// Shown in the header, the browser tab and the login screens.
+// Shown in the header, the footer and the browser tab.
 export const APP_NAME = 'InspyreX';
-export const APP_TAGLINE = 'Real data on the skills and time it takes to get hired.';
+
+// The logo mark, served from Frontend/public.
+export const LOGO_URL = `${import.meta.env.BASE_URL}logo.svg`;
 
 // Where API requests go. In development Vite forwards /api to the backend (see vite.config.ts).
 // For a deployed build, set VITE_API_BASE_URL if the API lives elsewhere.

@@ -136,11 +136,19 @@ export function Thread({ conversation, viewerId, onActivity }: Props) {
         )}
       </div>
 
-      <Composer
-        placeholder={`Message ${firstName(otherUser.realName)}`}
-        canSend={thread.status === 'ready'}
-        onSend={handleSend}
-      />
+      {conversation.canSend ? (
+        <Composer
+          placeholder={`Message ${firstName(otherUser.realName)}`}
+          canSend={thread.status === 'ready'}
+          onSend={handleSend}
+        />
+      ) : (
+        // You can message someone once they've accepted your follow request.
+        <p className={styles.cantSend}>
+          You can’t message {firstName(otherUser.realName)} right now: you need to follow them, and they need to accept.{' '}
+          <Link to={`/u/${otherUser.username}`}>View profile</Link>
+        </p>
+      )}
     </div>
   );
 }

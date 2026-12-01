@@ -78,7 +78,7 @@ export function MessagesPage() {
               </span>
               <h2 className={styles.placeholderTitle}>Your messages</h2>
               <p className={styles.placeholderText}>
-                Pick a chat, or message someone whose hiring story you want to know more about.
+                Pick a chat, or message someone whose story you want to know more about.
               </p>
               <Button onClick={() => setComposing(true)}>
                 <PenSquareIcon /> New message

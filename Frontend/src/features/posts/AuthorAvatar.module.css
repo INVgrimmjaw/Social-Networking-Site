@@ -1,0 +1,13 @@
+.anonymous {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2a7a49, #0a3d21);
+  color: #e8f5ec;
+}
+
+.anonymous svg {
+  width: 48%;
+  height: 48%;
+}

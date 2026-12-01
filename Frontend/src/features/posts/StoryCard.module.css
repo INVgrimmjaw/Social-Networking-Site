@@ -1,0 +1,140 @@
+.card {
+  display: flex;
+  padding: 24px 26px 20px;
+  flex-direction: column;
+  border: 1px solid #efe7d2;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 26px 50px -26px rgb(0 0 0 / 0.5);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.who {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  line-height: 1.3;
+}
+
+.name {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.meta {
+  color: #8a948e;
+  font-size: 12.5px;
+}
+
+/* How long the search took, in the brand's gold. */
+.duration {
+  flex-shrink: 0;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--gold-fill);
+  color: var(--on-gold);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* The hiring method. A long "Please specify" answer wraps; the radius keeps one line looking like a pill. */
+.tag {
+  display: inline-flex;
+  max-width: 100%;
+  margin-top: 16px;
+  padding: 4px 10px;
+  align-self: flex-start;
+  align-items: center;
+  gap: 6px;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+  background: #fdf3d4;
+  color: #a87910;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.tag::before {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  content: '';
+}
+
+.title {
+  margin-top: 14px;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.company {
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+/* Each fact reads as one line of text: "Searched: 2 Jun 2025 – 16 Jan 2026". */
+.facts {
+  display: flex;
+  margin: 14px 0 18px;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.facts dt,
+.facts dd {
+  display: inline;
+}
+
+.facts dt {
+  color: #7d8882;
+  font-weight: 600;
+}
+
+.facts dd {
+  color: #3c4842;
+  overflow-wrap: anywhere;
+}
+
+/* Pinned to the bottom, so cards side by side line up. */
+.footer {
+  display: flex;
+  margin-top: auto;
+  padding-top: 14px;
+  align-items: center;
+  gap: 16px;
+  border-top: 1px solid #eef0ee;
+  color: #4b5650;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cheers {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cheers svg {
+  width: 15px;
+  height: 15px;
+  color: #e0a526;
+  fill: currentColor;
+}
