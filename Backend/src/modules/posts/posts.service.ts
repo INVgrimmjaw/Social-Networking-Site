@@ -5,6 +5,8 @@ import { postsRepository } from './posts.repository';
 import type { PostPage, PostSearch, PostView } from './posts.types';
 import type { CreatePostInput } from './posts.validators';
 
+// Shares a story: the images must be the author's own uploads, and the company is found or created by name.
+// 409 if one of the images is already in another post.
 export const createPost = async (authorId: string, { companyName, ...fields }: CreatePostInput): Promise<PostView> => {
   await assertOwnsImages(authorId, fields.imageIds);
   const company = await findOrCreateCompany(companyName);
@@ -13,6 +15,7 @@ export const createPost = async (authorId: string, { companyName, ...fields }: C
   return post;
 };
 
+// Every post, newest first, one page at a time: the logged-in feed.
 export const listNewestPosts = (options: { limit: number; cursor?: string }): Promise<PostPage> =>
   postsRepository.listNewest(options);
 

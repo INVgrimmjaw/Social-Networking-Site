@@ -5,6 +5,7 @@ import { usersRepository } from './users.repository';
 import type { PersonResult, UserProfile, UserSummary } from './users.types';
 import type { PeopleQuery, ProfileImageInput, UpdateProfileInput } from './users.validators';
 
+// Someone's public summary (name, username, photo), or null if there's no such user. Used by other modules.
 export const findUserSummary = (userId: string): Promise<UserSummary | null> => usersRepository.findById(userId);
 
 // "@priya" finds the username priya, the same as "priya".

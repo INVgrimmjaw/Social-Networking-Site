@@ -56,4 +56,5 @@ const UNKNOWN: Display = {
   link: () => null,
 };
 
+// How to show a notification: its icon, text and where it leads. Unknown types (newer than this code) get a plain fallback.
 export const displayFor = (notification: AppNotification): Display => DISPLAYS[notification.type] ?? UNKNOWN;

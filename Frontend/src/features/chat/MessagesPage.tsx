@@ -98,6 +98,8 @@ type OpenChatProps = {
   onActivity: () => void;
 };
 
+// The chat on the right. Uses the list's copy when it has one, so it opens instantly; otherwise (a chat
+// opened by link, or a brand-new one) loads it by ID.
 function OpenChat({ conversationId, known, viewerId, onActivity }: OpenChatProps) {
   const { conversation, error, retry } = useConversation(conversationId);
   const shown = conversation ?? known;

@@ -17,6 +17,7 @@ export function searchDuration(start: string, end: string): { label: string; day
 
 const dayFormat = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
+// "2025-06-02" → "2 Jun 2025" (in the reader's language).
 export const formatDay = (value: string) => dayFormat.format(parseDay(value));
 
 // "yearsOfExperience" or "years_of_experience" -> "Years of experience"
@@ -29,6 +30,7 @@ export function formatDetailKey(key: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
+// A detail's value as text: lists joined with commas, true/false as Yes/No.
 export function formatDetailValue(value: unknown): string {
   if (Array.isArray(value)) return value.join(', ');
   if (typeof value === 'boolean') return value ? 'Yes' : 'No';

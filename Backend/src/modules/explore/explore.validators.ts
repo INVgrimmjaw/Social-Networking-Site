@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { SEARCH_SCOPES } from './explore.options';
 
+// GET /api/explore?q=…&by=…: the search text, where to look (see SEARCH_SCOPES), and paging like the feed.
 export const exploreQuerySchema = z.object({
   q: z
     .string({ error: 'Type something to search for' })

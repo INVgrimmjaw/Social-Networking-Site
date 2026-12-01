@@ -86,6 +86,7 @@ export function ExplorePage() {
 
 type ResultsProps = { text: string; scope: SearchScope; onSearchAll: () => void };
 
+// The results for one search: loading, nothing found (with a hint to search everywhere), or the posts with Load more.
 function SearchResults({ text, scope, onSearchAll }: ResultsProps) {
   const { posts, nextCursor, status, error, retry, loadingMore, loadMoreError, loadMore } = useSearch(text, scope);
 

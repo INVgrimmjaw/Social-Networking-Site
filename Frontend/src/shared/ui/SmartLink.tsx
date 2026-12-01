@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 // shows the label as plain text until there is somewhere to link to.
 export type SmartLinkTarget = { label: string; href?: string };
 
+// Used for the header and footer links in layout/site.ts.
 export function SmartLink({ link, className }: { link: SmartLinkTarget; className?: string }) {
   const { label, href } = link;
   if (!href) return <span className={className}>{label}</span>;

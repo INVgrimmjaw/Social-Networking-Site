@@ -8,6 +8,8 @@ import { SEED_AUTHOR, SEED_STORIES } from './stories';
 
 const HOUR_MS = 3_600_000;
 
+// Makes sure the example-stories account exists, deletes its old stories, then adds every story in
+// stories.ts, dated postedHoursAgo hours back so they appear in a natural order.
 async function seedStories() {
   // No password and no Google ID, so nobody can log in as this account.
   const author = await db.user.upsert({

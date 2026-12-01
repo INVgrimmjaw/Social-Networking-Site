@@ -2,7 +2,7 @@ import { randomInt } from 'node:crypto';
 import { env } from '../../config/env';
 import { ApiError } from '../../shared/http/ApiError';
 import { type GoogleProfile, verifyGoogleIdToken } from './auth.google';
-import { comparepassword, encyptpassword } from './auth.password';
+import { checkPassword, hashPassword } from './auth.password';
 import { authRepository } from './auth.repository';
 import { type AuthTokens, generateAccessToken, generateRefreshToken, hashToken, verifyRefreshToken } from './auth.tokens';
 import type { LoginInput, RegisterInput } from './auth.validators';
@@ -22,13 +22,14 @@ const startSession = async (userId: string): Promise<AuthTokens> => {
   return tokens;
 };
 
+// Creates an account with a hashed password and logs the new user straight in.
 export const registerUser = async (input: RegisterInput) => {
   const taken = await authRepository.findTakenField(input.email, input.username);
   if (taken) {
     throw new ApiError(409, taken === 'email' ? 'Email is already registered' : 'Username is already taken');
   }
 
-  const user = await authRepository.createUser({ ...input, password: await encyptpassword(input.password) });
+  const user = await authRepository.createUser({ ...input, password: await hashPassword(input.password) });
   // null means someone else took the email or username between the check above and this insert.
   if (!user) {
     throw new ApiError(409, 'Email or username is already taken');
@@ -38,6 +39,7 @@ export const registerUser = async (input: RegisterInput) => {
 
 const WRONG_LOGIN = 'Wrong email/username or password';
 
+// Checks an email-or-username and password, and starts a session (ending any other one).
 export const loginUser = async ({ email, username, password }: LoginInput) => {
   // loginSchema guarantees one of the two is present.
   const user = await authRepository.findUserWithPassword(email ? { email } : { username: username! });
@@ -48,7 +50,7 @@ export const loginUser = async ({ email, username, password }: LoginInput) => {
   if (user.password === null) {
     throw new ApiError(401, 'This account signs in with Google. Use "Continue with Google".');
   }
-  if (!(await comparepassword(password, user.password))) {
+  if (!(await checkPassword(password, user.password))) {
     throw new ApiError(401, WRONG_LOGIN);
   }
 
@@ -129,6 +131,7 @@ export const endSession = async (refreshToken: string | undefined) => {
   await authRepository.replaceRefreshTokenHash(userId, hashToken(refreshToken), null);
 };
 
+// The logged-in user's own account, for GET /api/auth/me.
 export const getUserById = async (userId: string) => {
   const user = await authRepository.findUserById(userId);
   if (!user) {

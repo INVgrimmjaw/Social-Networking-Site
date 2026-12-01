@@ -41,6 +41,7 @@ export async function denyFollowRequest(viewerId: string, requesterId: string): 
   await markNotificationsReadAbout({ recipientId: viewerId, type: 'follow_request', subjectId: requesterId });
 }
 
+// Requests waiting for the viewer to accept or deny, newest first (at most REQUEST_LIST_LIMIT).
 export const listFollowRequests = (viewerId: string): Promise<FollowRequest[]> =>
   followsRepository.listRequests(viewerId, REQUEST_LIST_LIMIT);
 
@@ -54,6 +55,7 @@ export async function getFollowRelation(viewerId: string, otherId: string): Prom
   return { you: toState(you), them: toState(them) };
 }
 
+// How many accepted followers someone has, and how many people they follow (pending requests don't count).
 export const countFollows = (userId: string): Promise<FollowCounts> => followsRepository.countFollows(userId);
 
 // The rule for messages: you can message someone once they've accepted your follow request.

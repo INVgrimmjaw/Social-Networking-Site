@@ -17,6 +17,7 @@ const lookClasses = ({ variant = 'primary', size = 'medium', fullWidth = false }
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & Look & { loading?: boolean };
 
+// A button in one of the shared looks (see Button.module.css). `loading` shows a spinner and blocks clicks.
 export function Button({ variant, size, fullWidth, loading = false, className, disabled, children, ...rest }: ButtonProps) {
   return (
     <button

@@ -27,6 +27,7 @@ function preview(conversation: Conversation, viewerId: string): string {
   return message.senderId === viewerId ? `You: ${text}` : text;
 }
 
+// The left side of Messages: every chat, newest activity first, with its unread count and last message.
 export function ConversationList({ conversations, status, error, onRetry, activeId, viewerId, onNewMessage }: Props) {
   return (
     <>

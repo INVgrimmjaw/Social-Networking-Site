@@ -29,9 +29,11 @@ export const notify = (event: NotificationEvent): Promise<void> =>
 export const markNotificationsReadAbout = (subject: NotificationSubject): Promise<void> =>
   bestEffort('mark notifications read', () => notificationsRepository.markReadAbout({ ...subject, readAt: new Date() }));
 
+// A page of the user's notifications, newest first.
 export const listNotifications = (recipientId: string, options: { limit: number; cursor?: string }): Promise<NotificationPage> =>
   notificationsRepository.list({ recipientId, ...options });
 
+// The number on the Notifications menu item.
 export const countUnreadNotifications = (recipientId: string): Promise<number> =>
   notificationsRepository.countUnread(recipientId);
 
@@ -42,5 +44,6 @@ export const markNotificationRead = async (recipientId: string, notificationId: 
   }
 };
 
+// "Mark all as read" on the Notifications page.
 export const markAllNotificationsRead = (recipientId: string): Promise<void> =>
   notificationsRepository.markAllRead({ recipientId, readAt: new Date() });

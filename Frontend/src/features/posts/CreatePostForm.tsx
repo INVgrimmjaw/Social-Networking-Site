@@ -6,9 +6,10 @@ import { Button } from '../../shared/ui/Button';
 import { Card } from '../../shared/ui/Card';
 import { SelectField, TextAreaField, TextField } from '../../shared/ui/Field';
 import { FormError } from '../../shared/ui/FormError';
-import { CloseIcon, PlusIcon } from '../../shared/ui/icons';
+import { CloseIcon } from '../../shared/ui/icons';
 import { postsApi } from './api';
 import styles from './CreatePostForm.module.css';
+import { detailsToObject, OtherDetailsEditor, type DetailRow } from './OtherDetailsEditor';
 import {
   countWords,
   HIRING_METHOD_OTHER_MAX_LENGTH,
@@ -20,8 +21,8 @@ import {
 } from './options';
 import type { CreatePostInput, Post } from './types';
 
+// The form's text fields. Other details, images and the anonymous box are kept separately below.
 type Fields = Omit<CreatePostInput, 'otherDetails'>;
-type DetailRow = { id: number; key: string; value: string };
 
 const emptyFields: Fields = {
   companyName: '',
@@ -33,11 +34,12 @@ const emptyFields: Fields = {
   searchEndDate: '',
 };
 
-// Today in the user's own time zone, as YYYY-MM-DD.
+// Today in the user's own time zone, as YYYY-MM-DD (the date inputs can't go past it).
 const localToday = () => new Date().toLocaleDateString('en-CA');
 
-let nextRowId = 1;
-
+// Sharing a story, at the top of the feed. Closed, it's a one-line prompt; open, the full form:
+// company, role, hiring method (with "Please specify" for Other), search dates, the story, other details,
+// images and "Post anonymously". The backend checks everything again (posts.validators.ts).
 export function CreatePostForm({ onCreated }: { onCreated: (post: Post) => void }) {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
@@ -60,9 +62,7 @@ export function CreatePostForm({ onCreated }: { onCreated: (post: Post) => void 
   const update = (field: keyof Fields) => (event: { target: { value: string } }) =>
     setFields((current) => ({ ...current, [field]: event.target.value }));
 
-  const updateDetail = (id: number, change: Partial<DetailRow>) =>
-    setDetails((rows) => rows.map((row) => (row.id === id ? { ...row, ...change } : row)));
-
+  // Closing (Cancel, the X, or after sharing) empties the form for next time.
   function close() {
     setOpen(false);
     setFields(emptyFields);
@@ -73,6 +73,7 @@ export function CreatePostForm({ onCreated }: { onCreated: (post: Post) => void 
     setBlockedByFailedImages(false);
   }
 
+  // Checks what the browser can't (failed images, the word limit), then sends the story.
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (images.failed) {
@@ -86,10 +87,7 @@ export function CreatePostForm({ onCreated }: { onCreated: (post: Post) => void 
     setSubmitting(true);
     setError(null);
 
-    // Rows with no field name are skipped.
-    const otherDetails = Object.fromEntries(
-      details.filter((row) => row.key.trim()).map((row) => [row.key.trim(), row.value.trim()]),
-    );
+    const otherDetails = detailsToObject(details);
 
     try {
       const post = await postsApi.create({
@@ -208,48 +206,7 @@ export function CreatePostForm({ onCreated }: { onCreated: (post: Post) => void 
           }
         />
 
-        <fieldset className={styles.details}>
-          <legend className={styles.detailsLegend}>
-            Other details <span className={styles.optional}>(optional)</span>
-          </legend>
-          {details.map((row) => (
-            <div key={row.id} className={styles.detailRow}>
-              <input
-                className={styles.detailInput}
-                placeholder="Field, e.g. Interview rounds"
-                aria-label="Detail name"
-                maxLength={50}
-                value={row.key}
-                onChange={(event) => updateDetail(row.id, { key: event.target.value })}
-              />
-              <input
-                className={styles.detailInput}
-                placeholder="Value, e.g. 4"
-                aria-label="Detail value"
-                maxLength={1000}
-                value={row.value}
-                onChange={(event) => updateDetail(row.id, { value: event.target.value })}
-              />
-              <button
-                type="button"
-                className={styles.iconButton}
-                aria-label="Remove detail"
-                onClick={() => setDetails((rows) => rows.filter((r) => r.id !== row.id))}
-              >
-                <CloseIcon />
-              </button>
-            </div>
-          ))}
-          {details.length < 30 && (
-            <button
-              type="button"
-              className={styles.addDetail}
-              onClick={() => setDetails((rows) => [...rows, { id: nextRowId++, key: '', value: '' }])}
-            >
-              <PlusIcon /> Add a detail
-            </button>
-          )}
-        </fieldset>
+        <OtherDetailsEditor rows={details} onChange={setDetails} />
 
         <fieldset className={styles.details}>
           <legend className={styles.detailsLegend}>

@@ -4,6 +4,7 @@ import { Spinner } from '../../shared/ui/Spinner';
 import { useAuth } from './AuthContext';
 import styles from './RouteGuards.module.css';
 
+// Shown while the app is still finding out whether someone is logged in.
 function FullPageSpinner() {
   return (
     <div className={styles.center}>

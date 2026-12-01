@@ -4,6 +4,8 @@ import { env } from '../../config/env';
 
 export type AuthTokens = { accessToken: string; refreshToken: string };
 
+// A short-lived token proving who the user is (subject = userId); checked on every request without
+// touching the database. Lasts ACCESS_TOKEN_EXPIRY.
 export const generateAccessToken = (userId: string): string =>
   jwt.sign({}, env.accessTokenSecret, {
     subject: userId,

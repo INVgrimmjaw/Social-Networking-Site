@@ -9,6 +9,8 @@ import { ProfilePage } from './features/profile';
 import { StoriesPage } from './features/stories';
 import { AppLayout, PageColumn } from './layout/AppLayout';
 
+// Every page and its address. Logged-in pages share AppLayout (header, side menu, footer);
+// RequireAuth sends visitors to /login, and GuestOnly sends logged-in users away from the login pages.
 export function App() {
   return (
     <BrowserRouter>

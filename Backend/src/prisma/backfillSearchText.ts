@@ -6,6 +6,7 @@ import { db } from './db';
 
 const BATCH = 500;
 
+// Goes through posts with empty search text, BATCH at a time, until none are left.
 async function backfill() {
   let total = 0;
   for (;;) {

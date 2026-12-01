@@ -12,8 +12,11 @@ export type SearchableContent = {
   otherDetails: Record<string, unknown>;
 };
 
+// A detail's value as text: lists become their items separated by spaces.
 const detailText = (value: unknown): string => (Array.isArray(value) ? value.map(String).join(' ') : String(value));
 
+// The role, hiring method, "Please specify" text, story and detail values, joined by spaces and lowercased,
+// ready to be matched with LIKE '%word%'.
 export const buildSearchText = ({ role, hiringMethod, hiringMethodOther, story, otherDetails }: SearchableContent): string =>
   [role, hiringMethod, hiringMethodOther, story, ...Object.values(otherDetails).map(detailText)]
     .filter((part): part is string => Boolean(part))

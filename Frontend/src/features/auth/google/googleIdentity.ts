@@ -29,6 +29,7 @@ let scriptLoading: Promise<GoogleIdentity> | null = null;
 let initializedFor: string | null = null;
 let credentialHandler: (credential: string) => void = () => {};
 
+// Loads Google's sign-in script once, the first time a page needs it; later calls get the same promise.
 function loadScript(): Promise<GoogleIdentity> {
   scriptLoading ??= new Promise<GoogleIdentity>((resolve, reject) => {
     const script = document.createElement('script');

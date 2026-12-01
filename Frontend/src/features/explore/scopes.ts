@@ -10,6 +10,7 @@ export const SEARCH_SCOPES = [
 
 export type SearchScope = (typeof SEARCH_SCOPES)[number]['value'];
 
+// The label and description of a search scope, for the page and the empty-results hint.
 export const scopeInfo = (value: SearchScope) => SEARCH_SCOPES.find((scope) => scope.value === value)!;
 
 // Reads the scope from the URL. Anything missing or unknown means "all".

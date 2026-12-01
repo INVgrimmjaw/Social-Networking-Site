@@ -23,6 +23,8 @@ export function ProfilePage() {
   return <Profile key={username} username={username.toLowerCase()} />;
 }
 
+// One profile. Yours: change photo, edit name/location/about. Someone else's: follow, message, and answer
+// their follow request if they sent one.
 function Profile({ username }: { username: string }) {
   const { updateUser } = useAuth();
   const { profile, status, error, reload, refresh, setProfile } = useProfile(username);

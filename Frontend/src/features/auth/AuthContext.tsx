@@ -17,6 +17,9 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+// Holds the logged-in user for the whole app. On start it asks the backend who's logged in (/auth/me);
+// `status` stays 'loading' until it knows, and the route guards show a spinner meanwhile.
+// If the session expires later (the refresh fails), the user is logged out.
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready'>('loading');
@@ -50,6 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
+// The logged-in user and the login/logout actions, from any component inside AuthProvider.
 export function useAuth(): AuthContextValue {
   const context = useContext(AuthContext);
   if (!context) throw new Error('useAuth must be used inside <AuthProvider>');

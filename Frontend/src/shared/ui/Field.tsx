@@ -3,6 +3,7 @@ import styles from './Field.module.css';
 
 type ShellProps = { id: string; label: string; hint?: ReactNode; children: ReactNode };
 
+// The part every field shares: the label above, the input in the middle, an optional hint below.
 function FieldShell({ id, label, hint, children }: ShellProps) {
   return (
     <div className={styles.field}>
@@ -21,6 +22,7 @@ function FieldShell({ id, label, hint, children }: ShellProps) {
 
 type TextFieldProps = InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: ReactNode };
 
+// A one-line input with its label. Any normal <input> attribute (required, maxLength, type…) passes through.
 export function TextField({ label, hint, id, ...input }: TextFieldProps) {
   const autoId = useId();
   const fieldId = id ?? autoId;
@@ -58,6 +60,7 @@ type SelectFieldProps = SelectHTMLAttributes<HTMLSelectElement> & {
   placeholder?: string;
 };
 
+// A dropdown with its label. `placeholder` adds a first, unselectable "Choose one" option.
 export function SelectField({ label, hint, id, options, placeholder, ...select }: SelectFieldProps) {
   const autoId = useId();
   const fieldId = id ?? autoId;

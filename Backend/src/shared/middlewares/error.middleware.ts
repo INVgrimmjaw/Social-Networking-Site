@@ -1,10 +1,13 @@
 import type { ErrorRequestHandler, RequestHandler } from 'express';
 import { ApiError } from '../http/ApiError';
 
+// Any request no route handled: a JSON 404, so API clients always get the usual error shape.
 export const notFound: RequestHandler = (req) => {
   throw new ApiError(404, `Route not found: ${req.method} ${req.originalUrl}`);
 };
 
+// Turns every thrown error into a JSON response. Our own ApiErrors keep their status and message;
+// anything unexpected becomes a 500 with a generic message, and the details go only to the server log.
 export const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
   if (res.headersSent) {
     return next(err);

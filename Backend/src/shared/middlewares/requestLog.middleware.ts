@@ -4,6 +4,7 @@ import type { RequestHandler } from 'express';
 // search words), status, duration, and the user if logged in. Slow requests are marked so they stand out.
 const SLOW_MS = 500;
 
+// Mounted on /api in app.ts when LOG_REQUESTS is on (the default in production).
 export const requestLog: RequestHandler = (req, res, next) => {
   const start = process.hrtime.bigint();
   res.on('finish', () => {

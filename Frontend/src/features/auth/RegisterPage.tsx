@@ -11,6 +11,7 @@ import type { RegisterInput } from './types';
 
 const emptyForm: RegisterInput = { realName: '', username: '', email: '', password: '' };
 
+// /register: name, username, email and password, or Google. The backend checks each field; its messages show above the form.
 export function RegisterPage() {
   const { register } = useAuth();
   const [form, setForm] = useState<RegisterInput>(emptyForm);

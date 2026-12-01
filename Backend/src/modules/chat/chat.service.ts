@@ -14,6 +14,7 @@ const conversationNotFound = () => new ApiError(404, 'Conversation not found');
 const notAllowedToMessage = () =>
   new ApiError(403, 'You can only message people you follow. Send them a follow request: once they accept it, you can message them.');
 
+// Refuses (404) unless userId is in this chat.
 async function requireParticipant(conversationId: string, userId: string) {
   if (!(await chatRepository.isParticipant(conversationId, userId))) throw conversationNotFound();
 }
@@ -23,6 +24,7 @@ const withCanSend = async (viewerId: string, conversation: ConversationRecord): 
   canSend: await canMessage(viewerId, conversation.otherUser.userId),
 });
 
+// One chat as the viewer sees it: the other person, newest message, unread count, and whether they may send.
 export const getConversation = async (viewerId: string, conversationId: string): Promise<ConversationView> => {
   const conversation = await chatRepository.findConversation(conversationId, viewerId);
   if (!conversation) throw conversationNotFound();
@@ -38,12 +40,15 @@ export const startDirectConversation = async (viewerId: string, otherUserId: str
   return getConversation(viewerId, conversationId);
 };
 
+// The viewer's chats, most recent activity first (chats with no messages yet are left out).
+// canSend is worked out for all of them in one query.
 export const listConversations = async (viewerId: string): Promise<ConversationView[]> => {
   const conversations = await chatRepository.listConversations(viewerId, CONVERSATION_LIST_LIMIT);
   const allowed = await whoCanBeMessagedBy(viewerId, conversations.map((conversation) => conversation.otherUser.userId));
   return conversations.map((conversation) => ({ ...conversation, canSend: allowed.has(conversation.otherUser.userId) }));
 };
 
+// A page of a chat's messages, oldest first within the page (see messagesQuerySchema for before/after).
 export const listMessages = async (viewerId: string, query: MessageQuery): Promise<MessagePage> => {
   await requireParticipant(query.conversationId, viewerId);
   return chatRepository.listMessages(query);
@@ -75,6 +80,8 @@ async function notifyAboutMessage(message: MessageView, recipientIds: string[]) 
   ]);
 }
 
+// Saves a message and notifies the others in the chat.
+// Refuses (403) if the sender may not message everyone in it: see canMessage in the follows module.
 export const sendMessage = async (senderId: string, conversationId: string, body: string): Promise<MessageView> => {
   // One lookup answers both "is the sender in this chat?" and "who else gets it?".
   const participantIds = await chatRepository.listParticipantIds(conversationId);
@@ -96,5 +103,6 @@ export const markRead = async (userId: string, conversationId: string, messageId
   await markNotificationsReadAbout({ recipientId: userId, type: 'new_message', subjectId: conversationId });
 };
 
+// How many chats have messages the user hasn't read: the number on the Messages menu item.
 export const countUnreadConversations = (userId: string): Promise<number> =>
   chatRepository.countUnreadConversations(userId);

@@ -11,6 +11,8 @@ import { PostImages } from './PostImages';
 import { StoryText } from './StoryText';
 import type { Post } from './types';
 
+// One story in the feed, in full: author (or Anonymous), role and company, how long the search took,
+// hiring method and dates, the story with Read more, other details, images, cheers and a Message button.
 export function PostCard({ post }: { post: Post }) {
   const { author, content } = post;
   const duration = searchDuration(content.searchStartDate, content.searchEndDate);

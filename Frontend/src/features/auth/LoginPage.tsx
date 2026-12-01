@@ -8,6 +8,7 @@ import { AuthLayout } from './AuthLayout';
 import styles from './AuthLayout.module.css';
 import { GoogleSignIn } from './GoogleSignIn';
 
+// /login: email or username plus password, or Google. Afterwards it returns to the page the visitor wanted.
 export function LoginPage() {
   const { login } = useAuth();
   const [identifier, setIdentifier] = useState('');

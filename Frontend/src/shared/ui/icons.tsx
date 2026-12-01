@@ -1,3 +1,6 @@
+// Simple line icons, drawn on a 24×24 grid with a 2px rounded stroke in the surrounding text colour
+// (currentColor). Size them with CSS. They are hidden from screen readers, so the button or link
+// around an icon must say what it does (its text, or an aria-label).
 const iconProps = {
   width: 16,
   height: 16,
@@ -10,6 +13,7 @@ const iconProps = {
   'aria-hidden': true,
 } as const;
 
+// Cheers on stories.
 export function HeartIcon() {
   return (
     <svg {...iconProps}>
@@ -18,6 +22,7 @@ export function HeartIcon() {
   );
 }
 
+// Add a detail (share form).
 export function PlusIcon() {
   return (
     <svg {...iconProps}>
@@ -26,6 +31,7 @@ export function PlusIcon() {
   );
 }
 
+// Close buttons (dialogs, the share form, removing a detail).
 export function CloseIcon() {
   return (
     <svg {...iconProps}>
@@ -34,6 +40,7 @@ export function CloseIcon() {
   );
 }
 
+// Search boxes (Explore, New message).
 export function SearchIcon() {
   return (
     <svg {...iconProps}>
@@ -43,6 +50,7 @@ export function SearchIcon() {
   );
 }
 
+// Feed, in the menu.
 export function HomeIcon() {
   return (
     <svg {...iconProps}>
@@ -52,6 +60,7 @@ export function HomeIcon() {
   );
 }
 
+// Explore, in the menu.
 export function CompassIcon() {
   return (
     <svg {...iconProps}>
@@ -61,6 +70,7 @@ export function CompassIcon() {
   );
 }
 
+// Messages in the menu, and Message buttons.
 export function ChatIcon() {
   return (
     <svg {...iconProps}>
@@ -69,6 +79,7 @@ export function ChatIcon() {
   );
 }
 
+// The send button in a chat.
 export function SendIcon() {
   return (
     <svg {...iconProps}>
@@ -78,6 +89,7 @@ export function SendIcon() {
   );
 }
 
+// After "go on" buttons (ButtonLink arrow).
 export function ArrowRightIcon() {
   return (
     <svg {...iconProps}>
@@ -87,6 +99,7 @@ export function ArrowRightIcon() {
   );
 }
 
+// Following, and accepted follow requests.
 export function CheckIcon() {
   return (
     <svg {...iconProps}>
@@ -95,6 +108,7 @@ export function CheckIcon() {
   );
 }
 
+// Back to chats (phones), back from New message.
 export function ArrowLeftIcon() {
   return (
     <svg {...iconProps}>
@@ -104,6 +118,7 @@ export function ArrowLeftIcon() {
   );
 }
 
+// Notifications, in the menu.
 export function BellIcon() {
   return (
     <svg {...iconProps}>
@@ -113,6 +128,7 @@ export function BellIcon() {
   );
 }
 
+// Add image, in the image picker on the share form.
 export function ImageIcon() {
   return (
     <svg {...iconProps}>
@@ -133,6 +149,7 @@ export function UserIcon() {
   );
 }
 
+// Follow, and follow-request notifications.
 export function UserPlusIcon() {
   return (
     <svg {...iconProps}>
@@ -143,6 +160,7 @@ export function UserPlusIcon() {
   );
 }
 
+// Location on a profile.
 export function MapPinIcon() {
   return (
     <svg {...iconProps}>
@@ -152,6 +170,7 @@ export function MapPinIcon() {
   );
 }
 
+// Edit profile, New message.
 export function PenSquareIcon() {
   return (
     <svg {...iconProps}>

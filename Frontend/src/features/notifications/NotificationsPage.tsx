@@ -14,6 +14,8 @@ import type { AppNotification } from './types';
 import { refreshNotificationCount } from './unread';
 import { useNotifications } from './useNotifications';
 
+// /notifications: follow requests to answer at the top, then every notification, newest first.
+// Opening one marks it read and goes where it points (the chat, or the person's profile).
 export function NotificationsPage() {
   const list = useNotifications();
   const hasUnread = list.notifications.some((notification) => !notification.read);

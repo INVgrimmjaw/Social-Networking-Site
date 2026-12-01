@@ -4,6 +4,7 @@ import { HOW_IT_WORKS } from './content';
 import styles from './HowItWorks.module.css';
 import { Lines } from './Lines';
 
+// The landing page's three steps. The words are in content.ts (HOW_IT_WORKS); this only lays them out.
 export function HowItWorks() {
   return (
     <section id="how-it-works" className={cx(page.container, styles.section)} aria-labelledby="how-it-works-title">
@@ -15,6 +16,7 @@ export function HowItWorks() {
       <ol className={styles.steps}>
         {HOW_IT_WORKS.steps.map((step, index) => (
           <li key={step.title} className={styles.step}>
+            {/* 01, 02, 03: decoration only, since the list itself is numbered for screen readers. */}
             <span className={styles.number} aria-hidden="true">
               {String(index + 1).padStart(2, '0')}
             </span>

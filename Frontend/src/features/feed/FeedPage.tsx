@@ -5,6 +5,7 @@ import { FormError } from '../../shared/ui/FormError';
 import styles from './FeedPage.module.css';
 import { useFeed } from './useFeed';
 
+// Grey outlines of two posts while the first page loads, so the page doesn't jump when they arrive.
 function LoadingPlaceholder() {
   return (
     <div className={styles.list} aria-busy="true" aria-label="Loading posts">
@@ -22,11 +23,14 @@ function LoadingPlaceholder() {
   );
 }
 
+// The home page for logged-in users: the share form, then every story, newest first, 20 at a time.
+// useFeed does the loading; this only shows each state (loading, error, empty, the list, Load more).
 export function FeedPage() {
   const { posts, nextCursor, status, error, loadingMore, loadMoreError, loadMore, reload, addPost } = useFeed();
 
   return (
     <div className={styles.page}>
+      {/* A new story goes straight to the top of the list, without reloading. */}
       <CreatePostForm onCreated={addPost} />
 
       <h1 className={styles.heading}>Latest stories</h1>

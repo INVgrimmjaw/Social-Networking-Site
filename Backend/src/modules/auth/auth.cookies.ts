@@ -12,12 +12,15 @@ const accessCookie: CookieOptions = { ...baseOptions, path: '/' };
 // Only the auth routes (refresh and logout) need the refresh token.
 const refreshCookie: CookieOptions = { ...baseOptions, path: AUTH_BASE_PATH };
 
-export const setauthcookie = (res: Response, tokens: AuthTokens) => {
+// Puts a new token pair in the browser. Each cookie expires when its token does.
+export const setAuthCookies = (res: Response, tokens: AuthTokens) => {
   res.cookie('accessToken', tokens.accessToken, { ...accessCookie, maxAge: env.accessTokenTtlMs });
   res.cookie('refreshToken', tokens.refreshToken, { ...refreshCookie, maxAge: env.refreshTokenTtlMs });
 };
 
-export const clearauthcookie = (res: Response) => {
+// Removes both cookies (logout, or a refresh token that no longer works). The options must match the
+// ones they were set with, or the browser keeps them.
+export const clearAuthCookies = (res: Response) => {
   res.clearCookie('accessToken', accessCookie);
   res.clearCookie('refreshToken', refreshCookie);
 };
