@@ -1,0 +1,5 @@
+# The root README is kept on this computer only; it was taken off GitHub on purpose.
+/README.md
+
+# Docker settings with real secrets (docker.env.example is the template).
+docker.env
