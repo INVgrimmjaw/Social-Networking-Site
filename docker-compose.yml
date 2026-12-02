@@ -1,0 +1,80 @@
+# Runs InspyreX with Docker. Settings come from docker.env: copy docker.env.example to docker.env and fill it in.
+#
+# Start (builds the image the first time; add --build after changing code):
+#   With a managed database such as RDS (DATABASE_URL in docker.env points at it):
+#     docker compose up -d
+#   With PostgreSQL in Docker as well, on the same server:
+#     docker compose --profile local-db up -d
+#
+# Create or update the tables (first deploy, and after any change to schema.prisma):
+#     docker compose run --rm tools                         (managed database)
+#     docker compose --profile local-db run --rm tools      (database in Docker)
+#
+# Other one-off commands run in the app image, for example:
+#     docker compose run --rm app npm run db:backfill-search
+#     docker compose run --rm app npm run seed:stories
+#
+# Logs: docker compose logs -f app       Stop: docker compose down (the volumes, and so the data, are kept)
+
+name: inspyrex
+
+services:
+  # The API and the website, on one port.
+  app:
+    build:
+      context: .
+      target: app
+    image: inspyrex:latest
+    env_file: docker.env
+    environment:
+      # Fixed inside the container; the published port below is what changes.
+      PORT: "3000"
+      UPLOADS_DIR: /data/uploads
+    ports:
+      # Only reachable from the server itself: Caddy or nginx on the server serves HTTPS and forwards to it
+      # (set TRUST_PROXY=1). Change the host port with APP_PORT, e.g. APP_PORT=8080 docker compose up -d.
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
+    volumes:
+      - uploads:/data/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+        # Only waits when the local-db profile is on; with a managed database there is no db service.
+        required: false
+    restart: unless-stopped
+
+  # One-off: makes the database match schema.prisma (`prisma db push`). Runs and exits.
+  tools:
+    profiles: [tools]
+    build:
+      context: .
+      target: tools
+    image: inspyrex-tools:latest
+    env_file: docker.env
+    command: ["npm", "run", "db:push"]
+    depends_on:
+      db:
+        condition: service_healthy
+        required: false
+
+  # PostgreSQL in Docker, only with --profile local-db. Its data lives in the pgdata volume.
+  # Not published to the host: only the app and tools containers can reach it (as db:5432).
+  db:
+    profiles: [local-db]
+    image: postgres:18-alpine
+    env_file: docker.env
+    volumes:
+      # The PostgreSQL 18 image keeps its data under /var/lib/postgresql/18/docker, so mount the parent.
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  # Uploaded images. Back this up along with the database.
+  uploads:
+  # The database's files (local-db profile only).
+  pgdata:
