@@ -1,0 +1,73 @@
+# Checks every push to main, then deploys it to the server.
+#
+#   check   installs both apps, generates the Prisma client, typechecks both and builds the website.
+#           If anything fails, nothing is deployed.
+#   deploy  connects to the server over SSH and runs deploy/deploy.sh, which builds, updates the tables,
+#           restarts the app and rolls back by itself if the new version isn't healthy.
+#
+# One-time setup: four secrets in GitHub → the repository → Settings → Secrets and variables → Actions:
+#   DEPLOY_HOST          the server's Elastic IP (or your domain)
+#   DEPLOY_USER          ubuntu
+#   DEPLOY_SSH_KEY       the private half of a key pair made only for deploys; its public half goes in the
+#                        server's ~/.ssh/authorized_keys
+#   DEPLOY_KNOWN_HOSTS   the output of `ssh-keyscan -t ed25519 <the server's IP>`, so the workflow only ever
+#                        talks to your real server
+# The launch runbook has the step-by-step version.
+
+name: Check and deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # a "Run workflow" button in the Actions tab, to redeploy by hand
+
+# One deploy at a time. A newer push waits for the running deploy instead of cutting it off halfway.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: |
+            Backend/package-lock.json
+            Frontend/package-lock.json
+
+      - name: "Backend: install, generate the Prisma client, typecheck"
+        working-directory: Backend
+        env:
+          # prisma.config.ts reads it; generating the client never connects, so a placeholder is enough.
+          DATABASE_URL: postgresql://ci@localhost/ci
+        run: |
+          npm ci
+          npm run build
+
+      - name: "Frontend: install, typecheck, build"
+        working-directory: Frontend
+        run: |
+          npm ci
+          npm run build
+
+  deploy:
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy on the server
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy_key "$DEPLOY_USER@$DEPLOY_HOST" 'cd ~/inspyrex && bash deploy/deploy.sh'

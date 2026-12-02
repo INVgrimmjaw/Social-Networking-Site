@@ -25,6 +25,12 @@ const shutdown = (signal: string) => {
     process.exit(0);
   });
 };
+// While shutting down, every response tells the client (Caddy) to close that connection afterwards.
+// Otherwise a keep-alive connection that keeps getting requests never goes idle, and server.close()
+// would only finish at the 10-second limit. Runs before Express sees the request.
+server.prependListener('request', (_req, res) => {
+  if (shuttingDown) res.setHeader('Connection', 'close');
+});
 process.on('SIGTERM', () => shutdown('SIGTERM'));
 process.on('SIGINT', () => shutdown('SIGINT'));
 
