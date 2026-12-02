@@ -1,6 +1,6 @@
 # InspyreX backend
 
-The API for InspyreX: Express 5 and TypeScript, with PostgreSQL through Prisma 7. For the whole project (features, frontend, design), see the [main README](../README.md).
+The API for InspyreX: Express 5 and TypeScript, with PostgreSQL through Prisma 7.
 
 ## Run it
 
@@ -29,7 +29,7 @@ npm run dev                     # http://localhost:3000 (or PORT)
 | `npm run db:backfill-search` | Fills in `Content.searchText` for posts created before it existed (once) |
 | `npm run seed:stories` | Replaces the example stories with the ones in `src/prisma/seed/stories.ts` |
 
-Deploying: see [Deploying to production](../README.md#deploying-to-production) in the main README. In production the API also serves the built frontend (`FRONTEND_DIR`), exposes `GET /api/health`, rate-limits sign-ins and writes, compresses responses and logs every request.
+Deploying with Docker: copy [docker.env.example](../docker.env.example) to `docker.env`, fill it in, then follow the commands at the top of [docker-compose.yml](../docker-compose.yml) (one image runs the API and the website; uploads and the database live on volumes). Without Docker: `npm run build` in `Frontend/`, then `npm ci`, `npm run build`, `npm run db:push` and `NODE_ENV=production TRUST_PROXY=1 npm start` here. In production the API also serves the built frontend (`FRONTEND_DIR`), exposes `GET /api/health`, rate-limits sign-ins and writes, compresses responses and logs every request.
 
 ## Environment
 

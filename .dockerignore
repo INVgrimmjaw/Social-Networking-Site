@@ -1,0 +1,29 @@
+# Kept out of the image: secrets, local installs and build output (all rebuilt inside the image),
+# uploaded images (they live on a volume) and files the image doesn't need.
+
+# Secrets. Settings reach the container from docker.env at run time, never baked into the image.
+**/.env
+**/.env.*
+!**/.env.example
+docker.env
+
+# Installed packages and build output, rebuilt for Linux inside the image
+**/node_modules
+Backend/src/generated
+Frontend/dist
+**/*.tsbuildinfo
+
+# Uploaded images
+Backend/uploads
+
+# Not needed to run the app
+.git
+**/.gitignore
+**/*.log
+**/README.md
+.vscode
+.idea
+Dockerfile
+.dockerignore
+docker-compose.yml
+docker.env.example
