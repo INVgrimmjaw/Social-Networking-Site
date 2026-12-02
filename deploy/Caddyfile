@@ -1,0 +1,19 @@
+# Caddy: the web server in front of the app (the "caddy" service in docker-compose.yml).
+# It answers on ports 80 and 443, gets free HTTPS certificates for DOMAIN (set in docker.env) and renews them
+# by itself, and passes every request to the app container.
+
+{$DOMAIN} {
+	reverse_proxy app:3000 {
+		# During a deploy the app restarts for a few seconds. Instead of answering visitors with an error, Caddy
+		# holds each request and tries to connect again every 250 ms for up to 30 s, then passes it on as soon
+		# as the new version is up. Caddy always retries when it couldn't connect at all, so the app never
+		# receives the same request twice.
+		lb_try_duration 30s
+		lb_try_interval 250ms
+	}
+}
+
+# www.your-domain → your-domain, keeping the rest of the address.
+www.{$DOMAIN} {
+	redir https://{$DOMAIN}{uri} permanent
+}

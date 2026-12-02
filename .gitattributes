@@ -1,0 +1,4 @@
+# Shell scripts and the Caddyfile run on the Linux server, which needs Unix line endings even when the files
+# are edited on Windows.
+*.sh text eol=lf
+deploy/Caddyfile text eol=lf

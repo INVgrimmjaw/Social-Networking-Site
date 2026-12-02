@@ -25,5 +25,8 @@ Backend/uploads
 .idea
 Dockerfile
 .dockerignore
+.gitattributes
+.github
+deploy
 docker-compose.yml
 docker.env.example

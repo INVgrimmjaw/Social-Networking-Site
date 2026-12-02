@@ -1,20 +1,21 @@
-# Runs InspyreX with Docker. Settings come from docker.env: copy docker.env.example to docker.env and fill it in.
+# Runs InspyreX with Docker: Caddy (HTTPS) in front of the app. Settings come from docker.env: copy
+# docker.env.example to docker.env and fill it in.
 #
-# Start (builds the image the first time; add --build after changing code):
-#   With a managed database such as RDS (DATABASE_URL in docker.env points at it):
-#     docker compose up -d
-#   With PostgreSQL in Docker as well, on the same server:
-#     docker compose --profile local-db up -d
+# Deploying a new version: bash deploy/deploy.sh (GitHub Actions runs it after every push to main).
 #
-# Create or update the tables (first deploy, and after any change to schema.prisma):
-#     docker compose run --rm tools                         (managed database)
-#     docker compose --profile local-db run --rm tools      (database in Docker)
-#
-# Other one-off commands run in the app image, for example:
+# By hand:
+#   Start (builds the images the first time):
+#     docker compose up -d                                  (managed database such as RDS)
+#     docker compose --profile local-db up -d               (PostgreSQL in Docker as well)
+#   Create or update the tables (first deploy, and after any change to schema.prisma). --build makes sure
+#   the tools image has the current schema:
+#     docker compose run --rm --build tools
+#     docker compose --profile local-db run --rm --build tools
+#   Other one-off commands run in the app image, for example:
 #     docker compose run --rm app npm run db:backfill-search
 #     docker compose run --rm app npm run seed:stories
 #
-# Logs: docker compose logs -f app       Stop: docker compose down (the volumes, and so the data, are kept)
+# Logs: docker compose logs -f app (or caddy)    Stop: docker compose down (volumes, and so data, are kept)
 
 name: inspyrex
 
@@ -31,8 +32,8 @@ services:
       PORT: "3000"
       UPLOADS_DIR: /data/uploads
     ports:
-      # Only reachable from the server itself: Caddy or nginx on the server serves HTTPS and forwards to it
-      # (set TRUST_PROXY=1). Change the host port with APP_PORT, e.g. APP_PORT=8080 docker compose up -d.
+      # Visitors come through Caddy. This port is only reachable from the server itself, for health checks
+      # and debugging (deploy/deploy.sh uses it). Change it with APP_PORT, e.g. APP_PORT=8080.
       - "127.0.0.1:${APP_PORT:-3000}:3000"
     volumes:
       - uploads:/data/uploads
@@ -41,6 +42,24 @@ services:
         condition: service_healthy
         # Only waits when the local-db profile is on; with a managed database there is no db service.
         required: false
+    restart: unless-stopped
+
+  # HTTPS for DOMAIN (set in docker.env) on ports 80 and 443, passing requests to the app. Certificates are
+  # fetched and renewed automatically. While the app restarts during a deploy, Caddy holds requests instead
+  # of failing them (see deploy/Caddyfile). It runs next to the app on Docker's network, so it reaches it as app:3000.
+  caddy:
+    image: caddy:2-alpine
+    env_file: docker.env
+    ports:
+      # HTTP_PORT and HTTPS_PORT only matter for trying it on a computer where 80/443 are taken.
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+      - "${HTTPS_PORT:-443}:443/udp" # HTTP/3
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      # Certificates. Keep this volume: re-issuing them on every start would hit Let's Encrypt's limits.
+      - caddy_data:/data
+      - caddy_config:/config
     restart: unless-stopped
 
   # One-off: makes the database match schema.prisma (`prisma db push`). Runs and exits.
@@ -78,3 +97,6 @@ volumes:
   uploads:
   # The database's files (local-db profile only).
   pgdata:
+  # Caddy's HTTPS certificates and settings.
+  caddy_data:
+  caddy_config:
