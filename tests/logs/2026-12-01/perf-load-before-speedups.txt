@@ -1,0 +1,18 @@
+logged in 100 users
+
+GET  /auth/me                  532 req/s   p50    85 ms   p95   148 ms   p99   209 ms
+GET  /feed                     204 req/s   p50   246 ms   p95   310 ms   p99   353 ms
+GET  /feed/public              228 req/s   p50   215 ms   p95   281 ms   p99   360 ms
+GET  /explore (one word)       178 req/s   p50   280 ms   p95   357 ms   p99   370 ms
+GET  /explore (two words)       24 req/s   p50  2099 ms   p95  3589 ms   p99  3827 ms
+GET  /explore (person)         163 req/s   p50   299 ms   p95   422 ms   p99   449 ms
+GET  /users?q= (people)        464 req/s   p50   106 ms   p95   129 ms   p99   137 ms
+GET  /users/:username          281 req/s   p50   177 ms   p95   226 ms   p99   240 ms
+GET  /notifications            373 req/s   p50   130 ms   p95   186 ms   p99   212 ms
+GET  /notifications/unread     573 req/s   p50    82 ms   p95   129 ms   p99   196 ms
+GET  /chat/unread              824 req/s   p50    59 ms   p95    75 ms   p99   101 ms
+GET  /chat/conversations       234 req/s   p50   207 ms   p95   275 ms   p99   283 ms
+GET  /chat/.../messages        886 req/s   p50    39 ms   p95   151 ms   p99   191 ms   errors 4484 (400)
+GET  /follows/requests         537 req/s   p50    89 ms   p95   128 ms   p99   145 ms
+POST /chat/.../messages        497 req/s   p50    25 ms   p95   694 ms   p99   774 ms   errors 2721 (403)
+POST /posts                    134 req/s   p50   357 ms   p95   514 ms   p99   578 ms

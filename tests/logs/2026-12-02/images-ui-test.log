@@ -1,0 +1,63 @@
+# images-ui-test · 2026-12-02T07:45:18.897Z
+
+seeded: Omar has a profile photo and posts with 1, 3 and 2 images
+
+PASS  a post with 3 images shows all 3, loaded from /api/images/<id>
+PASS  each image opens full size in a new tab
+PASS  alt text says which image of how many, and whose
+PASS  with 3 images the first fills the left side (twice as tall as the others)
+PASS  a single tall image is shown whole within 520px height
+PASS  a post with 2 images shows them side by side
+PASS  Omar's profile photo shows on his posts
+  saved feed-post-3-images.png
+  saved feed-post-1-image.png
+  saved feed-post-2-images.png
+PASS  the form has an "Images (optional)" section
+PASS  it says what is allowed
+PASS  the file picker only offers images
+PASS  a PDF and a video are turned away on the spot
+PASS  only the image was sent to the server
+PASS  a damaged image is refused by the server and marked Failed
+  saved composer-failed-upload.png
+PASS  sharing with a failed image asks to remove it first, without sending the post
+PASS  removing the failed image clears its message
+PASS  ...and the "remove the failed images" warning at the top goes away too
+PASS  while an image uploads it shows a spinner and the Share button waits
+  saved composer-uploading.png
+PASS  once uploaded, Share post is available again
+PASS  choosing 3 more with room for 2 adds 2 and says why
+PASS  at 4 images the Add image button goes away
+PASS  c.png was never uploaded
+  saved composer-4-images.png
+PASS  the new post is at the top of the feed with its 4 images
+PASS  in the order they were added (offer-day 1600x1000, slow 1200x900, a 800x800, b 800x800)
+PASS  4 images make an even 2x2 grid
+PASS  the form closed and its previews were cleared
+PASS  the header avatar is a button, showing initials without a photo
+PASS  the dialog offers "Upload photo" and no "Remove photo" yet
+PASS  focus moves into the dialog
+  saved profile-dialog-empty.png
+PASS  a PDF is refused in the dialog
+PASS  after uploading: the photo shows, with "Change photo" and "Remove photo"
+PASS  the "Share how you got hired" prompt shows the photo too
+PASS  her own post already on screen shows the new photo without a reload
+  saved profile-dialog-photo.png
+PASS  Escape closes the dialog
+PASS  "Remove photo" goes back to initials
+PASS  ...on her own post too
+PASS  clicking outside the dialog closes it
+PASS  the photo is still there after reloading
+PASS  Nina's own post shows her photo
+  saved feed-light-top.png
+  saved feed-dark-post-4-images.png
+  saved profile-dialog-dark.png
+  saved composer-dark.png
+PASS  phone: the page does not scroll sideways
+  saved phone-post-4-images.png
+PASS  phone: the image picker fits
+  saved phone-composer.png
+PASS  phone: the dialog fits the screen
+  saved phone-profile-dialog.png
+PASS  no errors in the page console
+
+all checks passed

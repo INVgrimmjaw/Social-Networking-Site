@@ -27,6 +27,7 @@ Dockerfile
 .dockerignore
 .gitattributes
 .github
+tests
 deploy
 docker-compose.yml
 docker.env.example

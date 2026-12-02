@@ -1,0 +1,64 @@
+# InspyreX end-to-end tests
+
+Checks that drive the real app the way people use it: API calls, and a real browser (headless Microsoft Edge)
+clicking through the site. They run against a **throwaway copy** of InspyreX with its own database, so your own
+data, uploads and running app are never touched.
+
+## Run them
+
+```bash
+cd tests
+npm install      # once: the throwaway PostgreSQL and its client
+npm test         # every suite, about 10–15 minutes
+npm test -- chat-api-test story-ui-test     # only some suites
+```
+
+You need Node 22+, the project's own packages installed (`npm install` in `Backend` and `Frontend`), and Microsoft
+Edge (set `EDGE_PATH` if it isn't in the usual place). `run-all.mjs` then:
+
+1. starts PostgreSQL on port **54329** (files in `.tmp/pg-data`, wiped at the start of each run),
+2. creates the tables with `prisma db push`,
+3. starts a test backend on **3999** (rate limits off, uploads in `.tmp/uploads`) and the website on **5174**,
+4. runs each suite in order, writing **`logs/<date>/<suite>.log`** and **`logs/<date>/summary.log`**,
+5. builds the website and starts a production-mode backend on **3998** for `production-test`,
+6. stops everything it started.
+
+Your own app can keep running on 4000 and 5173. Settings the runner doesn't set itself (such as
+`GOOGLE_CLIENT_ID`) come from `Backend/src/.env`, as when you start the backend yourself. The servers' own output
+goes to `.tmp/*.log` if you need to investigate a failure.
+
+## The suites
+
+| Suite | Checks |
+|---|---|
+| `api/chat-api-test` | People search (including `%` and `_` typed literally), starting chats, sending messages and their length limit, outsiders kept out (404), paging limits, marking read, unread counts |
+| `api/notifications-api-test` | Login required, no private details of the sender, a notification per new message, marking read only for that person |
+| `api/follows-api-test` | Follow requests and their notifications, accept and deny (without telling the requester), cancel, unfollow, messaging only after acceptance, profile name and About limits |
+| `api/images-api-test` | Uploading, refusing anything that isn't an image, serving images, images in posts, profile photos, files landing in the uploads folder only |
+| `api/hiring-method-api-test` | The listed hiring methods, the field being required, "Other" needing "Please specify", old `appliedThrough` values ignored |
+| `api/story-api-test` | The optional written story: trimmed, line breaks kept, the 2,000-word limit counted correctly |
+| `api/stories-api-test` | Posting anonymously, what other people see, the public stories feed without login, cheers, the seeded example stories |
+| `ui/chat-ui-test` | Messages in the browser: tab title, unread badge, message grouping and order, staying scrolled to the bottom, a retried message arriving once, empty states, phone layout |
+| `ui/notifications-ui-test` | The Notifications tab's unread count, message previews, read and unread states, an open chat clearing its notification, the empty state |
+| `ui/images-ui-test` | The share form's image picker: previews, refused files (such as a PDF), removing a failed image, the upload spinner, the post showing its images in the feed |
+| `ui/landing-ui-test` | The landing page for logged-out visitors: headline and wording (no hiring stats), background colours, header links to real sections |
+| `ui/follows-ui-test` | The side menu at desktop, 1000px and phone widths, follow requests and the badge, Accept and Deny on a profile, profile states, the Edit profile form |
+| `ui/hiring-method-ui-test` | The share form's single hiring method dropdown, its choices, "Please specify" appearing for Other |
+| `ui/story-ui-test` | The "Your story" box, its live word count, refusing over 2,000 words with a clear message |
+| `production/production-test` | Production mode: security headers, gzip, caching of website files, Secure cookies, the 413 size limit and 429 sign-in limit |
+
+Other tools, run by hand:
+
+- `perf/seed-volume.mjs` + `perf/load.mjs`: fill the test database with 1,000 users and launch-sized data, then
+  measure response times and throughput. `perf/explain-explore.mjs` shows how PostgreSQL runs the Explore search.
+- `deploy/traffic.mjs`: steady traffic through Caddy while `deploy/deploy.sh` runs, to prove deploys cause no
+  failed requests. `deploy/docker-upload-test.mjs`: upload an image to a Docker container and fetch it back.
+
+## Logs
+
+- `logs/2026-12-01/`: the run after the readability changes (14 suites, 583 checks), plus the load-test results
+  before and after the speed-ups.
+- `logs/2026-12-02/`: the run of the current code (15 suites, 604 checks, all passed; see `summary.log`), and
+  `deploy-and-docker-tests.log` (the Docker image, Caddy retry and CI/CD deploy tests).
+
+Each suite prints one `PASS` or `FAIL` line per check, so a log reads as a list of what was verified.

@@ -1,0 +1,13 @@
+{
+  "name": "inspyrex-tests",
+  "private": true,
+  "description": "End-to-end checks for InspyreX against a throwaway copy of the app. See README.md.",
+  "type": "module",
+  "scripts": {
+    "test": "node run-all.mjs"
+  },
+  "dependencies": {
+    "embedded-postgres": "19.0.0-beta.20",
+    "pg": "8.23.1"
+  }
+}

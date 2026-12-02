@@ -3,3 +3,7 @@
 
 # Docker settings with real secrets (docker.env.example is the template).
 docker.env
+
+# End-to-end tests: installed packages and throwaway files (database, uploads, browser profiles, screenshots).
+tests/node_modules/
+tests/.tmp/
