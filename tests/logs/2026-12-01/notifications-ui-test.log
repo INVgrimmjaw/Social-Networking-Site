@@ -1,0 +1,43 @@
+seeded: Nina has messages from Omar (2) and Pia (1)
+
+PASS  the Notifications tab shows 2 unread (Omar's chat and Pia's chat)
+PASS  it has a screen reader label
+PASS  the Messages tab also counts both chats
+PASS  the header fits on one row at 1280px
+  saved 01-header-badges.png
+PASS  newest first: Pia, then Omar
+PASS  Omar's two messages are one notification: "sent you 2 messages"
+PASS  Pia's says "sent you a message"
+PASS  each shows a preview of the newest message
+PASS  both are marked unread
+PASS  each links to its chat
+PASS  "Mark all as read" is offered
+PASS  the page sits in the narrow column
+  saved 02-notifications-page.png
+PASS  opening Omar's notification opens his chat
+PASS  both badges drop to 1
+PASS  Omar's notification now shows as read; Pia's is still unread
+PASS  a new message shows up on the open page by itself (10.0s)
+PASS  after reading, a new message starts a fresh notification on top
+PASS  the badge counts it
+  saved 03-live-new-notification.png
+PASS  Mark all as read clears every dot and the badge
+PASS  ...and the button goes away
+PASS  the server agrees: 0 unread
+  saved 04-all-read.png
+PASS  a message that arrives in the open chat is read, so its notification is cleared
+PASS  ...and no Notifications badge is left showing
+PASS  the page shows the newest 20
+PASS  "Load more" adds the rest, oldest last, no repeats
+PASS  then it says that's everything
+PASS  the header never overlaps or scrolls sideways, from 1280px down to 360px
+  saved 05-header-980.png
+  saved 06-header-860-tabs.png
+PASS  phone: five tabs fit across the screen
+  saved 07-phone-notifications.png
+  saved 08-dark-notifications.png
+PASS  someone with no notifications sees a friendly empty state
+  saved 09-empty.png
+PASS  no errors in the browser console
+
+ALL PASSED

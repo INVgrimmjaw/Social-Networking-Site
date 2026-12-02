@@ -1,0 +1,37 @@
+PASS  notifications need login
+PASS  unread count needs login
+PASS  a new user has no notifications
+PASS  opening a chat alone notifies nobody
+PASS  Ben's message gives Ana one unread notification
+PASS  it says who, what and where
+PASS  it carries a preview of the message
+PASS  it shows no private account details of the sender
+PASS  the sender gets nothing about their own message
+PASS  more messages update the one notification instead of adding more
+PASS  the preview becomes the newest message
+PASS  the unread count counts notifications, not messages
+PASS  Ana reads the chat
+PASS  reading the chat marks its notification read
+PASS  a message after reading starts a new notification
+PASS  the old one stays read underneath it
+PASS  replying in the chat clears Ana's notification about it
+PASS  ...and gives Ben one about her reply
+PASS  two chats, two unread notifications, newest first
+PASS  Ana marks Cy's notification read
+PASS  one unread left
+PASS  marking it read again is fine
+PASS  someone else cannot mark Ana's notification read -> 404
+PASS  ...and it stays unread
+PASS  a malformed ID -> 400
+PASS  an unknown ID -> 404
+PASS  mark all read
+PASS  every notification shows as read
+PASS  it only affected Ana: Cy still has his unread one
+PASS  8 messages sent at the same moment all succeed
+PASS  ...and make exactly one unread notification counting all 8
+PASS  paging 3 at a time returns every notification once, in order
+PASS  limit 51 -> 400
+PASS  bad cursor -> 400
+PASS  a long message is shortened to 140 characters ending in …
+
+ALL PASSED

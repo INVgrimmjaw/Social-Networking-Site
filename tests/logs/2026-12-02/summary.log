@@ -1,0 +1,21 @@
+InspyreX end-to-end run · 2026-12-02T07:47:41.897Z
+Code: cf4a5f0 feat(deploy) : Caddy in compose, deploy script with trial run and rollback, GitHub Actions CI/CD (plus uncommitted changes)
+Node v26.8.1 · win32
+
+PASS  chat-api-test             53 passed   0 failed     5 s
+PASS  notifications-api-test    35 passed   0 failed     4 s
+PASS  follows-api-test          84 passed   0 failed     4 s
+PASS  images-api-test           62 passed   0 failed     4 s
+PASS  hiring-method-api-test    16 passed   0 failed     2 s
+PASS  story-api-test            10 passed   0 failed     1 s
+PASS  stories-api-test          23 passed   0 failed     2 s
+PASS  chat-ui-test              67 passed   0 failed    52 s
+PASS  notifications-ui-test     30 passed   0 failed    60 s
+PASS  images-ui-test            42 passed   0 failed    35 s
+PASS  landing-ui-test           43 passed   0 failed    27 s
+PASS  follows-ui-test           79 passed   0 failed    74 s
+PASS  hiring-method-ui-test     24 passed   0 failed    19 s
+PASS  story-ui-test             15 passed   0 failed    14 s
+PASS  production-test           21 passed   0 failed     2 s
+
+15 suites · 604 checks passed · 0 failed · ALL PASSED
