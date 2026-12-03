@@ -26,6 +26,10 @@ export const FOOTER = {
     },
   ] satisfies { title: string; links: SmartLinkTarget[] }[],
   copyright: `© ${new Date().getFullYear()} ${APP_NAME}. Made for everyone who never gave up.`,
-  // Add each href (the full https:// address) when the account exists.
-  socials: [{ label: 'Instagram' }, { label: 'X' }, { label: 'LinkedIn' }, { label: 'YouTube' }] satisfies SmartLinkTarget[],
+  // Full https:// addresses open in a new tab. A link without an href shows as plain text.
+  socials: [
+    { label: 'Instagram', href: 'https://www.instagram.com/insp.yrex/' },
+    { label: 'X', href: 'https://x.com/inspyrex' },
+    { label: 'YouTube', href: 'https://www.youtube.com/channel/UCmvuvDt3Vak4pe1I8H3gwBQ' },
+  ] satisfies SmartLinkTarget[],
 };

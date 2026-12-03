@@ -1,7 +1,6 @@
 import page from '../../layout/page.module.css';
 import { ButtonLink } from '../../shared/ui/Button';
 import { cx } from '../../shared/ui/cx';
-import { HeartIcon } from '../../shared/ui/icons';
 import { StoryCard, type Post } from '../posts';
 import { HERO } from './content';
 import styles from './Hero.module.css';
@@ -54,14 +53,6 @@ export function Hero({ stories }: { stories: Post[] }) {
           {stories.map((story, index) => (
             <StoryCard key={story.postId} post={story} details={0} className={cx(styles.card, CARD_POSITION[index])} />
           ))}
-          {stories.length > 0 && (
-            <p className={styles.toast}>
-              <span className={styles.toastIcon}>
-                <HeartIcon />
-              </span>
-              {HERO.toast}
-            </p>
-          )}
         </div>
       </div>
     </section>

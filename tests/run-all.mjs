@@ -43,7 +43,7 @@ const SUITES = [
   { name: 'chat-ui-test', file: 'ui/chat-ui-test.mjs' },
   { name: 'notifications-ui-test', file: 'ui/notifications-ui-test.mjs' },
   { name: 'images-ui-test', file: 'ui/images-ui-test.mjs' },
-  { name: 'landing-ui-test', file: 'ui/landing-ui-test.mjs' },
+  { name: 'landing-ui-test', file: 'ui/landing-ui-test.mjs', before: ensureStoriesSeeded },
   { name: 'follows-ui-test', file: 'ui/follows-ui-test.mjs' },
   { name: 'hiring-method-ui-test', file: 'ui/hiring-method-ui-test.mjs' },
   { name: 'story-ui-test', file: 'ui/story-ui-test.mjs' },
@@ -128,12 +128,25 @@ async function createTestDatabase() {
   }
 }
 
-async function seedStoriesTwice() {
-  for (const round of [1, 2]) {
+let storiesSeeded = false;
+
+async function seedStories(rounds) {
+  for (let round = 1; round <= rounds; round++) {
     const { code, output } = await runToEnd(['--import', 'tsx', 'src/prisma/seed/seedStories.ts'], { cwd: BACKEND, env: testEnv });
     if (code !== 0) throw new Error(`seed:stories (round ${round}) failed:\n${output}`);
   }
-  log('example stories seeded twice');
+  storiesSeeded = true;
+  log(`example stories seeded${rounds > 1 ? ` ${rounds} times` : ''}`);
+}
+
+// stories-api-test checks that seeding a second time replaces the stories instead of adding more.
+function seedStoriesTwice() {
+  return seedStories(2);
+}
+
+// The landing page shows the newest stories, so its test needs some. In a full run they're already there.
+function ensureStoriesSeeded() {
+  return storiesSeeded ? Promise.resolve() : seedStories(1);
 }
 
 async function startProductionBackend() {
