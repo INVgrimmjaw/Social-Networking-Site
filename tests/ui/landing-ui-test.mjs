@@ -148,19 +148,24 @@ try {
     cards.every((c) => /Searched: .+ – .+/.test(c.text) && !/Applied through:/.test(c.text) && /\d+ cheers?/.test(c.text)), cards[0]?.text);
   check('no card shows saves', cards.every((c) => !/\bsaves?\b/i.test(c.text)), cards[0]?.text);
   check('one of them is a seeded story (Software Engineer at Northwind Labs)', cards.some((c) => c.role === 'Software Engineer' && c.text.includes('Northwind Labs')));
-  const hero = await evaluate(`({ cards: document.getElementById('hero-title').closest('section').querySelectorAll('article').length, toast: [...document.querySelectorAll('p')].some((p) => p.textContent === '+120 cheers just now') })`);
-  check('the hero shows 3 real stories and a cheers toast', hero.cards === 3 && hero.toast, JSON.stringify(hero));
+  const hero = await evaluate(`({ cards: document.getElementById('hero-title').closest('section').querySelectorAll('article').length, toast: document.body.textContent.includes('cheers just now') })`);
+  check('the hero shows 3 real stories and no made-up "cheers just now" badge', hero.cards === 3 && !hero.toast, JSON.stringify(hero));
 
   const footer = await evaluate(`({
     headings: [...__siteFooter().querySelectorAll('h2')].map((h) => h.textContent),
     company: [...__siteFooter().querySelectorAll('nav li')].map((li) => li.textContent),
     copyright: [...__siteFooter().querySelectorAll('p')].at(-1)?.textContent ?? '',
     bottom: __siteFooter().innerText,
-    socials: [...[...__siteFooter().querySelectorAll('ul')].at(-1).querySelectorAll('li > *')].map((el) => ({ text: el.textContent, link: el.tagName === 'A' })),
+    socials: [...[...__siteFooter().querySelectorAll('ul')].at(-1).querySelectorAll('li > *')].map((el) => ({ text: el.textContent, href: el.getAttribute('href'), newTab: el.target === '_blank' })),
   })`);
   check('footer has only the Company column: About, Press, Contact', JSON.stringify(footer.headings) === '["Company"]' && JSON.stringify(footer.company) === '["About","Press","Contact"]', JSON.stringify(footer));
   check('footer reads "Made for everyone who never gave up."', footer.bottom.includes('Made for everyone who never gave up.') && !footer.bottom.includes('kept applying'));
-  check('Instagram, X, LinkedIn and YouTube are placeholders until links are added', JSON.stringify(footer.socials) === JSON.stringify(['Instagram', 'X', 'LinkedIn', 'YouTube'].map((text) => ({ text, link: false }))), JSON.stringify(footer.socials));
+  const expectedSocials = [
+    { text: 'Instagram', href: 'https://www.instagram.com/insp.yrex/', newTab: true },
+    { text: 'X', href: 'https://x.com/inspyrex', newTab: true },
+    { text: 'YouTube', href: 'https://www.youtube.com/channel/UCmvuvDt3Vak4pe1I8H3gwBQ', newTab: true },
+  ];
+  check('footer links to Instagram, X and YouTube (new tab), and no LinkedIn', JSON.stringify(footer.socials) === JSON.stringify(expectedSocials), JSON.stringify(footer.socials));
 
   // ---------- Hover glow on every button
   const glowing = (shadow) => shadow.includes('250, 205, 94');

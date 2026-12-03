@@ -1,0 +1,48 @@
+# landing-ui-test · 2026-12-03T07:21:47.407Z
+
+PASS  a logged-out visit to / shows the landing page
+PASS  headline: "Every hard-won story deserves a stage."
+PASS  no hiring stats (18K+, hiring companies, offers celebrated...)
+PASS  no "offers" wording for the stories (offers wall, offers landed, view/all/explore/browse offers)
+PASS  background runs black -> dark green -> green -> light green, no white
+PASS  header links: Stories, How it works, Community, each to a section that exists
+PASS  stories section: "Stories" / "This week’s stories."
+PASS  "All stories" is a label, not a button, and the role filter buttons are gone
+PASS  it shows the 6 newest stories from the database, all anonymous
+PASS  each card is built from the post: hiring method, role, company, search dates, cheers (no Applied through)
+PASS  no card shows saves
+PASS  one of them is a seeded story (Software Engineer at Northwind Labs)
+PASS  the hero shows 3 real stories and no made-up "cheers just now" badge
+PASS  footer has only the Company column: About, Press, Contact
+PASS  footer reads "Made for everyone who never gave up."
+PASS  footer links to Instagram, X and YouTube (new tab), and no LinkedIn
+PASS  Log in (header) glows gold on hover
+PASS  Share your story (header) glows gold on hover
+PASS  Share your story (hero) glows gold on hover
+PASS  Explore stories glows gold on hover
+PASS  View all stories glows gold on hover
+PASS  Share your story — it’s free glows gold on hover
+PASS  Browse stories glows gold on hover
+PASS  header link "How it works" glows gold on hover
+PASS  "View all stories" opens the stories page with every public story
+PASS  /stories: logo in the header and the footer at the bottom
+PASS  /login: logo in the header and the footer at the bottom
+PASS  /register: logo in the header and the footer at the bottom
+PASS  the form’s Log in button glows on hover too
+PASS  pages that need an account still send visitors to /login
+PASS  after logging in they go back to the page they wanted
+PASS  /: logo in the header and the footer at the bottom
+PASS  /explore: logo in the header and the footer at the bottom
+PASS  /notifications: logo in the header and the footer at the bottom
+PASS  /messages: logo in the header and the footer at the bottom
+PASS  Log out glows on hover
+PASS  the form offers "Post anonymously"
+PASS  ticking it works
+PASS  the new story shows as Anonymous, with no name and no Message button
+PASS  logging out on / shows the landing page again
+PASS  the anonymous story is now the newest on the landing page
+PASS  phone: no sideways scrolling
+  saved landing-phone-top.png
+PASS  no errors in the page console
+
+all checks passed

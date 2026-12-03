@@ -24,7 +24,6 @@ export const HERO = {
       { initials: 'NJ', tone: 'green' },
     ] satisfies { initials: string; tone: AvatarTone }[],
   },
-  toast: '+120 cheers just now',
   // The newest stories, shown overlapping beside the headline.
   storiesShown: 3,
 };
