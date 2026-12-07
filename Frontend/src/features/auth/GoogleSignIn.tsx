@@ -35,7 +35,7 @@ function GoogleButton({ clientId, onCredential, onLoadError }: ButtonProps) {
           theme: 'outline', // it sits on a white card
           size: 'large',
           text: 'continue_with',
-          shape: 'rectangular',
+          shape: 'pill', // rounded ends, like the site's other buttons
           width: Math.min(400, Math.max(200, Math.floor(container.clientWidth))),
         });
       })
