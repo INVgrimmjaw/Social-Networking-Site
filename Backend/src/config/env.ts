@@ -16,6 +16,8 @@ const required = (name: string): string => {
 
 const MS_PER_UNIT = { s: 1_000, m: 60_000, h: 3_600_000, d: 86_400_000, w: 604_800_000 };
 
+const smtpHost = process.env['SMTP_HOST']?.trim() || null;
+
 // Reads a duration such as "15m" or "7d" and returns it in milliseconds.
 const duration = (name: string): number => {
   const value = required(name);
@@ -39,6 +41,23 @@ export const env = {
   // Optional. The folder uploaded files are kept in, relative to Backend/ unless absolute. Defaults to Backend/uploads.
   uploadsDir: path.resolve(process.env['UPLOADS_DIR']?.trim() || 'uploads'),
 
+  // ---- Email (all optional)
+  // Where messages from the site's Contact box are emailed. Without it, the Contact box is switched off.
+  contactEmailTo: process.env['CONTACT_EMAIL_TO']?.trim() || null,
+  // The mail server that sends emails. Any provider that offers SMTP works (Gmail, Amazon SES, Brevo…).
+  // Without SMTP_HOST, emails are printed to the server's log instead, for trying things locally.
+  smtp: smtpHost
+    ? {
+        host: smtpHost,
+        port: Number(process.env['SMTP_PORT'] ?? 587),
+        user: required('SMTP_USER'),
+        pass: required('SMTP_PASS'),
+      }
+    : null,
+  // The sender emails show. Defaults to SMTP_USER, which is right when that's an email address (Gmail);
+  // set it when it isn't (Amazon SES). Can include a name: InspyreX <hello@your-domain.com>.
+  emailFrom: process.env['EMAIL_FROM']?.trim() || process.env['SMTP_USER']?.trim() || '',
+
   // ---- Production settings (all optional)
   // How many proxies (load balancer, host's router) sit in front of the app, so req.ip is the visitor's
   // address and not the proxy's. Rate limits depend on it. 0 when the app is reached directly.
@@ -56,6 +75,11 @@ export const env = {
 if (!Number.isInteger(env.trustProxy) || env.trustProxy < 0) problems.push('TRUST_PROXY must be a whole number, such as 1.');
 if (!Number.isInteger(env.databasePoolSize) || env.databasePoolSize < 1) problems.push('DATABASE_POOL_SIZE must be a whole number of at least 1.');
 if (env.isProduction && !env.rateLimits) problems.push('RATE_LIMITS=off is only for tests; remove it in production.');
+if (env.smtp && (!Number.isInteger(env.smtp.port) || env.smtp.port < 1)) problems.push('SMTP_PORT must be a port number, such as 587.');
+// In production an unsent message would only reach the log, which nobody reads.
+if (env.isProduction && env.contactEmailTo && !env.smtp) {
+  problems.push('CONTACT_EMAIL_TO needs SMTP_HOST, SMTP_USER and SMTP_PASS in production, so messages are really emailed.');
+}
 
 // With one shared secret, a refresh token would also be accepted as an access token.
 if (env.accessTokenSecret && env.accessTokenSecret === env.refreshTokenSecret) {

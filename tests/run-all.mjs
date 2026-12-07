@@ -40,6 +40,7 @@ const SUITES = [
   { name: 'hiring-method-api-test', file: 'api/hiring-method-api-test.mjs' },
   { name: 'story-api-test', file: 'api/story-api-test.mjs' },
   { name: 'stories-api-test', file: 'api/stories-api-test.mjs', before: seedStoriesTwice },
+  { name: 'contact-api-test', file: 'api/contact-api-test.mjs' },
   { name: 'chat-ui-test', file: 'ui/chat-ui-test.mjs' },
   { name: 'notifications-ui-test', file: 'ui/notifications-ui-test.mjs' },
   { name: 'images-ui-test', file: 'ui/images-ui-test.mjs' },
@@ -62,6 +63,10 @@ const testEnv = {
   RATE_LIMITS: 'off',
   LOG_REQUESTS: 'on',
   TRUST_PROXY: '0',
+  // The Contact box is on, but its emails are only printed to .tmp/backend-3999.log: with SMTP_HOST empty, an
+  // SMTP_* setup in Backend/src/.env can't make a test run send real emails to your inbox.
+  CONTACT_EMAIL_TO: 'owner@example.test',
+  SMTP_HOST: '',
 };
 
 const children = [];
@@ -155,7 +160,8 @@ async function startProductionBackend() {
   if (build.code !== 0) throw new Error(`vite build failed:\n${build.output}`);
   startBackground('backend-3998-production', ['--import', 'tsx', 'src/index.ts'], {
     cwd: BACKEND,
-    env: { ...testEnv, PORT: '3998', NODE_ENV: 'production', RATE_LIMITS: 'on', FRONTEND_DIR: join(FRONTEND, 'dist') },
+    // No CONTACT_EMAIL_TO: production refuses a Contact box whose emails would only be printed.
+    env: { ...testEnv, PORT: '3998', NODE_ENV: 'production', RATE_LIMITS: 'on', FRONTEND_DIR: join(FRONTEND, 'dist'), CONTACT_EMAIL_TO: '' },
   });
   await waitForUrl('http://127.0.0.1:3998/api/health', 'production backend (3998)');
 }

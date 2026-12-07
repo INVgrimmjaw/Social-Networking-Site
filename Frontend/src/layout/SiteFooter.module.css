@@ -4,12 +4,6 @@
   padding: 24px 0 36px;
 }
 
-.top {
-  display: flex;
-  justify-content: space-between;
-  gap: 48px;
-}
-
 .about {
   max-width: 360px;
 }
@@ -19,35 +13,6 @@
   color: var(--on-page-muted);
   font-size: 14px;
   line-height: 1.65;
-}
-
-.columns {
-  display: flex;
-  gap: 76px;
-}
-
-.columnTitle {
-  color: var(--on-light);
-  font-size: 15px;
-  font-weight: 800;
-}
-
-.links {
-  display: flex;
-  margin-top: 16px;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.link {
-  color: var(--on-light-muted);
-  font-size: 14px;
-  font-weight: 400;
-  transition: color 0.15s;
-}
-
-a.link:hover {
-  color: var(--on-light);
 }
 
 .bottom {
@@ -65,23 +30,26 @@ a.link:hover {
   font-size: 13px;
 }
 
-.socials {
+.links {
   display: flex;
   flex-wrap: wrap;
   gap: 22px;
 }
 
-.social {
+/* Contact (a button that opens the Contact box) and the social links look the same. */
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--on-light);
+  font: inherit;
   font-size: 13.5px;
   font-weight: 700;
+  cursor: pointer;
 }
 
-@media (max-width: 900px) {
-  .top {
-    flex-direction: column;
-    gap: 36px;
-  }
+.link:hover {
+  text-decoration: underline;
 }
 
 @media (max-width: 560px) {

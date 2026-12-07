@@ -4,6 +4,7 @@ import express from 'express';
 import { env } from './config/env';
 import { authModule } from './modules/auth';
 import { chatModule } from './modules/chat';
+import { contactModule } from './modules/contact';
 import { exploreModule } from './modules/explore';
 import { feedModule } from './modules/feed';
 import { followsModule } from './modules/follows';
@@ -31,6 +32,7 @@ const modules = [
   notificationsModule,
   imagesModule,
   followsModule,
+  contactModule,
 ];
 
 const app = express();

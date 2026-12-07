@@ -18,13 +18,9 @@ export const GUEST_HEADER = {
 
 export const FOOTER = {
   tagline: 'Where people share the stories behind their wins — and help the next person get there.',
-  columns: [
-    {
-      // Careers comes back here, as { label: 'Careers', href: '...' }, when there are openings.
-      title: 'Company',
-      links: [{ label: 'About' }, { label: 'Press' }, { label: 'Contact' }],
-    },
-  ] satisfies { title: string; links: SmartLinkTarget[] }[],
+  // First in the footer's bottom row, before the social links. It opens the Contact box (features/contact),
+  // whose wording is in that folder's options.ts.
+  contact: 'Contact',
   copyright: `© ${new Date().getFullYear()} ${APP_NAME}. Made for everyone who never gave up.`,
   // Full https:// addresses open in a new tab. A link without an href shows as plain text.
   socials: [

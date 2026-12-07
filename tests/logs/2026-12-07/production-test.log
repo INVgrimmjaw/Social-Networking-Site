@@ -1,0 +1,25 @@
+# production-test · 2026-12-07T06:09:22.672Z
+
+PASS  GET /api/health → 200 {status: ok, database: ok}
+PASS  no X-Powered-By header (the framework is not advertised)
+PASS  X-Content-Type-Options: nosniff
+PASS  X-Frame-Options: DENY
+PASS  Referrer-Policy set
+PASS  HSTS set in production
+PASS  API responses are gzip-compressed
+PASS  GET / serves the app (index.html)
+PASS  index.html is never cached stale (no-cache)
+PASS  a deep link like /u/someone also gets the app
+PASS  hashed JS bundle is cached for a year (immutable)
+PASS  …and gzip-compressed
+PASS  other public files cached for an hour
+PASS  an unknown /api route is still a JSON 404, not the app
+PASS  sign-up works in production
+PASS  session cookies are Secure, HttpOnly and SameSite=Lax
+PASS  the refresh cookie is only sent to /api/auth
+PASS  a 200 KB JSON body is refused (413)
+PASS  repeated log-in attempts are cut off with 429 after the limit
+PASS  …with a Retry-After header and a readable message
+PASS  other endpoints keep working for that address
+
+ALL PASSED
