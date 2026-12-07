@@ -77,5 +77,22 @@ check('…with a Retry-After header and a readable message', Number(retryAfter) 
 res = await fetch(`${API}/health`);
 check('other endpoints keep working for that address', res.status === 200);
 
+// ---------- Contact box: logged in only, 5 messages a day per user. CONTACT_EMAIL_TO isn't set here, so the
+// allowed ones answer 503 ("can't be sent right now") without emailing anyone; the 6th is over the limit.
+const contact = (cookie) => fetch(`${API}/contact`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(cookie ? { Cookie: cookie } : {}) }, body: JSON.stringify({ message: 'Limit check' }) });
+res = await contact();
+check('the Contact box needs a login (401)', res.status === 401, String(res.status));
+const sessionCookie = cookies.map((c) => c.split(';')[0]).join('; ');
+const contactStatuses = [];
+let contactMessage = '';
+for (let i = 1; i <= 6; i++) {
+  res = await contact(sessionCookie);
+  contactStatuses.push(res.status);
+  if (res.status === 429) contactMessage = (await res.json()).message;
+  else await res.arrayBuffer();
+}
+check('each user can send 5 contact messages a day; the 6th gets 429', contactStatuses.slice(0, 5).every((status) => status === 503) && contactStatuses[5] === 429, contactStatuses.join(','));
+check('…and is told to try again in 24 hours', /try again in 24 hours/.test(contactMessage), contactMessage);
+
 console.log(failures ? `\n${failures} FAILED` : '\nALL PASSED');
 process.exitCode = failures ? 1 : 0;

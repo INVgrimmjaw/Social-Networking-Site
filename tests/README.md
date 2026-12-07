@@ -38,15 +38,15 @@ goes to `.tmp/*.log` if you need to investigate a failure.
 | `api/hiring-method-api-test` | The listed hiring methods, the field being required, "Other" needing "Please specify", old `appliedThrough` values ignored |
 | `api/story-api-test` | The optional written story: trimmed, line breaks kept, the 2,000-word limit counted correctly |
 | `api/stories-api-test` | Posting anonymously, what other people see, the public stories feed without login, cheers, the seeded example stories |
-| `api/contact-api-test` | The Contact box without login: the email it sends (recipient, subject, Reply-To, plain text), the optional email, the 2,000-character limit, refused input. Emails are only printed to `.tmp/backend-3999.log`, never sent |
+| `api/contact-api-test` | The Contact box: login required, the email it sends (recipient, subject, the sender's name and account email as Reply-To, plain text), the 2,000-character limit, refused input. Emails are only printed to `.tmp/backend-3999.log`, never sent |
 | `ui/chat-ui-test` | Messages in the browser: tab title, unread badge, message grouping and order, staying scrolled to the bottom, a retried message arriving once, empty states, phone layout |
 | `ui/notifications-ui-test` | The Notifications tab's unread count, message previews, read and unread states, an open chat clearing its notification, the empty state |
 | `ui/images-ui-test` | The share form's image picker: previews, refused files (such as a PDF), removing a failed image, the upload spinner, the post showing its images in the feed |
-| `ui/landing-ui-test` | The landing page for logged-out visitors: headline and wording (no hiring stats), background colours, header links to real sections, the footer's only link (Contact) and its message box, logged out and logged in |
+| `ui/landing-ui-test` | The landing page for logged-out visitors: headline and wording (no hiring stats), background colours, header links to real sections, the footer's links, "Read more" and Contact taking visitors to the login page, the Contact box for logged-in users |
 | `ui/follows-ui-test` | The side menu at desktop, 1000px and phone widths, follow requests and the badge, Accept and Deny on a profile, profile states, the Edit profile form |
 | `ui/hiring-method-ui-test` | The share form's single hiring method dropdown, its choices, "Please specify" appearing for Other |
-| `ui/story-ui-test` | The "Your story" box, its live word count, refusing over 2,000 words with a clear message |
-| `production/production-test` | Production mode: security headers, gzip, caching of website files, Secure cookies, the 413 size limit and 429 sign-in limit |
+| `ui/story-ui-test` | The "Your story" box, its live word count, refusing over 2,000 words with a clear message, "Read more" in the feed and, for visitors, to the login page |
+| `production/production-test` | Production mode: security headers, gzip, caching of website files, Secure cookies, the 413 size limit, the 429 sign-in limit and the Contact box's 5-a-day limit |
 
 Other tools, run by hand:
 

@@ -156,7 +156,7 @@ try {
   const footer = await evaluate(`({
     links: [...__siteFooter().querySelectorAll('nav li > a, nav li > button')].map((el) => el.textContent),
     bottom: __siteFooter().innerText,
-    socials: [...__siteFooter().querySelectorAll('nav li > a')].map((el) => ({ text: el.textContent, href: el.getAttribute('href'), newTab: el.target === '_blank' })),
+    socials: [...__siteFooter().querySelectorAll('nav li > a')].filter((el) => el.textContent !== 'Contact').map((el) => ({ text: el.textContent, href: el.getAttribute('href'), newTab: el.target === '_blank' })),
   })`);
   check('footer links: Contact first, then Instagram, X, YouTube (no Company heading, About or Press)', JSON.stringify(footer.links) === '["Contact","Instagram","X","YouTube"]' && !/\b(Company|About|Press)\b/.test(footer.bottom), JSON.stringify(footer));
   check('footer reads "Made for everyone who never gave up."', footer.bottom.includes('Made for everyone who never gave up.') && !footer.bottom.includes('kept applying'));
@@ -167,21 +167,11 @@ try {
   ];
   check('footer links to Instagram, X and YouTube (new tab), and no LinkedIn', JSON.stringify(footer.socials) === JSON.stringify(expectedSocials), JSON.stringify(footer.socials));
 
-  // ---------- The Contact box (footer), logged out. Its emails are printed to the test backend's log.
-  await evaluate(`__contactButton().click(); true`);
-  await waitFor(`__contactBox()?.open`, 'Contact box open');
-  const contactBox = await evaluate(`(() => { const d = __contactBox(); return { title: d.querySelector('h2').textContent, text: d.innerText, email: d.querySelector('input[type=email]').value, typing: document.activeElement === d.querySelector('textarea'), max: d.querySelector('textarea').maxLength }; })()`);
-  check('Contact opens "Contact us", asking for suggestions, with the cursor in the message box',
-    contactBox.title === 'Contact us' && contactBox.text.includes('Any suggestions on how we can improve our website?') && contactBox.typing && contactBox.max === 2000, JSON.stringify(contactBox));
-  check('logged out, the email box starts empty', contactBox.email === '', contactBox.email);
-  await evaluate(`__setField('Your message', 'Landing test ${run}: more filters please'); __setField('Your email (optional)', 'visitor${run}@example.com'); __contactBox().querySelector('button[type=submit]').click(); true`);
-  await waitFor(`__contactBox().innerText.includes('Thanks! Your message has been sent.')`, 'Contact message sent');
-  check('sending shows "Thanks! Your message has been sent."', true);
-  await evaluate(`__find('Close', __contactBox()).click(); true`);
-  check('Close closes the box', !(await evaluate('__contactBox().open')));
-  await evaluate(`__contactButton().click(); true`);
-  check('opening it again starts a new, empty message', (await evaluate(`__contactBox().querySelector('textarea')?.value`)) === '');
-  await evaluate('__contactBox().close(); true');
+  // ---------- Logged out, Contact and "Read more" go to the login page
+  check('Contact links to the login page, and there is no Contact box', (await evaluate(`__contactButton()?.getAttribute('href')`)) === '/login' && (await evaluate('!__contactBox()')));
+  const readMore = await evaluate(`[...document.querySelectorAll('article a')].filter((a) => a.textContent === 'Read more').map((a) => a.getAttribute('href'))`);
+  check('"Read more" on the story cards links to the login page (no unfolding)',
+    readMore.length > 0 && readMore.every((href) => href === '/login') && (await evaluate(`![...document.querySelectorAll('article button')].some((b) => b.textContent === 'Read more')`)), JSON.stringify(readMore));
 
   // ---------- Hover glow on every button
   const glowing = (shadow) => shadow.includes('250, 205, 94');
@@ -227,9 +217,21 @@ try {
     const shared = await evaluate('__shared()');
     check(`${path}: logo in the header and the footer at the bottom`, shared.logo === '/logo.svg' && shared.footer, JSON.stringify(shared));
   }
+
+  // ---------- Logged in, Contact opens the message box. Its emails are printed to the test backend's log.
   await evaluate(`__contactButton().click(); true`);
-  await waitFor(`__contactBox()?.open`, 'Contact box open (logged in)');
-  check('logged in, the Contact box fills in their email for a reply', (await evaluate(`__contactBox().querySelector('input[type=email]').value`)) === `${username}@example.com`);
+  await waitFor(`__contactBox()?.open`, 'Contact box open');
+  const contactBox = await evaluate(`(() => { const d = __contactBox(); return { title: d.querySelector('h2').textContent, text: d.innerText, inputs: d.querySelectorAll('input').length, typing: document.activeElement === d.querySelector('textarea'), max: d.querySelector('textarea').maxLength }; })()`);
+  check('Contact opens "Contact us", asking for suggestions, with the cursor in the message box',
+    contactBox.title === 'Contact us' && contactBox.text.includes('Any suggestions on how we can improve our website?') && contactBox.typing && contactBox.max === 2000, JSON.stringify(contactBox));
+  check('no email field: it says replies go to their account email', contactBox.inputs === 0 && contactBox.text.includes(`reply to ${username}@example.com`), JSON.stringify(contactBox));
+  await evaluate(`__setField('Your message', 'Landing test ${run}: more filters please'); __contactBox().querySelector('button[type=submit]').click(); true`);
+  await waitFor(`__contactBox().innerText.includes('Thanks! Your message has been sent.')`, 'Contact message sent');
+  check('sending shows "Thanks! Your message has been sent."', true);
+  await evaluate(`__find('Close', __contactBox()).click(); true`);
+  check('Close closes the box', !(await evaluate('__contactBox().open')));
+  await evaluate(`__contactButton().click(); true`);
+  check('opening it again starts a new, empty message', (await evaluate(`__contactBox().querySelector('textarea')?.value`)) === '');
   await evaluate('__contactBox().close(); true');
   const logOutGlow = await hoverShadow(`__find('Log out')`);
   check('Log out glows on hover', glowing(logOutGlow), logOutGlow);

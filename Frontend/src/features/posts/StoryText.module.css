@@ -17,7 +17,9 @@
   -webkit-line-clamp: var(--lines);
 }
 
+/* A button for logged-in users, a link to the login page for everyone else; both look the same. */
 .toggle {
+  display: inline-block;
   margin-top: 6px;
   margin-left: -10px;
   padding: 4px 10px;
@@ -27,12 +29,14 @@
   color: var(--link);
   font-size: 0.875rem;
   font-weight: 700;
+  text-decoration: none;
   cursor: pointer;
   transition: box-shadow 0.15s, background-color 0.15s;
 }
 
 .toggle:hover {
   background: var(--accent-soft);
+  text-decoration: none;
   box-shadow: var(--hover-glow);
 }
 

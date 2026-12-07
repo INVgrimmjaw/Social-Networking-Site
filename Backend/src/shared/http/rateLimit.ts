@@ -25,7 +25,13 @@ setInterval(() => {
 const keyOf = (req: Request, limit: RateLimit) =>
   `${limit.name}:${limit.key === 'user' && req.user ? `u:${req.user.userId}` : `ip:${req.ip}`}`;
 
-const minutes = (ms: number) => Math.max(1, Math.ceil(ms / 60_000));
+// How long to wait, rounded up: "5 minutes" under an hour, "3 hours" from an hour on.
+const waitText = (ms: number) => {
+  const minutes = Math.max(1, Math.ceil(ms / 60_000));
+  if (minutes < 60) return `${minutes} minute${minutes === 1 ? '' : 's'}`;
+  const hours = Math.ceil(minutes / 60);
+  return `${hours} hour${hours === 1 ? '' : 's'}`;
+};
 
 // Refuses with 429 once a key goes over its limit, saying when to try again (and a Retry-After header).
 export const rateLimit = (limit: RateLimit): RequestHandler => {
@@ -42,8 +48,7 @@ export const rateLimit = (limit: RateLimit): RequestHandler => {
     if (window.count > limit.max) {
       const waitMs = window.resetAt - now;
       res.setHeader('Retry-After', String(Math.ceil(waitMs / 1000)));
-      const wait = minutes(waitMs);
-      throw new ApiError(429, `Too many requests. Please try again in ${wait} minute${wait === 1 ? '' : 's'}.`);
+      throw new ApiError(429, `Too many requests. Please try again in ${waitText(waitMs)}.`);
     }
     next();
   };

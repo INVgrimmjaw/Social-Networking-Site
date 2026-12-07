@@ -1,17 +1,16 @@
-# contact-api-test · 2026-12-07T06:06:18.646Z
+# contact-api-test · 2026-12-07T06:56:31.594Z
 
-PASS  anyone can send a message, no login needed (200 "Message sent")
+PASS  without logging in, sending is refused (401)
+PASS  …and nothing is emailed
+PASS  a logged-in user can send a message (200 "Message sent")
 PASS  it is emailed to CONTACT_EMAIL_TO with the fixed subject
-PASS  their email, trimmed and lowercased, is the Reply-To and is shown in the text
+PASS  the email says who sent it: name, @username and account email
+PASS  replies go to their account email; an email field in the request is ignored
 PASS  the message is trimmed, keeps its line break, and stays plain text
-PASS  an empty email is fine: no Reply-To, and the text says you cannot reply
-PASS  leaving the email out works too
 PASS  2000 characters is allowed
 PASS  2001 characters is refused
 PASS  a blank message is refused
 PASS  no body at all is refused
 PASS  a message that is not text is refused
-PASS  an email that is not an address is refused
-PASS  an email with an extra header line in it is refused
 
 all checks passed

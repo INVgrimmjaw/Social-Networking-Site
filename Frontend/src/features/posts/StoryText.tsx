@@ -1,4 +1,6 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { Link } from 'react-router';
+import { useAuth } from '../auth';
 import { cx } from '../../shared/ui/cx';
 import styles from './StoryText.module.css';
 
@@ -9,8 +11,10 @@ type Props = {
 };
 
 // The author's story, in their own words and line breaks. When it's longer than `lines`, it starts folded
-// with "Read more".
+// with "Read more". Logged-in users unfold it in place; for visitors who aren't, "Read more" goes to the
+// login page (whole stories are for members, and unfolding would stretch the landing page's cards).
 export function StoryText({ story, lines = 6, compact = false }: Props) {
+  const { user } = useAuth();
   const textRef = useRef<HTMLParagraphElement>(null);
   const [open, setOpen] = useState(false);
   const [cutOff, setCutOff] = useState(false);
@@ -35,11 +39,16 @@ export function StoryText({ story, lines = 6, compact = false }: Props) {
       >
         {story}
       </p>
-      {(cutOff || open) && (
-        <button type="button" className={styles.toggle} onClick={() => setOpen(!open)} aria-expanded={open}>
-          {open ? 'Show less' : 'Read more'}
-        </button>
-      )}
+      {(cutOff || open) &&
+        (user ? (
+          <button type="button" className={styles.toggle} onClick={() => setOpen(!open)} aria-expanded={open}>
+            {open ? 'Show less' : 'Read more'}
+          </button>
+        ) : (
+          <Link to="/login" className={styles.toggle}>
+            Read more
+          </Link>
+        ))}
     </div>
   );
 }

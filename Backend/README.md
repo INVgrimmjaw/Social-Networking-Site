@@ -79,7 +79,7 @@ Every module has the same files:
 | `follows` | `/api/follows` | Follow requests: send, cancel, accept, deny; the messaging rule |
 | `chat` | `/api/chat` | Conversations and messages |
 | `notifications` | `/api/notifications` | List, count and mark notifications read |
-| `contact` | `/api/contact` | The Contact box: emails a visitor's message to `CONTACT_EMAIL_TO` (no login needed) |
+| `contact` | `/api/contact` | The Contact box: emails a logged-in user's message to `CONTACT_EMAIL_TO` (5 a day per user) |
 
 To add, remove or swap a feature, edit the `modules` list in `src/app.ts`.
 

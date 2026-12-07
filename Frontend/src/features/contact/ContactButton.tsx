@@ -1,15 +1,16 @@
 import { useId, useRef, useState, type FormEvent, type MouseEvent } from 'react';
+import { Link } from 'react-router';
 import { useAuth } from '../auth';
 import { Button } from '../../shared/ui/Button';
-import { TextAreaField, TextField } from '../../shared/ui/Field';
+import { TextAreaField } from '../../shared/ui/Field';
 import { FormError } from '../../shared/ui/FormError';
 import { CloseIcon } from '../../shared/ui/icons';
 import { contactApi } from './api';
 import styles from './ContactButton.module.css';
 import { CONTACT_MESSAGE_MAX_LENGTH, CONTACT_TEXT } from './options';
 
-// A button (the footer's "Contact") that opens a box for sending the site's owner a message, such as a
-// suggestion. Anyone can send, logged in or not; a logged-in user's email is filled in so they can get a reply.
+// The footer's "Contact". For logged-in users it opens a box for sending the site's owner a message, such as
+// a suggestion; the backend adds their name and account email. Everyone else is taken to the login page.
 // Closing the box keeps what was typed, until the message has been sent.
 export function ContactButton({ label, className }: { label: string; className?: string }) {
   const { user } = useAuth();
@@ -17,15 +18,21 @@ export function ContactButton({ label, className }: { label: string; className?:
   const pressedOutside = useRef(false);
   const titleId = useId();
   const [message, setMessage] = useState('');
-  const [email, setEmail] = useState('');
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<unknown>(null);
 
+  if (!user) {
+    return (
+      <Link to="/login" className={className}>
+        {label}
+      </Link>
+    );
+  }
+
   // Opens with the cursor in the message box, ready to type.
   function open() {
     setError(null);
-    if (!email && user) setEmail(user.email);
     dialogRef.current?.showModal();
     dialogRef.current?.querySelector('textarea')?.focus();
   }
@@ -52,7 +59,7 @@ export function ContactButton({ label, className }: { label: string; className?:
     setSending(true);
     setError(null);
     try {
-      await contactApi.send({ message, email });
+      await contactApi.send(message);
       setSent(true);
     } catch (err) {
       setError(err);
@@ -102,19 +109,12 @@ export function ContactButton({ label, className }: { label: string; className?:
               <TextAreaField
                 label={CONTACT_TEXT.messageLabel}
                 placeholder={CONTACT_TEXT.messagePlaceholder}
+                hint={CONTACT_TEXT.replyHint(user.email)}
                 required
                 maxLength={CONTACT_MESSAGE_MAX_LENGTH}
                 rows={6}
                 value={message}
                 onChange={(event) => setMessage(event.target.value)}
-              />
-              <TextField
-                label={CONTACT_TEXT.emailLabel}
-                hint={CONTACT_TEXT.emailHint}
-                type="email"
-                autoComplete="email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
               />
               <FormError error={error} />
               <div className={styles.actions}>

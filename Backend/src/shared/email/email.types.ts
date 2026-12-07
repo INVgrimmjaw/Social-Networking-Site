@@ -1,4 +1,4 @@
-// One email to send. Plain text only, so nothing a visitor writes can turn into HTML in your inbox.
+// One email to send. Plain text only, so nothing a user writes can turn into HTML in your inbox.
 export type Email = {
   to: string;
   subject: string;

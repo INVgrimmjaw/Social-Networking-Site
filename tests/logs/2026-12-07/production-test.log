@@ -1,4 +1,4 @@
-# production-test · 2026-12-07T06:09:22.672Z
+# production-test · 2026-12-07T06:57:20.876Z
 
 PASS  GET /api/health → 200 {status: ok, database: ok}
 PASS  no X-Powered-By header (the framework is not advertised)
@@ -21,5 +21,8 @@ PASS  a 200 KB JSON body is refused (413)
 PASS  repeated log-in attempts are cut off with 429 after the limit
 PASS  …with a Retry-After header and a readable message
 PASS  other endpoints keep working for that address
+PASS  the Contact box needs a login (401)
+PASS  each user can send 5 contact messages a day; the 6th gets 429
+PASS  …and is told to try again in 24 hours
 
 ALL PASSED

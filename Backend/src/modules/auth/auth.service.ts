@@ -131,7 +131,7 @@ export const endSession = async (refreshToken: string | undefined) => {
   await authRepository.replaceRefreshTokenHash(userId, hashToken(refreshToken), null);
 };
 
-// The logged-in user's own account, for GET /api/auth/me.
+// The logged-in user's own account, for GET /api/auth/me and other modules (such as contact).
 export const getUserById = async (userId: string) => {
   const user = await authRepository.findUserById(userId);
   if (!user) {

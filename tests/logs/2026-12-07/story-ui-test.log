@@ -1,0 +1,22 @@
+# story-ui-test · 2026-12-07T06:57:14.353Z
+
+PASS  the form has a "Your story" text box, optional
+PASS  it counts words: "Optional · 0 / 2000 words"
+PASS  the count follows the text (9 words, across spaces and line breaks)
+PASS  over 2000 words the count says so
+PASS  ...in red, and the box is marked invalid
+PASS  sharing it is refused with a clear message, and nothing is sent
+  saved 11-story-too-long.png
+PASS  the story is sent with the post
+PASS  a long story shows its first lines with "Read more"
+  saved 12-feed-story-folded.png
+PASS  "Read more" shows the whole story, line breaks kept
+PASS  "Show less" folds it again
+PASS  a short story shows in full, with no "Read more"
+PASS  the landing card shows the first 3 lines of the story
+  saved 13-landing-story-excerpt.png
+PASS  the landing card has "Read more", a link to the login page
+PASS  clicking it opens the login page instead of unfolding the card
+PASS  no errors in the browser console
+
+ALL PASSED

@@ -202,11 +202,11 @@ try {
   await evaluate('document.getElementById("stories").scrollIntoView({ block: "start" }); true');
   await shot('13-landing-story-excerpt');
   const firstCard = `document.querySelector('#stories article')`;
-  check('the landing card has "Read more"', await evaluate(`!!__button('Read more', ${firstCard})`));
-  await evaluate(`__button('Read more', ${firstCard}).click(); true`);
-  await waitFor(`!!__button('Show less', ${firstCard})`, 'landing story open');
-  const landingOpen = await evaluate(`(() => { const p = ${firstCard}.querySelector('[class*=story] p'); return { full: p.scrollHeight <= p.clientHeight + 1, words: p.textContent.split(/\\s+/).filter(Boolean).length, overflow: document.scrollingElement.scrollWidth > innerWidth }; })()`);
-  check('"Read more" on the landing card shows the whole story (120 words)', landingOpen.full && landingOpen.words === 120 && !landingOpen.overflow, JSON.stringify(landingOpen));
+  const landingReadMore = `[...${firstCard}.querySelectorAll('a')].find((a) => a.textContent === 'Read more')`;
+  check('the landing card has "Read more", a link to the login page', await evaluate(`${landingReadMore}?.getAttribute('href') === '/login'`));
+  await evaluate(`${landingReadMore}.click(); true`);
+  await waitFor(`location.pathname === '/login'`, 'login page after Read more');
+  check('clicking it opens the login page instead of unfolding the card', true);
 
   check('no errors in the browser console', pageErrors.length === 0, pageErrors.join(' | '));
 } catch (error) {
