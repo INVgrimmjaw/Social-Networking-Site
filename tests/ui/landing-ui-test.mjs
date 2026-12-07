@@ -167,11 +167,45 @@ try {
   ];
   check('footer links to Instagram, X and YouTube (new tab), and no LinkedIn', JSON.stringify(footer.socials) === JSON.stringify(expectedSocials), JSON.stringify(footer.socials));
 
-  // ---------- Logged out, Contact and "Read more" go to the login page
+  // ---------- Logged out: Contact goes to the login page; cheering and "Read more" say a login is required
   check('Contact links to the login page, and there is no Contact box', (await evaluate(`__contactButton()?.getAttribute('href')`)) === '/login' && (await evaluate('!__contactBox()')));
-  const readMore = await evaluate(`[...document.querySelectorAll('article a')].filter((a) => a.textContent === 'Read more').map((a) => a.getAttribute('href'))`);
-  check('"Read more" on the story cards links to the login page (no unfolding)',
-    readMore.length > 0 && readMore.every((href) => href === '/login') && (await evaluate(`![...document.querySelectorAll('article button')].some((b) => b.textContent === 'Read more')`)), JSON.stringify(readMore));
+  const guest = await evaluate(`(() => {
+    const cards = [...document.querySelectorAll('#stories article')];
+    return {
+      readMore: cards.flatMap((a) => [...a.querySelectorAll('button')]).filter((b) => b.textContent === 'Read more').length,
+      links: cards.flatMap((a) => [...a.querySelectorAll('a')]).map((a) => a.textContent),
+      hearts: cards.map((a) => a.querySelector('footer button')).map((b) => b && { text: b.textContent.trim(), title: b.title }),
+    };
+  })()`);
+  check('on the story cards, "Read more" and the cheers are buttons, not links to the login page',
+    guest.readMore > 0 && guest.links.length === 0 && guest.hearts.length === 6 && guest.hearts.every((h) => h && /^\d+ cheers?$/.test(h.text) && h.title === 'Cheer this story'), JSON.stringify(guest));
+  const loginBox = `document.querySelector('body > dialog[open]')`;
+  const boxContents = () => evaluate(`(() => { const d = ${loginBox}; return d && { title: d.querySelector('h2').textContent, text: d.querySelector('p').textContent,
+    links: [...d.querySelectorAll('a')].map((a) => [a.textContent, a.getAttribute('href')]), buttons: [...d.querySelectorAll('button')].map((b) => b.textContent || b.getAttribute('aria-label')) }; })()`);
+  const firstStory = `document.querySelector('#stories article')`;
+  const firstCheers = await evaluate(`${firstStory}.querySelector('footer button').textContent.trim()`);
+  await evaluate(`${firstStory}.querySelector('footer button').click(); true`);
+  await waitFor(`!!${loginBox}`, 'Login required box (cheer)');
+  let box = await boxContents();
+  check('pressing the cheers opens "Login required": "Log in to cheer this story. New here? Signing up is free."',
+    box?.title === 'Login required' && box.text === 'Log in to cheer this story. New here? Signing up is free.', JSON.stringify(box));
+  check('…with Log in (to /login), Sign up (to /register), Not now and ×',
+    JSON.stringify(box?.links) === '[["Sign up","/register"],["Log in","/login"]]' && JSON.stringify(box?.buttons) === '["Close","Not now"]', JSON.stringify(box));
+  await shot('landing-login-required');
+  await evaluate(`__find('Not now', ${loginBox}).click(); true`);
+  await waitFor(`!document.querySelector('body > dialog')`, 'box closed');
+  check('"Not now" closes it, the page stays, and the count is unchanged',
+    (await evaluate('location.pathname')) === '/' && (await evaluate(`${firstStory}.querySelector('footer button').textContent.trim()`)) === firstCheers);
+  await evaluate(`[...${firstStory}.querySelectorAll('button')].find((b) => b.textContent === 'Read more').click(); true`);
+  await waitFor(`!!${loginBox}`, 'Login required box (Read more)');
+  box = await boxContents();
+  check('pressing "Read more" opens it saying "Log in to read the whole story. New here? Signing up is free."',
+    box?.text === 'Log in to read the whole story. New here? Signing up is free.', JSON.stringify(box));
+  check('…and the story stays folded', await evaluate(`${firstStory}.querySelector('[class*=story] p').className.includes('folded')`));
+  await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  await waitFor(`!document.querySelector('body > dialog')`, 'box closed with Escape');
+  check('Escape closes it too', true);
 
   // ---------- Hover glow on every button
   const glowing = (shadow) => shadow.includes('250, 205, 94');
@@ -253,6 +287,23 @@ try {
   await waitFor(`[...document.querySelectorAll('main article')].some((a) => a.querySelector('h2')?.textContent === 'Quiet Engineer')`, 'anonymous story in feed');
   const mine = await evaluate(`(() => { const a = [...document.querySelectorAll('main article')].find((x) => x.querySelector('h2')?.textContent === 'Quiet Engineer'); return { author: a.querySelector('[class*=author]').textContent, meta: a.querySelector('header').innerText, message: !!__find('Message', a), name: a.innerText.includes('Landing Tester') }; })()`);
   check('the new story shows as Anonymous, with no name and no Message button', mine.author === 'Anonymous' && !mine.message && !mine.name && mine.meta.includes('Shared anonymously'), JSON.stringify(mine));
+
+  // ---------- Cheering in the feed
+  const cheerButton = `[...document.querySelectorAll('main article')].find((x) => x.querySelector('h2')?.textContent === 'Quiet Engineer')?.querySelector('footer button[aria-pressed]')`;
+  const cheerState = () => evaluate(`(() => { const b = ${cheerButton}; return b && { pressed: b.getAttribute('aria-pressed'), text: b.textContent.trim(), title: b.title }; })()`);
+  let cheerNow = await cheerState();
+  check('each story in the feed has a cheer button: "0 cheers", not pressed, "Cheer this story"',
+    cheerNow?.pressed === 'false' && cheerNow.text === '0 cheers' && cheerNow.title === 'Cheer this story', JSON.stringify(cheerNow));
+  await evaluate(`${cheerButton}.click(); true`);
+  await waitFor(`${cheerButton}?.getAttribute('aria-pressed') === 'true' && ${cheerButton}.textContent.trim() === '1 cheer'`, 'cheered');
+  check('pressing it cheers the story: "1 cheer", pressed, "Take back your cheer"', (await cheerState())?.title === 'Take back your cheer');
+  await go('/');
+  await waitFor(`!!(${cheerButton})`, 'feed again');
+  cheerNow = await cheerState();
+  check('the cheer is saved: after reloading it is still pressed with 1 cheer', cheerNow?.pressed === 'true' && cheerNow.text === '1 cheer', JSON.stringify(cheerNow));
+  await evaluate(`${cheerButton}.click(); true`);
+  await waitFor(`${cheerButton}?.getAttribute('aria-pressed') === 'false' && ${cheerButton}.textContent.trim() === '0 cheers'`, 'cheer taken back');
+  check('pressing it again takes the cheer back (0 cheers)', true);
   await evaluate(`__find('Log out').click(); true`);
   await waitFor(`__isLanding() && document.querySelectorAll('#stories article').length >= 6`, 'landing after logout');
   check('logging out on / shows the landing page again', true);

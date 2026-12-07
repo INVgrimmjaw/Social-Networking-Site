@@ -1,22 +1,26 @@
 import { Prisma } from '../../generated/prisma/client';
 import { db } from '../../prisma/db';
 import { buildSearchText } from './posts.search';
-import type { PostSearchField, PostView, PostsRepository } from './posts.types';
+import type { CheerResult, PostSearchField, PostView, PostsRepository } from './posts.types';
 
-// Everything a PostView needs, fetched in the same query as the post.
-const postViewInclude = {
-  author: { select: { userId: true, username: true, realName: true, userImageId: true } },
-  content: { include: { company: { select: { companyId: true, name: true } } } },
-  images: { orderBy: { position: 'asc' }, select: { image: { select: { imageId: true, width: true, height: true } } } },
-} satisfies Prisma.PostInclude;
+// Everything a PostView needs, fetched in the same query as the post. viewerId is the logged-in user
+// asking: their own Cheer on the post, if there is one, says they cheered it. With no viewer, none is fetched.
+const postViewInclude = (viewerId: string | undefined) =>
+  ({
+    author: { select: { userId: true, username: true, realName: true, userImageId: true } },
+    content: { include: { company: { select: { companyId: true, name: true } } } },
+    images: { orderBy: { position: 'asc' }, select: { image: { select: { imageId: true, width: true, height: true } } } },
+    cheeredBy: { where: { userId: viewerId ?? { in: [] } }, select: { userId: true } },
+  }) satisfies Prisma.PostInclude;
 
-type PostRow = Prisma.PostGetPayload<{ include: typeof postViewInclude }>;
+type PostRow = Prisma.PostGetPayload<{ include: ReturnType<typeof postViewInclude> }>;
 
 const toDateString = (date: Date) => date.toISOString().slice(0, 10);
 
 const toPostView = ({ content, ...post }: PostRow): PostView => ({
   postId: post.postId,
   cheers: post.cheers,
+  cheeredByYou: post.cheeredBy.length > 0,
   createdAt: post.createdAt,
   updatedAt: post.updatedAt,
   isAnonymous: post.isAnonymous,
@@ -83,17 +87,17 @@ export const postsRepository: PostsRepository = {
     }
     // Read back separately: including the images in the create makes Prisma's pg adapter overlap queries
     // on one connection, which pg 8 warns about and pg 9 will refuse.
-    return toPostView(await db.post.findUniqueOrThrow({ where: { postId }, include: postViewInclude }));
+    return toPostView(await db.post.findUniqueOrThrow({ where: { postId }, include: postViewInclude(authorId) }));
   },
 
-  async listNewest({ limit, cursor, onlyAnonymous = false }) {
+  async listNewest({ limit, cursor, onlyAnonymous = false, viewerId }) {
     // Fetching one extra row tells us whether another page exists.
     const rows = await db.post.findMany({
       where: onlyAnonymous ? { isAnonymous: true } : undefined,
       orderBy: [{ createdAt: 'desc' }, { postId: 'desc' }],
       take: limit + 1,
       ...(cursor ? { cursor: { postId: cursor }, skip: 1 } : {}),
-      include: postViewInclude,
+      include: postViewInclude(viewerId),
     });
     const page = rows.slice(0, limit);
     return {
@@ -102,7 +106,7 @@ export const postsRepository: PostsRepository = {
     };
   },
 
-  async search({ words, fields, limit, cursor }) {
+  async search({ words, fields, limit, cursor, viewerId }) {
     // Prisma's query builder can't look inside every value of a JSON field (otherDetails), so the
     // matching is written in SQL. It finds one page of post IDs; the posts are then loaded the usual way.
     // If you rename a table or column in schema.prisma, rename it in this SQL too.
@@ -130,7 +134,7 @@ export const postsRepository: PostsRepository = {
       LIMIT ${limit + 1}`;
 
     const ids = matches.slice(0, limit).map((match) => match.postId);
-    const rows = await db.post.findMany({ where: { postId: { in: ids } }, include: postViewInclude });
+    const rows = await db.post.findMany({ where: { postId: { in: ids } }, include: postViewInclude(viewerId) });
     const rowsById = new Map(rows.map((row) => [row.postId, row]));
     return {
       // Put back in the search's order.
@@ -140,5 +144,31 @@ export const postsRepository: PostsRepository = {
       }),
       nextCursor: matches.length > limit ? ids[ids.length - 1]! : null,
     };
+  },
+
+  // The user's Cheer row and the post's count change together, in one transaction, so the count always
+  // matches: it moves only when a row was really added or removed.
+  async setCheer(userId, postId, cheered) {
+    try {
+      return await db.$transaction(async (tx): Promise<CheerResult | null> => {
+        // skipDuplicates: a second cheer, even one arriving at the same moment, adds no row.
+        const { count: changed } = cheered
+          ? await tx.cheer.createMany({ data: [{ userId, postId }], skipDuplicates: true })
+          : await tx.cheer.deleteMany({ where: { userId, postId } });
+        if (!changed) {
+          const post = await tx.post.findUnique({ where: { postId }, select: { cheers: true } });
+          return post && { cheers: post.cheers, cheeredByYou: cheered };
+        }
+        // In SQL, because Prisma's update would also move the post's updatedAt, and a cheer isn't an edit.
+        // If you rename the table or column in schema.prisma, rename them here too.
+        const [post] = await tx.$queryRaw<{ cheers: number }[]>`
+          UPDATE "Post" SET "cheers" = "cheers" + ${cheered ? 1 : -1} WHERE "postId" = ${postId} RETURNING "cheers"`;
+        return post ? { cheers: post.cheers, cheeredByYou: cheered } : null;
+      });
+    } catch (error) {
+      // A cheer for a post that doesn't exist: the new row has no post to point to.
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003') return null;
+      throw error;
+    }
   },
 };

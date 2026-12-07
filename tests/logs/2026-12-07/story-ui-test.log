@@ -1,4 +1,4 @@
-# story-ui-test · 2026-12-07T06:57:14.353Z
+# story-ui-test · 2026-12-07T10:47:57.611Z
 
 PASS  the form has a "Your story" text box, optional
 PASS  it counts words: "Optional · 0 / 2000 words"
@@ -15,8 +15,10 @@ PASS  "Show less" folds it again
 PASS  a short story shows in full, with no "Read more"
 PASS  the landing card shows the first 3 lines of the story
   saved 13-landing-story-excerpt.png
-PASS  the landing card has "Read more", a link to the login page
-PASS  clicking it opens the login page instead of unfolding the card
+PASS  the landing card has a "Read more" button
+PASS  clicking it says a login is required to read the whole story, instead of unfolding the card
+  saved 14-landing-login-required.png
+PASS  its "Log in" opens the login page
 PASS  no errors in the browser console
 
 ALL PASSED

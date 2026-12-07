@@ -1,7 +1,7 @@
-InspyreX end-to-end run · 2026-12-07T06:58:32.732Z
-Code: 2508c9c feat(contact) : footer Contact box that emails messages to you (plus uncommitted changes)
+InspyreX end-to-end run · 2026-12-07T10:49:23.930Z
+Code: a1dc84f feat(contact) : login required for Contact (5 a day) and full stories (plus uncommitted changes)
 Node v26.8.1 · win32
 
-PASS  landing-ui-test           50 passed   0 failed    24 s
+PASS  landing-ui-test           60 passed   0 failed    31 s
 
-1 suites · 50 checks passed · 0 failed · ALL PASSED
+1 suites · 60 checks passed · 0 failed · ALL PASSED

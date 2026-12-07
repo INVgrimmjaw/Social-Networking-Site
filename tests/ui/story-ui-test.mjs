@@ -202,11 +202,17 @@ try {
   await evaluate('document.getElementById("stories").scrollIntoView({ block: "start" }); true');
   await shot('13-landing-story-excerpt');
   const firstCard = `document.querySelector('#stories article')`;
-  const landingReadMore = `[...${firstCard}.querySelectorAll('a')].find((a) => a.textContent === 'Read more')`;
-  check('the landing card has "Read more", a link to the login page', await evaluate(`${landingReadMore}?.getAttribute('href') === '/login'`));
+  const landingReadMore = `[...${firstCard}.querySelectorAll('button')].find((b) => b.textContent === 'Read more')`;
+  check('the landing card has a "Read more" button', await evaluate(`!!${landingReadMore}`));
   await evaluate(`${landingReadMore}.click(); true`);
-  await waitFor(`location.pathname === '/login'`, 'login page after Read more');
-  check('clicking it opens the login page instead of unfolding the card', true);
+  await waitFor(`!!document.querySelector('body > dialog[open]')`, 'Login required box');
+  const prompt = await evaluate(`(() => { const d = document.querySelector('body > dialog[open]'); return { title: d.querySelector('h2').textContent, text: d.querySelector('p').textContent, folded: ${firstCard}.querySelector('[class*=story] p').className.includes('folded') }; })()`);
+  check('clicking it says a login is required to read the whole story, instead of unfolding the card',
+    prompt.title === 'Login required' && prompt.text === 'Log in to read the whole story. New here? Signing up is free.' && prompt.folded, JSON.stringify(prompt));
+  await shot('14-landing-login-required');
+  await evaluate(`__button('Log in', document.querySelector('body > dialog[open]')).click(); true`);
+  await waitFor(`location.pathname === '/login' && !document.querySelector('dialog[open]')`, 'login page from the box');
+  check('its "Log in" opens the login page', true);
 
   check('no errors in the browser console', pageErrors.length === 0, pageErrors.join(' | '));
 } catch (error) {

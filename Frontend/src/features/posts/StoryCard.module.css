@@ -126,15 +126,8 @@
   font-weight: 600;
 }
 
-.cheers {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
+/* The cheer button's heart, a little smaller here. */
 .cheers svg {
   width: 15px;
   height: 15px;
-  color: #e0a526;
-  fill: currentColor;
 }

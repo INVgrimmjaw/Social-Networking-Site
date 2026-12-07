@@ -27,7 +27,7 @@ npm run dev                     # http://localhost:3000 (or PORT)
 | `npm run prisma:generate` | Regenerates the Prisma client into `src/generated/prisma` |
 | `npm run db:push` | Makes the database match `src/prisma/schema.prisma` |
 | `npm run db:backfill-search` | Fills in `Content.searchText` for posts created before it existed (once) |
-| `npm run seed:stories` | Replaces the example stories with the ones in `src/prisma/seed/stories.ts` |
+| `npm run seed:stories` | Replaces the example stories with the ones in `src/prisma/seed/stories.ts`, each under its own made-up author who can't log in (their cheers start over) |
 
 Deploying with Docker: copy [docker.env.example](../docker.env.example) to `docker.env`, fill it in, then follow the commands at the top of [docker-compose.yml](../docker-compose.yml) (one image runs the API and the website, with Caddy in front for HTTPS; uploads and the database live on volumes). Updates: every push to `main` is typechecked and deployed by [.github/workflows/deploy.yml](../.github/workflows/deploy.yml), which runs [deploy/deploy.sh](../deploy/deploy.sh) on the server: it tries the new version first, holds visitors' requests during the switch and rolls back by itself if the new version fails. Without Docker: `npm run build` in `Frontend/`, then `npm ci`, `npm run build`, `npm run db:push` and `NODE_ENV=production TRUST_PROXY=1 npm start` here. In production the API also serves the built frontend (`FRONTEND_DIR`), exposes `GET /api/health`, rate-limits sign-ins and writes, compresses responses and logs every request.
 
@@ -71,7 +71,7 @@ Every module has the same files:
 | `health` | `/api/health` | Is the app up and the database reachable? (for the host) |
 | `auth` | `/api/auth` | Register, log in (password or Google), refresh, log out, current user |
 | `users` | `/api/users` | People search, profiles, edit profile, profile photo |
-| `posts` | `/api/posts` | Share a story (validation: hiring method and "Please specify", dates, story up to 2000 words, images) |
+| `posts` | `/api/posts` | Share a story (validation: hiring method and "Please specify", dates, story up to 2000 words, images); cheer a story and take the cheer back (logged in, once per user) |
 | `feed` | `/api/feed` | All stories, and the public anonymous ones |
 | `explore` | `/api/explore` | Search stories by company, person or words |
 | `companies` | none | Finds or creates companies for posts |

@@ -1,7 +1,7 @@
 import { timeAgo } from '../../shared/format/timeAgo';
 import { cx } from '../../shared/ui/cx';
-import { HeartIcon } from '../../shared/ui/icons';
 import { AuthorAvatar } from './AuthorAvatar';
+import { CheerButton } from './CheerButton';
 import { formatDay, formatDetailKey, formatDetailValue, searchDuration } from './format';
 import { hiringMethodText } from './options';
 import styles from './StoryCard.module.css';
@@ -58,9 +58,7 @@ export function StoryCard({ post, details: detailsShown = 3, className }: Props)
       </dl>
 
       <footer className={styles.footer}>
-        <span className={styles.cheers}>
-          <HeartIcon /> {post.cheers} {post.cheers === 1 ? 'cheer' : 'cheers'}
-        </span>
+        <CheerButton post={post} className={styles.cheers} />
       </footer>
     </article>
   );

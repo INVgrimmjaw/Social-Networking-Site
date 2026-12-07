@@ -1,0 +1,87 @@
+# chat-ui-test · 2026-12-07T09:57:52.222Z
+
+seeded: 2 posts, maya, 40 messages from fifty_pct
+
+PASS  browser tab says InspyreX
+PASS  login screen shows the logo and the InspyreX name in the header
+FAIL  no favicon link (logo removed)
+PASS  the old name is gone
+  saved 01-login.png
+PASS  header brand is the logo plus InspyreX
+PASS  menu: Feed, Explore, Messages, Notifications, Profile, each with an icon
+PASS  Messages shows 2: the chats with Zoë and 100% Real have unread messages
+PASS  the badge has a screen reader label
+PASS  feed column is still the narrow one
+PASS  other people's posts have a Message button
+PASS  your own posts don't
+  saved 02-feed-header-and-message-button.png
+PASS  Message on Rahul's post opens the existing chat with Rahul
+PASS  Messages is the current menu item
+PASS  the chat opens scrolled to the newest message
+PASS  newest message is the last one sent
+PASS  HTML in a message is shown as text, not run
+PASS  the chat fills the screen under the header; the site footer sits just below it
+PASS  chat list: newest message first, with unread counts
+  saved 03-messages-rahul.png
+PASS  opening Zoë's chat shows her 3 messages in order
+PASS  her unread count clears in the list
+PASS  the header badge drops to 1 right away
+PASS  messages in one group share corners (grouped)
+PASS  a day label is shown above the first message
+PASS  the message box is focused when a chat opens
+PASS  Send is disabled while the box is empty
+PASS  Send turns on once there is text
+PASS  Enter sends: the message shows at once and the box clears
+PASS  the message is confirmed by the server (no "Sending…" left)
+PASS  Zoë moves to the top of the list with "You: …" as the preview
+PASS  Shift+Enter adds a new line instead of sending
+PASS  the box grows for the second line
+PASS  a two-line message keeps its line break
+PASS  the box shrinks back after sending
+PASS  Zoë really received both, in order
+PASS  Zoë's reply appears in the open chat by itself (2.2s)
+PASS  and the chat stays scrolled to the bottom
+PASS  a message that arrives while the chat is open is marked read
+PASS  a message in another chat moves it to the top with an unread count
+PASS  the header badge counts it too
+  saved 04-messages-zoe-live.png
+PASS  when the network drops, the message stays with "Not sent. Try again · Delete"
+  saved 05-send-failed.png
+PASS  Try again sends it
+PASS  Delete removes a message that was not sent
+PASS  the retried message arrived once; the deleted one never did
+PASS  a long chat opens with the newest 30 messages, scrolled to the bottom
+PASS  "Load earlier messages" adds the 10 older ones above
+PASS  the message you were looking at stays in place
+PASS  no more "Load earlier messages" at the start of the chat
+  saved 06-long-chat-loaded-earlier.png
+PASS  New message shows a people search, focused
+PASS  "@MAYA" finds Maya Rao
+PASS  a name nobody has says so
+  saved 07-new-message-search.png
+PASS  picking Maya opens a new empty chat with a friendly start
+PASS  the list comes back, and an empty chat is not in it yet
+  saved 08-new-empty-chat.png
+PASS  after the first message, the chat with Maya appears at the top
+PASS  Maya has the chat, with 1 unread
+PASS  a chat that does not exist (or is not yours) says "Chat not found"
+PASS  a malformed chat address says "Chat not found" too
+PASS  /messages with no chat open invites you to pick or start one
+  saved 09-messages-placeholder.png
+PASS  Explore still opens, in the narrow column
+  saved 10-dark-chat.png
+  saved 11-dark-feed.png
+PASS  phone emulation reports a touch screen (pointer: coarse)
+PASS  phone: /messages shows only the list
+PASS  phone: the menu is a row of tabs under the brand
+PASS  phone: nothing sticks out sideways
+  saved 12-phone-list.png
+PASS  phone: opening a chat shows only the chat, with a back button
+PASS  phone: the message box is not focused (no keyboard popping up)
+PASS  phone: the chat fills the screen under the header; the footer sits below it
+  saved 13-phone-chat.png
+PASS  phone: back returns to the list
+  saved 14-phone-feed.png
+PASS  no errors in the browser console
+
+1 FAILED

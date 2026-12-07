@@ -1,16 +1,23 @@
-// Six example stories, posted anonymously, so the landing page and the feed have something to show.
-// Five of them include a long story written in the author's words.
+// Six example stories, each by its own made-up person and posted anonymously, so the landing page and the
+// feed have something to show. Five of them include a long story written in the author's words.
 // They are placeholders: edit them here and run `npm run seed:stories` again to replace the ones in the database.
 
-// The account the example stories belong to. It can't log in (no password, no Google), and because every
-// story is anonymous, its name never appears on them. Deleting this user removes all the example stories.
-export const SEED_AUTHOR = {
-  username: 'inspyrex_stories',
-  email: 'stories@example.com',
-  realName: 'InspyreX Stories',
+// A made-up person with an account of their own. Nobody can log in as them: no password, no Google, and an
+// example.com email no one can receive mail at. Their stories are anonymous, so their name never shows.
+// Renaming or removing one? Put the old one in RETIRED_SEED_AUTHORS, so seeding deletes that account.
+export type SeedAuthor = {
+  username: string; // 3-30 characters: letters, numbers, _ or . (the same rule as signing up)
+  email: string;
+  realName: string;
 };
 
+// Made-up accounts this file no longer uses. Seeding deletes them and their stories.
+export const RETIRED_SEED_AUTHORS: Pick<SeedAuthor, 'username' | 'email'>[] = [
+  { username: 'inspyrex_stories', email: 'stories@example.com' }, // once the author of every example story
+];
+
 export type SeedStory = {
+  author: SeedAuthor;
   companyName: string;
   role: string;
   hiringMethod: string; // one of HIRING_METHODS in modules/posts/posts.options.ts
@@ -19,12 +26,13 @@ export type SeedStory = {
   searchEndDate: string; // YYYY-MM-DD
   otherDetails: Record<string, string>;
   story?: string; // the whole story in the author's words (up to 2000 words); blank lines separate paragraphs
-  cheers: number;
+  cheers: number; // the count it starts with; cheers from real users add to it
   postedHoursAgo: number; // how long before seeding it appears to have been posted
 };
 
 export const SEED_STORIES: SeedStory[] = [
   {
+    author: { username: 'rohan.verma', email: 'rohan.verma@example.com', realName: 'Rohan Verma' },
     companyName: 'Northwind Labs',
     role: 'Software Engineer',
     hiringMethod: 'off_campus',
@@ -48,10 +56,11 @@ In November, a backend engineer at Northwind Labs replied to my message. She'd l
 There were four rounds: a take-home, a pairing session, system design (I'd practised by then), and a long conversation with the team lead about what I wanted to learn. The offer came on the 16th of January. I had sent three hundred applications. One message, written the right way to the right person, did what the other two hundred and ninety-nine couldn't.
 
 If your college doesn't open doors for you, you can still knock on them yourself. Just knock on fewer, and knock properly.`,
-    cheers: 128,
+    cheers: 52,
     postedHoursAgo: 3,
   },
   {
+    author: { username: 'meera.iyer', email: 'meera.iyer@example.com', realName: 'Meera Iyer' },
     companyName: 'Brightpath AI',
     role: 'Machine Learning Engineer',
     hiringMethod: 'recruiter_reached_out',
@@ -79,10 +88,11 @@ The fourth final round still ended in a no. But for the first time the feedback 
 In October a recruiter from Brightpath AI messaged me out of the blue. They'd seen a write-up I'd posted about evaluating ranking models. Five rounds later I was in a final again, and this time when the lead engineer told me my approach wouldn't scale, I said, "You're probably right. What would you change?" We spent twenty minutes redesigning it together. It felt like a conversation, not a test.
 
 The offer came in December. If you keep falling at the last step, it might not be what you know. It might be how you sound when someone pushes back.`,
-    cheers: 214,
+    cheers: 72,
     postedHoursAgo: 6,
   },
   {
+    author: { username: 'daniel.brooks', email: 'daniel.brooks@example.com', realName: 'Daniel Brooks' },
     companyName: 'Cloudnest',
     role: 'Site Reliability Engineer',
     hiringMethod: 'off_campus',
@@ -108,10 +118,11 @@ Most importantly, I wrote about every one of them. What I built, what broke, how
 Cloudnest found me through one of those write-ups, an article about debugging a disk that kept filling up at 3 a.m. The interviewer had read it before the call and wanted to talk about it. The SRE role came through in November, almost exactly two years after that fifteen-minute call.
 
 If you're sitting with a gap on your résumé because life happened, it doesn't have to be the end of the story. Make it a chapter you can explain, then show what came after.`,
-    cheers: 97,
+    cheers: 47,
     postedHoursAgo: 9,
   },
   {
+    author: { username: 'sana.qureshi', email: 'sana.qureshi@example.com', realName: 'Sana Qureshi' },
     companyName: 'Pixelcraft Studio',
     role: 'Product Designer',
     hiringMethod: 'other',
@@ -138,10 +149,11 @@ I applied to a hundred and sixty places in total. Pixelcraft Studio didn't ask f
 They invited me to present it. The design lead asked hard questions, and for once I had answers, because I'd done the work instead of just making it look nice.
 
 I signed in late October. The role is fully remote, which means I now redesign apps from the same desk where I used to watch tutorials at midnight. If you're teaching yourself, show your thinking, not just your screens. That's what gets you through the door.`,
-    cheers: 176,
+    cheers: 61,
     postedHoursAgo: 13,
   },
   {
+    author: { username: 'kiran.rao', email: 'kiran.rao@example.com', realName: 'Kiran Rao' },
     companyName: 'Ledgerly',
     role: 'Software Engineer II',
     hiringMethod: 'referral',
@@ -152,10 +164,11 @@ I signed in late October. The role is fully remote, which means I now redesign a
       'Interview rounds': '5',
       'What worked': 'I coded every night after my support shifts. Now I write the code I used to escalate.',
     },
-    cheers: 143,
+    cheers: 58,
     postedHoursAgo: 26,
   },
   {
+    author: { username: 'grace.thomas', email: 'grace.thomas@example.com', realName: 'Grace Thomas' },
     companyName: 'Medisync Health',
     role: 'Full-Stack Developer',
     hiringMethod: 'off_campus',
@@ -179,7 +192,7 @@ Around month four, a friend still on the ward complained that their shift handov
 That changed my interviews. Instead of explaining why a nurse wanted to code, I could show what a nurse who codes can build. When Medisync Health interviewed me, the panel spent half the time asking about the handover tool. One of them had been a pharmacist before moving into product. She understood immediately.
 
 I started in December as a full-stack developer, building software for hospitals. My old career isn't something I left behind; it's the reason I'm good at this one. If you're switching careers, don't hide where you came from. It might be your biggest advantage.`,
-    cheers: 251,
+    cheers: 66,
     postedHoursAgo: 40,
   },
 ];

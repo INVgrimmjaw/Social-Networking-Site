@@ -18,6 +18,7 @@ export type NewPost = {
 export type PostView = {
   postId: string;
   cheers: number;
+  cheeredByYou: boolean; // whether the logged-in user asking cheered it; false when nobody is logged in
   createdAt: Date;
   updatedAt: Date;
   isAnonymous: boolean;
@@ -61,13 +62,23 @@ export type PostSearch = {
   fields: PostSearchField[];
   limit: number;
   cursor?: string;
+  viewerId?: string; // the logged-in user searching, for cheeredByYou
+};
+
+// A post's cheers after cheering it or taking the cheer back.
+export type CheerResult = {
+  cheers: number;
+  cheeredByYou: boolean;
 };
 
 // Every database operation the posts module needs. posts.repository.ts implements it with Prisma.
 export interface PostsRepository {
   // null when one of the images is already in another post.
   create(post: NewPost): Promise<PostView | null>;
-  // onlyAnonymous: leave out every post that shows who wrote it.
-  listNewest(options: { limit: number; cursor?: string; onlyAnonymous?: boolean }): Promise<PostPage>;
+  // onlyAnonymous: leave out every post that shows who wrote it. viewerId: the logged-in user, for cheeredByYou.
+  listNewest(options: { limit: number; cursor?: string; onlyAnonymous?: boolean; viewerId?: string }): Promise<PostPage>;
   search(search: PostSearch): Promise<PostPage>;
+  // Cheers the post as this user (cheered: true) or takes their cheer back (false). Doing it twice changes
+  // nothing the second time. null when there's no such post.
+  setCheer(userId: string, postId: string, cheered: boolean): Promise<CheerResult | null>;
 }

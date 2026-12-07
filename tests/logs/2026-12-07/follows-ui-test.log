@@ -1,0 +1,103 @@
+# follows-ui-test · 2026-12-07T10:00:42.645Z
+
+seeded: Jack shared a story and an anonymous one; Kim, then Leo, asked to follow Ivy
+
+PASS  the menu is on the left of the page, not in the header
+PASS  it lines up with the logo
+PASS  its links run top to bottom: Feed, Explore, Messages, Notifications, Profile
+PASS  each has an icon and a visible label
+PASS  Profile goes to your own profile
+PASS  Feed is the current item
+PASS  the feed column is still 640px wide
+PASS  the Notifications badge shows 2: Kim and Leo asked to follow Ivy
+PASS  the badge sits at the right end of the link
+  saved 01-feed-side-menu.png
+PASS  the menu stays in view while the page scrolls
+PASS  Notifications starts with "Follow requests 2"
+PASS  ...Leo then Kim, newest first
+PASS  ...each with Accept and Deny
+PASS  ...each linking to their profile
+PASS  the list below says "Kim Lee wants to follow you"
+  saved 02-notifications-follow-requests.png
+PASS  Accept takes Kim off the list
+PASS  the Notifications badge drops to 1
+PASS  Kim now follows Ivy
+PASS  Kim is told Ivy accepted
+PASS  Deny takes Leo off, and the card goes once nothing is waiting
+PASS  the Notifications badge clears
+PASS  Leo does not follow Ivy
+PASS  a story's author name links to their profile
+PASS  so does their photo
+PASS  an anonymous story links to no one and names no one
+PASS  Jack's profile: name, @username, when he joined, and counts
+PASS  a Follow button; no Message, no Edit profile, no photo button
+PASS  it says to follow Jack to message him
+PASS  his empty About says he has not written anything
+PASS  no menu item is current on someone else's profile
+PASS  Follow -> "Request sent" and "Cancel request"
+PASS  ...and it says Ivy can message Jack once he accepts
+PASS  Jack has the request
+  saved 03-profile-request-sent.png
+PASS  "Cancel request" takes it back
+PASS  after Jack accepts: "Following", "Unfollow" and a Message button
+PASS  Jack has 1 follower
+  saved 04-profile-following.png
+PASS  Message on the profile opens a chat with Jack, with a message box
+PASS  Ivy can send Jack a message
+PASS  Kim follows Ivy, so Kim's message arrives; Ivy doesn't follow Kim, so there's no message box
+PASS  ...instead it says why, with a link to Kim's profile
+  saved 05-chat-cannot-send.png
+PASS  Kim's profile offers Follow (she follows Ivy; Ivy doesn't follow her yet)
+PASS  once Kim accepts, the chat has a message box
+PASS  Leo asked again: his profile says "Leo wants to follow you." with Accept and Deny
+  saved 06-profile-request-banner.png
+PASS  Accept on the profile works: the banner goes and Leo now follows 1
+PASS  Leo follows Ivy
+PASS  people search marks Leo "Follow to message" (Ivy doesn't follow him)
+  saved 07-new-message-follow-first.png
+PASS  ...but not Jack, whom she follows
+PASS  picking Leo opens his profile, where Ivy can follow him
+PASS  Profile is now the current menu item
+PASS  your own profile has "Edit profile", and no Follow or Message
+PASS  under your photo it says "Add a photo" (also the button name screen readers read)
+PASS  counts: 2 followers (Kim, Leo) and 2 following (Jack, Kim)
+PASS  your empty About invites you to write one
+  saved 08-own-profile.png
+PASS  Edit profile opens a form: Name (focused), Location, and About as a text box
+PASS  About counts "0 / 500"; the name is required, up to 50; about up to 500
+PASS  the Edit profile button hides while the form is open
+PASS  Cancel closes the form and keeps the old name
+PASS  opening it again starts from the saved values
+PASS  the counter follows the text
+  saved 09-edit-profile.png
+PASS  after saving: the new name, location and About show
+PASS  the header shows the new name straight away
+PASS  others see it too
+  saved 10-own-profile-saved.png
+PASS  "Add a photo" opens the profile photo dialog
+PASS  the dialog is named by its own title
+PASS  no two elements share an id
+PASS  after uploading, the profile shows the photo and says "Change photo"
+PASS  the header photo changes too
+  saved 11-own-profile-photo.png
+PASS  the feed is 640px wide and centered on the page at 1920, 1536, 1440, 1366, 1280, 1100 and 1000px
+  saved 17-feed-centered-1280.png
+PASS  where there is not quite room to center it, it stays beside the menu, at most 40px off the middle
+PASS  Explore, Notifications and profiles are centered the same way
+PASS  1000px: the menu shrinks to icons, still on the left
+PASS  ...each icon keeps its name for screen readers
+PASS  ...and Messages shows the list and the chat side by side, the chat at least 300px wide
+  saved 12-medium-1000-messages.png
+  saved 13-medium-1000-profile.png
+PASS  from 1440px down to 861px the chat is never squeezed under 300px, and nothing spills
+PASS  390px phone: five tabs in a row under the header, all labels readable, nothing spills
+  saved 14-phone-390-profile.png
+PASS  360px phone: five tabs in a row under the header, all labels readable, nothing spills
+  saved 14-phone-360-profile.png
+PASS  390px phone: Messages goes edge to edge, as before
+PASS  390px phone: the feed keeps its 12px side margins, as before
+  saved 15-phone-390-feed.png
+  saved 16-dark-profile.png
+PASS  no errors in the browser console
+
+ALL PASSED

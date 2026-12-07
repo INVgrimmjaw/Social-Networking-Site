@@ -31,6 +31,7 @@ model User {
   userImage           Image?                    @relation("UserImage", fields: [userImageId], references: [imageId], onDelete: SetNull)
   following           Follow[]                  @relation("FollowFrom") // people this user follows or asked to follow
   followers           Follow[]                  @relation("FollowTo") // people who follow this user or asked to
+  cheersGiven         Cheer[] // the posts this user cheered
 }
 
 // One user following another. It starts as a request; the person followed accepts it (status becomes
@@ -64,18 +65,33 @@ model Post {
   authorId    String
   contentId   String   @unique
   isAnonymous Boolean  @default(false) // the author chose to hide their name and photo on this post
-  cheers      Int      @default(0)
+  cheers      Int      @default(0) // the count shown: a starting count (example stories have one) plus one per Cheer
   reports     Int      @default(0)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  author  User        @relation(fields: [authorId], references: [userId], onDelete: Cascade)
-  content Content     @relation(fields: [contentId], references: [contentId], onDelete: Cascade)
-  images  PostImage[]
+  author    User        @relation(fields: [authorId], references: [userId], onDelete: Cascade)
+  content   Content     @relation(fields: [contentId], references: [contentId], onDelete: Cascade)
+  images    PostImage[]
+  cheeredBy Cheer[] // who cheered it
 
   @@index([authorId])
   @@index([createdAt, postId]) // the feed's newest-first order
   @@index([isAnonymous, createdAt, postId]) // the public feed: anonymous stories, newest first
+}
+
+// One logged-in user cheering one post, at most once. Cheering adds 1 to the post's cheers and taking it
+// back takes 1 away (modules/posts/posts.repository.ts), so the count never has to be recounted.
+model Cheer {
+  userId    String
+  postId    String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  post Post @relation(fields: [postId], references: [postId], onDelete: Cascade)
+
+  @@id([userId, postId])
+  @@index([postId])
 }
 
 // The images in a post, in order. The most a post can have is in modules/posts/posts.options.ts.

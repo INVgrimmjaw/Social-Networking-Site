@@ -35,3 +35,16 @@ export const labelFor = (options: readonly Option[], value: string) =>
 // How a post says the author got hired: the option's label, or their own words for "Other".
 export const hiringMethodText = ({ hiringMethod, hiringMethodOther }: { hiringMethod: string; hiringMethodOther: string | null }) =>
   hiringMethod === OTHER_HIRING_METHOD && hiringMethodOther ? hiringMethodOther : labelFor(HIRING_METHODS, hiringMethod);
+
+// The cheer button's hover text. Edit it here.
+export const CHEER_TEXT = {
+  cheer: 'Cheer this story',
+  uncheer: 'Take back your cheer',
+};
+
+// What the "Login required" box says when visitors who aren't logged in press the cheer button or a story's
+// "Read more". Edit it here.
+export const LOGIN_REQUIRED_MESSAGES = {
+  cheer: 'Log in to cheer this story. New here? Signing up is free.',
+  readMore: 'Log in to read the whole story. New here? Signing up is free.',
+};

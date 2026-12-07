@@ -1,4 +1,4 @@
-# landing-ui-test · 2026-12-07T06:58:32.540Z
+# landing-ui-test · 2026-12-07T10:49:23.604Z
 
 PASS  a logged-out visit to / shows the landing page
 PASS  headline: "Every hard-won story deserves a stage."
@@ -17,7 +17,14 @@ PASS  footer links: Contact first, then Instagram, X, YouTube (no Company headin
 PASS  footer reads "Made for everyone who never gave up."
 PASS  footer links to Instagram, X and YouTube (new tab), and no LinkedIn
 PASS  Contact links to the login page, and there is no Contact box
-PASS  "Read more" on the story cards links to the login page (no unfolding)
+PASS  on the story cards, "Read more" and the cheers are buttons, not links to the login page
+PASS  pressing the cheers opens "Login required": "Log in to cheer this story. New here? Signing up is free."
+PASS  …with Log in (to /login), Sign up (to /register), Not now and ×
+  saved landing-login-required.png
+PASS  "Not now" closes it, the page stays, and the count is unchanged
+PASS  pressing "Read more" opens it saying "Log in to read the whole story. New here? Signing up is free."
+PASS  …and the story stays folded
+PASS  Escape closes it too
 PASS  Log in (header) glows gold on hover
 PASS  Share your story (header) glows gold on hover
 PASS  Share your story (hero) glows gold on hover
@@ -46,6 +53,10 @@ PASS  Log out glows on hover
 PASS  the form offers "Post anonymously"
 PASS  ticking it works
 PASS  the new story shows as Anonymous, with no name and no Message button
+PASS  each story in the feed has a cheer button: "0 cheers", not pressed, "Cheer this story"
+PASS  pressing it cheers the story: "1 cheer", pressed, "Take back your cheer"
+PASS  the cheer is saved: after reloading it is still pressed with 1 cheer
+PASS  pressing it again takes the cheer back (0 cheers)
 PASS  logging out on / shows the landing page again
 PASS  the anonymous story is now the newest on the landing page
 PASS  phone: no sideways scrolling

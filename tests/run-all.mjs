@@ -40,6 +40,7 @@ const SUITES = [
   { name: 'hiring-method-api-test', file: 'api/hiring-method-api-test.mjs' },
   { name: 'story-api-test', file: 'api/story-api-test.mjs' },
   { name: 'stories-api-test', file: 'api/stories-api-test.mjs', before: seedStoriesTwice },
+  { name: 'cheers-api-test', file: 'api/cheers-api-test.mjs', before: ensureStoriesSeeded },
   { name: 'contact-api-test', file: 'api/contact-api-test.mjs' },
   { name: 'chat-ui-test', file: 'ui/chat-ui-test.mjs' },
   { name: 'notifications-ui-test', file: 'ui/notifications-ui-test.mjs' },
@@ -144,8 +145,20 @@ async function seedStories(rounds) {
   log(`example stories seeded${rounds > 1 ? ` ${rounds} times` : ''}`);
 }
 
-// stories-api-test checks that seeding a second time replaces the stories instead of adding more.
-function seedStoriesTwice() {
+// stories-api-test checks that seeding a second time replaces the stories instead of adding more, and that
+// seeding deletes the account the example stories used to belong to, which this puts in first.
+async function seedStoriesTwice() {
+  const client = new pg.Client({ connectionString: DB_URL });
+  await client.connect();
+  try {
+    await client.query(
+      `INSERT INTO "User" ("userId", username, email, "realName", "updatedAt")
+       VALUES (gen_random_uuid()::text, 'inspyrex_stories', 'stories@example.com', 'InspyreX Stories', now())
+       ON CONFLICT DO NOTHING`,
+    );
+  } finally {
+    await client.end();
+  }
   return seedStories(2);
 }
 

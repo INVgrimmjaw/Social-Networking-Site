@@ -138,18 +138,6 @@
   margin-left: auto;
 }
 
-.stat {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-/* The cheers heart, in gold. */
-.stat svg {
-  color: #e0a526;
-  fill: currentColor;
-}
-
 @media (max-width: 560px) {
   .card {
     padding: 16px;

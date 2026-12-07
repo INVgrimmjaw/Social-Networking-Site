@@ -1,4 +1,4 @@
-# stories-api-test · 2026-12-07T06:56:30.657Z
+# stories-api-test · 2026-12-07T10:02:36.618Z
 
 
 == Posting anonymously
@@ -22,12 +22,15 @@ PASS  it only has anonymous stories, none with an author
 PASS  it includes Alicia's anonymous post and not her normal one
 PASS  no user ids, usernames or names anywhere in it
 PASS  the 6 seeded stories are there, exactly once each (seeding twice replaced them)
-PASS  seeded stories carry their cheers
+PASS  seeded stories start with 40-80 cheers (the counts in stories.ts)
 PASS  5 of the seeded stories have a long written story (400+ words, under 2000)
 PASS  the seeded "Other" story says what it was ("Design challenge")
+PASS  the 6 made-up authors have accounts (one per story)
+PASS  nobody can log in as them (401 for each)
+PASS  seeding deleted the old example-stories account (inspyrex_stories)
 PASS  posts have no saves any more
 PASS  it pages with nextCursor, newest first, without repeats
 PASS  limit is still checked (500 -> 400)
 PASS  the full feed still needs a login (401)
 
-23 passed, 0 failed
+26 passed, 0 failed

@@ -14,5 +14,6 @@ const toWords = (text: string): string[] => [
 ];
 
 // Posts containing every word typed, looking only in the parts of a post the chosen scope covers.
-export const explorePosts = ({ q, by, limit, cursor }: ExploreQuery): Promise<PostPage> =>
-  searchPosts({ words: toWords(q), fields: FIELDS_BY_SCOPE[by], limit, cursor });
+// viewerId is the logged-in user searching, so each post says whether they cheered it.
+export const explorePosts = (viewerId: string, { q, by, limit, cursor }: ExploreQuery): Promise<PostPage> =>
+  searchPosts({ words: toWords(q), fields: FIELDS_BY_SCOPE[by], limit, cursor, viewerId });

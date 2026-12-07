@@ -1,5 +1,6 @@
 // API checks for anonymous stories, the public stories feed, cheers and the seeded stories,
 // against the test backend (localhost:3999 -> throwaway PostgreSQL, seeded with seed:stories).
+// Cheering itself is checked in cheers-api-test.
 const B = 'http://localhost:3999/api';
 let failures = 0;
 let passes = 0;
@@ -78,10 +79,18 @@ check("it includes Alicia's anonymous post and not her normal one", pubPosts.som
 check('no user ids, usernames or names anywhere in it', !pub.text.includes(alice.userId) && !pub.text.includes(alice.username) && !/"username"|"realName"|"userId"/.test(pub.text));
 const seeded = pubPosts.filter((p) => ['Northwind Labs', 'Brightpath AI', 'Cloudnest', 'Pixelcraft Studio', 'Ledgerly', 'Medisync Health'].includes(p.content.company.name));
 check('the 6 seeded stories are there, exactly once each (seeding twice replaced them)', seeded.length === 6 && new Set(seeded.map((p) => p.content.company.name)).size === 6, `${seeded.length} seeded`);
-check('seeded stories carry their cheers', seeded.every((p) => p.cheers > 0));
+check('seeded stories start with 40-80 cheers (the counts in stories.ts)', seeded.every((p) => p.cheers >= 40 && p.cheers <= 80), JSON.stringify(seeded.map((p) => p.cheers)));
 const longOnes = seeded.filter((p) => (p.content.story ?? '').split(/\s+/).filter(Boolean).length >= 400);
 check('5 of the seeded stories have a long written story (400+ words, under 2000)', longOnes.length === 5 && longOnes.every((p) => p.content.story.split(/\s+/).length <= 2000), `${longOnes.length} long`);
 check('the seeded "Other" story says what it was ("Design challenge")', seeded.some((p) => p.content.hiringMethod === 'other' && p.content.hiringMethodOther === 'Design challenge'));
+const SEED_AUTHORS = ['rohan.verma', 'meera.iyer', 'daniel.brooks', 'sana.qureshi', 'kiran.rao', 'grace.thomas'];
+const people = await Promise.all(SEED_AUTHORS.map((username) => call('GET', `/users?q=${username}`, { cookie: bob.cookie })));
+check('the 6 made-up authors have accounts (one per story)',
+  people.every((p, i) => (p.json?.data?.users ?? []).filter((u) => u.username === SEED_AUTHORS[i]).length === 1), people.map((p) => p.text.slice(0, 80)).join(' | '));
+const logins = await Promise.all(SEED_AUTHORS.map((username) => call('POST', '/auth/login', { body: { username, password: 'supersecret1' } })));
+check('nobody can log in as them (401 for each)', logins.every((l) => l.status === 401), logins.map((l) => l.status).join(' '));
+const retired = await call('GET', '/users?q=inspyrex_stories', { cookie: bob.cookie });
+check('seeding deleted the old example-stories account (inspyrex_stories)', retired.status === 200 && (retired.json?.data?.users ?? []).length === 0, retired.text.slice(0, 200));
 check('posts have no saves any more', pubPosts.every((p) => !('saves' in p)), JSON.stringify(Object.keys(pubPosts[0] ?? {})));
 const page1 = await call('GET', '/feed/public?limit=2');
 const page2 = await call('GET', `/feed/public?limit=2&cursor=${page1.json?.data?.nextCursor}`);

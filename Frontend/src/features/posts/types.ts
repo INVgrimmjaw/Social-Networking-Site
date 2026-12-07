@@ -4,6 +4,7 @@ import type { UploadedImage } from '../images';
 export type Post = {
   postId: string;
   cheers: number;
+  cheeredByYou: boolean; // false when nobody is logged in
   createdAt: string;
   updatedAt: string;
   isAnonymous: boolean;
@@ -26,6 +27,12 @@ export type Post = {
     otherDetails: Record<string, unknown>;
   };
   images: UploadedImage[]; // in display order
+};
+
+// Mirrors CheerResult in Backend/src/modules/posts/posts.types.ts: a post's cheers after cheering or un-cheering.
+export type CheerResult = {
+  cheers: number;
+  cheeredByYou: boolean;
 };
 
 // Mirrors createPostSchema in Backend/src/modules/posts/posts.validators.ts.

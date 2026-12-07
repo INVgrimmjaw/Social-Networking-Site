@@ -78,3 +78,8 @@ export const createPostSchema = z
   }));
 
 export type CreatePostInput = z.output<typeof createPostSchema>;
+
+// The :postId in /api/posts/:postId/... routes.
+export const postParamsSchema = z.object({
+  postId: z.uuid('postId must be the ID of a post'),
+});

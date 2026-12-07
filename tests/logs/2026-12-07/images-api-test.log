@@ -1,0 +1,76 @@
+# images-api-test · 2026-12-07T09:56:47.184Z
+
+
+== Uploading
+PASS  upload without logging in is refused (401)
+PASS  PNG upload -> 201 with imageId, width, height
+PASS  response holds only imageId, width, height (no owner or storage details)
+PASS  sideways phone photo is turned upright (400x200 tagged 90° -> 200x400)
+PASS  4000x3000 photo is scaled down to 2560x1920
+PASS  1080x3000 screenshot keeps its shape (922x2560)
+PASS  16x16 image is not enlarged
+PASS  animated GIF accepted, size is one frame (60x40)
+PASS  animated WebP accepted (60x40)
+PASS  a real PNG sent with a wrong Content-Type is still accepted (content decides)
+
+== Refusing anything that is not an image
+PASS  PDF -> 415 "Only images can be uploaded: JPEG, PNG, WebP or GIF"
+PASS  PDF dressed up as image/png -> 415 "Only images can be uploaded: JPEG, PNG, WebP or GIF"
+PASS  MP4 video -> 415 "Only images can be uploaded: JPEG, PNG, WebP or GIF"
+PASS  HEIC photo -> 415 "Only images can be uploaded: JPEG, PNG, WebP or GIF"
+PASS  SVG with a script -> 415 "Only images can be uploaded: JPEG, PNG, WebP or GIF"
+PASS  plain text -> 415 "Only images can be uploaded: JPEG, PNG, WebP or GIF"
+PASS  empty body -> 400 "Choose an image to upload"
+PASS  no body at all -> 400 "Choose an image to upload"
+PASS  JSON instead of a file -> 400 "Send the image file as the request body"
+PASS  over 10 MB -> 413 "Images can be at most 10 MB"
+PASS  damaged JPEG -> 400 "This image couldn't be read. It may be damaged, so try another file."
+PASS  cut-off PNG -> 400
+PASS  tiny file claiming 20000x20000 pixels -> 413 "This image has too many pixels. The most is 60 megapixels."
+
+== Serving
+PASS  GET /api/images/:id works without logging in (200)
+PASS  served as image/png
+PASS  cached for good
+PASS  nosniff + locked-down CSP
+PASS  Content-Length matches the bytes
+PASS  served PNG decodes at 300x200
+PASS  the uploaded photo had EXIF text in it
+PASS  stored photo has no EXIF, no orientation flag, and is upright
+PASS  stored photo bytes do not contain the EXIF text
+PASS  stored GIF is still animated (3 frames)
+PASS  stored WebP is still animated (3 frames)
+PASS  unknown image ID -> 404
+PASS  malformed image ID -> 400
+PASS  files landed in UPLOADS_DIR/images, named <imageId>.<ext>
+PASS  refused uploads left no files behind (8 accepted -> 8 files)
+PASS  nothing was written to the project's own Backend/uploads
+
+== Images in posts
+PASS  post with 2 images -> 201
+PASS  post.images keep the chosen order with sizes
+PASS  post without images still works, images: []
+PASS  the feed shows the post with its images
+PASS  explore search shows the images too
+PASS  someone else's image -> 400 "An image wasn't found. Try uploading it again."
+PASS  unknown image ID -> 400
+PASS  same image twice -> 400 ["The same image is in the post twice"]
+PASS  5 images -> 400 ["A post can have at most 4 images"]
+PASS  imageIds that is not a list -> 400
+PASS  image already in another post -> 409 "An image in this post is already in another post. Upload it again to use it here."
+PASS  two posts racing for one image -> one 201, one 409, no 500
+
+== Profile photos
+PASS  PUT /users/me/image with an own image -> 200
+PASS  /auth/me shows the new photo
+PASS  others see it in people search
+PASS  Alice's posts show her photo
+PASS  someone else's image as profile photo -> 400 "An image wasn't found. Try uploading it again."
+PASS  invalid imageId -> 400
+PASS  without logging in -> 401
+PASS  refused changes left the photo as it was
+PASS  DELETE /users/me/image -> 200, photo removed
+PASS  /auth/me shows no photo
+PASS  an image from a post can also be the profile photo
+
+62 passed, 0 failed

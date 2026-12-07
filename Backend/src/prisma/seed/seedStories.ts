@@ -1,32 +1,60 @@
-// Puts the example stories from stories.ts into the database, all anonymous.
-// Run it from Backend/ with `npm run seed:stories`. Running it again replaces the example stories
-// with what stories.ts says now; nobody else's posts are touched.
+// Puts the example stories from stories.ts into the database, all anonymous, each under its made-up author.
+// Run it from Backend/ with `npm run seed:stories`. Running it again replaces the example stories with what
+// stories.ts says now (so their cheers start over from the counts there); nobody else's posts are touched.
+import { Prisma } from '../../generated/prisma/client';
 import { findOrCreateCompany } from '../../modules/companies';
 import { buildSearchText } from '../../modules/posts';
 import { db } from '../db';
-import { SEED_AUTHOR, SEED_STORIES } from './stories';
+import { RETIRED_SEED_AUTHORS, SEED_STORIES, type SeedAuthor } from './stories';
 
 const HOUR_MS = 3_600_000;
 
-// Makes sure the example-stories account exists, deletes its old stories, then adds every story in
-// stories.ts, dated postedHoursAgo hours back so they appear in a natural order.
-async function seedStories() {
-  // No password and no Google ID, so nobody can log in as this account.
-  const author = await db.user.upsert({
-    where: { username: SEED_AUTHOR.username },
-    update: {},
-    create: { ...SEED_AUTHOR, password: null },
-  });
+// Matches only an account this script made: the same username and email, and no way to log in. A real
+// person who happens to have one of these usernames or emails is never touched.
+const seedAccount = ({ username, email }: Pick<SeedAuthor, 'username' | 'email'>) =>
+  ({ username, email, password: null, googleId: null }) satisfies Prisma.UserWhereInput;
 
-  // Start over: deleting a post's content deletes the post with it.
-  const { count: removed } = await db.content.deleteMany({ where: { post: { is: { authorId: author.userId } } } });
+// Deletes the author's posts. A post goes with its content, but not the other way round, so delete the content.
+const deleteStoriesBy = async (author: Pick<SeedAuthor, 'username' | 'email'>) =>
+  (await db.content.deleteMany({ where: { post: { is: { author: { is: seedAccount(author) } } } } })).count;
+
+// The made-up author's account, created the first time. No password and no Google ID: nobody can log in as it.
+async function findOrCreateAuthor(author: SeedAuthor) {
+  const existing = await db.user.findFirst({ where: seedAccount(author), select: { userId: true } });
+  if (existing) return db.user.update({ where: existing, data: { realName: author.realName }, select: { userId: true } });
+  try {
+    return await db.user.create({ data: { ...author, password: null }, select: { userId: true } });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+      throw new Error(`@${author.username} or ${author.email} already belongs to another account. Change this author in stories.ts.`);
+    }
+    throw error;
+  }
+}
+
+// Removes the retired accounts; makes sure every author in stories.ts exists and deletes their old stories;
+// then adds every story, dated postedHoursAgo hours back so they appear in a natural order.
+async function seedStories() {
+  let removed = 0;
+  for (const author of RETIRED_SEED_AUTHORS) {
+    removed += await deleteStoriesBy(author);
+    await db.user.deleteMany({ where: seedAccount(author) });
+  }
+
+  // userId by username. All the old stories go before any are added, so an author can have several.
+  const authorIds = new Map<string, string>();
+  for (const { author } of SEED_STORIES) {
+    if (authorIds.has(author.username)) continue;
+    authorIds.set(author.username, (await findOrCreateAuthor(author)).userId);
+    removed += await deleteStoriesBy(author);
+  }
 
   const now = Date.now();
   for (const story of SEED_STORIES) {
     const company = await findOrCreateCompany(story.companyName);
     await db.post.create({
       data: {
-        author: { connect: { userId: author.userId } },
+        author: { connect: { userId: authorIds.get(story.author.username)! } },
         isAnonymous: true,
         cheers: story.cheers,
         createdAt: new Date(now - story.postedHoursAgo * HOUR_MS),
@@ -53,7 +81,7 @@ async function seedStories() {
     });
   }
 
-  console.log(`Seeded ${SEED_STORIES.length} anonymous stories (replaced ${removed}).`);
+  console.log(`Seeded ${SEED_STORIES.length} anonymous stories by made-up authors (replaced ${removed}).`);
 }
 
 seedStories()

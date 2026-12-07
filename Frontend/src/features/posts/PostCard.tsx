@@ -1,9 +1,9 @@
 import { Link } from 'react-router';
 import { timeAgo } from '../../shared/format/timeAgo';
 import { Card } from '../../shared/ui/Card';
-import { HeartIcon } from '../../shared/ui/icons';
 import { MessageButton } from '../chat';
 import { AuthorAvatar } from './AuthorAvatar';
+import { CheerButton } from './CheerButton';
 import { formatDay, formatDetailKey, formatDetailValue, searchDuration } from './format';
 import { hiringMethodText } from './options';
 import styles from './PostCard.module.css';
@@ -86,11 +86,8 @@ export function PostCard({ post }: { post: Post }) {
 
       <PostImages images={post.images} authorName={authorName} />
 
-      {/* A count only for now: cheering doesn't exist on the backend yet. */}
       <footer className={styles.footer}>
-        <span className={styles.stat}>
-          <HeartIcon /> {post.cheers} {post.cheers === 1 ? 'cheer' : 'cheers'}
-        </span>
+        <CheerButton post={post} />
         {/* Nobody can message the author of an anonymous story: that would give them away. */}
         {author && (
           <span className={styles.footerEnd}>

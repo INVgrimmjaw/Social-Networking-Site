@@ -27,6 +27,8 @@ export const STORY_MAX_CHARACTERS = 20_000;
 export const POST_IMAGE_LIMIT = 4;
 
 // Per logged-in user. Far above anyone sharing their own stories, low enough to stop a spam script.
+// cheer: cheering and taking cheers back count together. Plenty for reading a long feed, not for a script.
 export const POST_RATE_LIMITS = {
   create: { name: 'posts-create', max: 30, windowMs: 60 * 60_000, key: 'user' },
+  cheer: { name: 'posts-cheer', max: 300, windowMs: 60 * 60_000, key: 'user' },
 } satisfies Record<string, RateLimit>;
