@@ -47,7 +47,7 @@ goes to `.tmp/*.log` if you need to investigate a failure.
 | `ui/follows-ui-test` | The side menu at desktop, 1000px and phone widths, follow requests and the badge, Accept and Deny on a profile, profile states, the Edit profile form |
 | `ui/hiring-method-ui-test` | The share form's single hiring method dropdown, its choices, "Please specify" appearing for Other |
 | `ui/story-ui-test` | The "Your story" box, its live word count, refusing over 2,000 words with a clear message, "Read more" in the feed and, for visitors, the "Login required" box and its Log in |
-| `production/production-test` | Production mode: security headers, gzip, caching of website files, Secure cookies, the 413 size limit, the 429 sign-in limit and the Contact box's 5-a-day limit |
+| `production/production-test` | Production mode: security headers, gzip, caching of website files, the title, search description and link-preview tags, the preview image, robots.txt and sitemap.xml, Secure cookies, the 413 size limit, the 429 sign-in limit and the Contact box's 5-a-day limit |
 
 Other tools, run by hand:
 

@@ -1,0 +1,34 @@
+# hiring-method-ui-test · 2026-12-08T13:31:18.923Z
+
+PASS  the form has "Hiring method" and no "Applied through"
+PASS  it has a single dropdown
+PASS  its choices: Referral, Campus placement, Off-campus, Recruiter reached out, Internship conversion, Other
+PASS  no "Please specify" until "Other" is chosen
+PASS  choosing "Other" shows "Please specify": required, up to 50 characters
+PASS  ...right beside the dropdown
+PASS  ...with an example in it
+PASS  choosing something else hides it
+PASS  choosing "Other" again brings back what was typed
+  saved 01-form-other-empty.png
+PASS  an empty "Please specify" stops sharing (the browser asks for it)
+  saved 02-form-other-filled.png
+PASS  what is sent: hiringMethod "other" with hiringMethodOther, and no appliedThrough
+PASS  the new post shows "Hiring method: Hackathon win" instead of "Other"
+PASS  its facts are just Hiring method and Search period
+PASS  nothing on the card says Applied through
+  saved 03-feed-card-other.png
+PASS  the form opens fresh, without "Please specify"
+PASS  a listed method is sent without hiringMethodOther
+PASS  ...and its card shows the label "Internship conversion"
+PASS  390px phone: "Please specify" sits under the dropdown, the same width, nothing spills
+  saved 04-phone-form-other.png
+PASS  the landing story card shows the words typed for "Other" as its tag
+PASS  a 50-character answer wraps inside its card
+PASS  a short answer stays a one-line pill
+PASS  no story card says Applied through
+  saved 05-landing-cards-other.png
+PASS  390px phone: the long tag still fits its card, nothing spills
+  saved 06-phone-landing-card.png
+PASS  no errors in the browser console
+
+ALL PASSED

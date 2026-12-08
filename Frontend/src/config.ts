@@ -1,4 +1,4 @@
-// Shown in the header, the footer and the browser tab.
+// Shown in the header and the footer. The tab title, the search description and the link preview are in index.html.
 export const APP_NAME = 'InspyreX';
 
 // The logo mark, served from Frontend/public.

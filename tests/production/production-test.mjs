@@ -43,6 +43,31 @@ check('hashed JS bundle is cached for a year (immutable)', res.status === 200 &&
 check('…and gzip-compressed', res.headers.get('content-encoding') === 'gzip', `${res.headers.get('content-encoding')} ${body.byteLength} bytes`);
 res = await fetch(`${ORIGIN}/logo.svg`);
 check('other public files cached for an hour', res.status === 200 && res.headers.get('cache-control') === 'public, max-age=3600', res.headers.get('cache-control'));
+
+// ---------- Search engines and link previews
+res = await fetch(`${ORIGIN}/`);
+html = await res.text();
+const metaContent = (attr, name) => new RegExp(`<meta\\s+${attr}="${name}"\\s+content="([^"]+)"`).exec(html.replace(/\s+/g, ' '))?.[1];
+check('index.html has a title and a search description', /<title>InspyreX – .+<\/title>/.test(html) && (metaContent('name', 'description')?.length ?? 0) > 50);
+check('…and link-preview tags with a full image address and a large card',
+  metaContent('property', 'og:title')?.startsWith('InspyreX') && metaContent('property', 'og:image') === 'https://inspyrex.com/og-image.jpg' &&
+  metaContent('name', 'twitter:card') === 'summary_large_image', metaContent('property', 'og:image'));
+res = await fetch(`${ORIGIN}/og-image.jpg`);
+const ogImage = Buffer.from(await res.arrayBuffer());
+check('the preview image is a JPEG, small enough for WhatsApp (under 300 KB)',
+  res.status === 200 && res.headers.get('content-type') === 'image/jpeg' && ogImage[0] === 0xff && ogImage[1] === 0xd8 && ogImage.length < 300_000,
+  `${res.status} ${res.headers.get('content-type')} ${ogImage.length} bytes`);
+res = await fetch(`${ORIGIN}/robots.txt`);
+const robots = await res.text();
+check('robots.txt is a real text file, not the app, and names the sitemap',
+  res.status === 200 && res.headers.get('content-type')?.startsWith('text/plain') && /^Sitemap: https:\/\/inspyrex\.com\/sitemap\.xml$/m.test(robots),
+  `${res.headers.get('content-type')} ${robots.slice(0, 40)}`);
+res = await fetch(`${ORIGIN}/sitemap.xml`);
+const sitemap = await res.text();
+check('sitemap.xml is XML listing the home and stories pages',
+  res.status === 200 && /xml/.test(res.headers.get('content-type') ?? '') &&
+  sitemap.includes('<loc>https://inspyrex.com/</loc>') && sitemap.includes('<loc>https://inspyrex.com/stories</loc>'),
+  `${res.headers.get('content-type')}`);
 res = await fetch(`${API}/no-such-route`);
 json = await res.json().catch(() => null);
 check('an unknown /api route is still a JSON 404, not the app', res.status === 404 && json?.success === false, `${res.status}`);

@@ -1,0 +1,36 @@
+# cheers-api-test · 2026-12-08T13:27:45.782Z
+
+PASS  a new post starts with 0 cheers, not cheered by its author
+
+== Login required
+PASS  cheering without logging in is refused (401)
+PASS  …and so is taking a cheer back (401)
+PASS  …and the count did not move
+
+== Cheering
+PASS  a logged-in user cheers it: 200 with cheers 1 and cheeredByYou
+PASS  cheering again changes nothing (still 1)
+PASS  in the fan's feed: 1 cheer, cheeredByYou true
+PASS  a cheer isn't an edit: the post's updatedAt stays the same
+PASS  in someone else's feed: 1 cheer, cheeredByYou false
+PASS  search results say cheeredByYou too
+PASS  the public stories feed shows the count, and cheeredByYou false (it has no viewer)
+PASS  cheering an anonymous story doesn't reveal its author
+PASS  six cheers at the same moment from one user count once (2 in all)
+
+== Taking it back
+PASS  taking the cheer back: 200 with cheers 1 and cheeredByYou false
+PASS  taking it back again changes nothing (still 1)
+PASS  the fan's feed says they haven't cheered it
+PASS  they can cheer it again later (2)
+
+== Example stories
+PASS  cheering an example story adds to the count it started with (52 -> 53)
+PASS  taking it back returns it to 52
+
+== Refused
+PASS  cheering a post that does not exist: 404 "Post not found"
+PASS  …and taking a cheer back from one: 404
+PASS  a postId that is not an ID: 400
+
+22 passed, 0 failed

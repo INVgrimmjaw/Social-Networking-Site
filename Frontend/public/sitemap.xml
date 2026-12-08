@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The pages anyone can see, for search engines. Every other page needs an account. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://inspyrex.com/</loc></url>
+  <url><loc>https://inspyrex.com/stories</loc></url>
+</urlset>

@@ -1,0 +1,16 @@
+# contact-api-test · 2026-12-08T13:27:46.905Z
+
+PASS  without logging in, sending is refused (401)
+PASS  …and nothing is emailed
+PASS  a logged-in user can send a message (200 "Message sent")
+PASS  it is emailed to CONTACT_EMAIL_TO with the fixed subject
+PASS  the email says who sent it: name, @username and account email
+PASS  replies go to their account email; an email field in the request is ignored
+PASS  the message is trimmed, keeps its line break, and stays plain text
+PASS  2000 characters is allowed
+PASS  2001 characters is refused
+PASS  a blank message is refused
+PASS  no body at all is refused
+PASS  a message that is not text is refused
+
+all checks passed

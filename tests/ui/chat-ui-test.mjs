@@ -173,7 +173,7 @@ try {
   // ---------- Name and logo
   await go('/login');
   await waitFor('!!document.querySelector("form")', 'login form');
-  check('browser tab says InspyreX', (await evaluate('document.title')) === 'InspyreX');
+  check('browser tab starts with InspyreX', (await evaluate('document.title')).startsWith('InspyreX'));
   await waitFor('document.querySelector("header img")?.naturalWidth > 0', 'header logo');
   check('login screen shows the logo and the InspyreX name in the header',
     (await evaluate('document.querySelector("header").textContent')).includes('InspyreX') &&

@@ -1,0 +1,88 @@
+# follows-api-test · 2026-12-08T13:32:48.861Z
+
+PASS  following needs login
+PASS  the request list needs login
+PASS  a malformed user ID -> 400
+PASS  you can't follow yourself -> 400
+PASS  following someone who does not exist -> 404
+PASS  Lena asks to follow Marco: the state is "requested"
+PASS  asking again changes nothing
+PASS  Marco gets one "follow_request" notification (not two)
+PASS  ...from Lena, unread
+PASS  the notification shows no email
+PASS  Marco's waiting requests: Lena
+PASS  the request shows no email
+PASS  Lena has no waiting requests
+PASS  Lena sees Marco's profile: request sent, can't message yet, no followers
+PASS  Marco sees Lena's profile: she asked to follow him
+PASS  Lena cannot start a chat with Marco before he accepts -> 403
+PASS  people search says Lena cannot message Marco yet
+PASS  Marco denies the request
+PASS  the request is gone from his list
+PASS  his notification about it is marked read
+PASS  Lena is back to "not following"
+PASS  Lena is not told she was denied
+PASS  denying again -> 404
+PASS  accepting a request that is not there -> 404
+PASS  a malformed requester ID -> 400
+PASS  Lena can ask again after being denied
+PASS  Marco gets a new unread notification for it
+PASS  Marco accepts
+PASS  Marco's request notification is marked read
+PASS  Lena gets a "follow_accepted" notification from Marco
+PASS  accepting twice -> 404 (nothing waiting)
+PASS  following again now says "following", and Marco is not notified again
+PASS  Lena now follows Marco and can message him
+PASS  Marco doesn't follow Lena back, so he can't message her
+PASS  people search now says Lena can message Marco
+PASS  Lena starts a chat with Marco
+PASS  Lena sends a message
+PASS  Marco has the chat, but can't send in it (he doesn't follow Lena)
+PASS  ...the single chat says so too
+PASS  ...but he can read it
+PASS  Marco replying -> 403
+PASS  Marco starting a chat with Lena -> 403
+PASS  once Lena accepts Marco, he can send too
+PASS  Marco replies
+PASS  Lena unfollows Marco
+PASS  now Lena can't send in the chat
+PASS  ...and sending -> 403
+PASS  ...but the chat is still there to read
+PASS  Marco still follows Lena, so he can still send
+PASS  Marco's followers drop to 0
+PASS  unfollowing someone you never followed is fine
+PASS  requests are newest first
+PASS  Tom has 2 new unread notifications
+PASS  Sana takes back her request
+PASS  it leaves Tom's list
+PASS  and its notification is marked read
+PASS  accepting a request that was taken back -> 404
+PASS  pending requests do not count as followers
+PASS  profiles need login
+PASS  a profile has the name, username, photo, about, location, join date and counts
+PASS  ...and how the viewer relates to them
+PASS  ...and no email or password
+PASS  usernames are not case-sensitive
+PASS  a username nobody has -> 404
+PASS  something that cannot be a username -> 400
+PASS  your own profile: isYou, and no follow or message buttons apply
+PASS  editing needs login
+PASS  nothing to change -> 400
+PASS  the username cannot be changed here (ignored, so nothing to change -> 400)
+PASS  a blank name -> 400 "Name is required"
+PASS  a name over 50 characters -> 400
+PASS  an about over 500 characters -> 400
+PASS  a location over 100 characters -> 400
+PASS  an about that is not text -> 400
+PASS  Lena saves her name, about and location (trimmed)
+PASS  ...the response is her updated profile
+PASS  ...and her username did not change
+PASS  exactly 500 characters is fine
+PASS  others see the new about and location; HTML stays plain text
+PASS  her account (/auth/me) has the new name and location
+PASS  a blank about removes it; the location stays
+PASS  location null removes it
+PASS  people search finds her by the new name
+PASS  profile has a userImageId field for the photo
+
+ALL PASSED

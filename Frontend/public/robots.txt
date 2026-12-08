@@ -1,0 +1,5 @@
+# Search engines may visit every page. /api/ stays open too: the landing page loads its stories from it.
+User-agent: *
+Allow: /
+
+Sitemap: https://inspyrex.com/sitemap.xml

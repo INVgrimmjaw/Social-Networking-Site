@@ -1,0 +1,20 @@
+# hiring-method-api-test · 2026-12-08T13:27:37.472Z
+
+PASS  a post with a listed hiring method is created
+PASS  ...it has hiringMethodOther null and no appliedThrough
+PASS  an old client still sending appliedThrough works; it is neither stored nor returned
+PASS  "linkedin" (an old Applied through choice) is not a hiring method -> 400
+PASS  the hiring method is still required -> 400
+PASS  "Other" without "Please specify" -> 400 "Please specify the hiring method"
+PASS  "Other" with only spaces -> 400
+PASS  "Please specify" over 50 characters -> 400
+PASS  "Please specify" that is not text -> 400
+PASS  "Other" with "Hackathon win" is created, trimmed
+PASS  exactly 50 characters is fine
+PASS  "Please specify" sent with another hiring method is dropped
+PASS  the feed returns the post with its words
+PASS  no post in the feed has appliedThrough
+PASS  Explore finds it by what was typed for "Other"
+PASS  ...but not by words that were dropped
+
+ALL PASSED

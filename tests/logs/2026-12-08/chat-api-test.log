@@ -1,0 +1,57 @@
+# chat-api-test · 2026-12-08T13:27:27.290Z
+
+PASS  people search needs login
+PASS  people search: empty q -> 400
+PASS  people search "ra" finds Rahul
+PASS  people search never returns yourself
+PASS  people search "@zoe" finds zoe.m
+PASS  people search is case-insensitive for non-English letters
+PASS  people search shows no email
+PASS  people search "%" matches only a literal %
+PASS  people search "_" matches only a literal _
+PASS  start chat needs login
+PASS  start chat: bad userId -> 400
+PASS  start chat with yourself -> 400
+PASS  start chat with unknown user -> 404
+PASS  priya starts a chat with rahul
+PASS  new chat has no messages yet
+PASS  rahul opening a chat with priya gets the same chat
+PASS  ...and sees priya as the other person
+PASS  opening the same chat at the same moment gives one chat
+PASS  8 opens at once from both sides: all succeed with one chat
+PASS  chats without messages stay out of the list
+PASS  blank message -> 400
+PASS  2001-character message -> 400
+PASS  2000-character message is fine
+PASS  someone outside the chat cannot send -> 404
+PASS  bad chat id -> 400
+PASS  messages are sent with 201
+PASS  message text is trimmed but keeps inner new lines
+PASS  someone outside the chat cannot read -> 404
+PASS  someone outside the chat cannot open it -> 404
+PASS  newest page: last 3, oldest first
+PASS  before: the 3 older ones
+PASS  before: reaches the start
+PASS  after: the next 3 newer ones
+PASS  after the newest: nothing new
+PASS  before and after together -> 400
+PASS  limit 101 -> 400
+PASS  priya now has the chat in her list
+PASS  list shows the last message
+PASS  priya has 1 unread (rahul's message 7 came after her reply)
+PASS  rahul has 0 unread (he sent the last message)
+PASS  priya: 1 chat with unread messages
+PASS  someone outside the chat cannot mark it read -> 404
+PASS  mark read with a message from nowhere -> 404
+PASS  priya marks the chat read
+PASS  priya: 0 unread now
+PASS  marking an older message read does not make newer ones unread again
+PASS  newest chat first
+PASS  zoe chat shows 3 unread
+PASS  single chat also has the unread count
+PASS  two chats with unread messages
+PASS  rahul chat moves to the top after his new message
+PASS  message with SQL and HTML is stored as text
+PASS  ...and comes back unchanged
+
+ALL PASSED
