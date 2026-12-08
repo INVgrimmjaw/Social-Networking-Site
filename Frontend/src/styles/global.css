@@ -47,10 +47,6 @@
   --accent-text: #241a04; /* text on gold */
   --link: #11673a; /* dark green, for links on white */
 
-  /* The job-search duration on a post. */
-  --highlight: #fcd34d;
-  --highlight-text: #3a2a00;
-
   --danger: #b42318;
   --danger-soft: #fdf0ef;
   --focus-ring: 0 0 0 3px rgb(226 184 76 / 0.55);

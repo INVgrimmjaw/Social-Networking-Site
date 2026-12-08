@@ -64,8 +64,8 @@
   align-items: flex-end;
   padding: 8px 14px;
   border-radius: var(--radius-sm);
-  background: var(--highlight);
-  color: var(--highlight-text);
+  background: var(--gold-fill);
+  color: var(--on-gold);
   line-height: 1.2;
 }
 
