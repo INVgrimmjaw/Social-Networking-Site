@@ -31,7 +31,6 @@ const cases = [
   ['GET  /feed/public', () => ['GET', '/feed/public?limit=20']],
   ['GET  /explore (one word)', () => ['GET', '/explore?q=engineer&by=all']],
   ['GET  /explore (two words)', () => ['GET', `/explore?q=${encodeURIComponent('company 42 referral')}&by=all`]],
-  ['GET  /explore (person)', () => ['GET', '/explore?q=person&by=user']],
   ['GET  /users?q= (people)', () => ['GET', '/users?q=person%2001']],
   ['GET  /users/:username', () => ['GET', `/users/user${String(1 + Math.floor(Math.random() * 1000)).padStart(4, '0')}`]],
   ['GET  /notifications', () => ['GET', '/notifications?limit=20']],

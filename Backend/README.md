@@ -73,7 +73,7 @@ Every module has the same files:
 | `users` | `/api/users` | People search, profiles, edit profile, profile photo |
 | `posts` | `/api/posts` | Share a story (validation: hiring method and "Please specify", dates, story up to 2000 words, images); cheer a story and take the cheer back (logged in, once per user) |
 | `feed` | `/api/feed` | All stories, and the public anonymous ones |
-| `explore` | `/api/explore` | Search stories by company, person or words |
+| `explore` | `/api/explore` | Search stories by company, author or words (the Explore page finds people with `users`) |
 | `companies` | none | Finds or creates companies for posts |
 | `images` | `/api/images` | Upload (images only, checked with sharp) and serve images |
 | `follows` | `/api/follows` | Follow requests: send, cancel, accept, deny; the messaging rule |

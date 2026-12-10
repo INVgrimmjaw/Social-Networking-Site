@@ -8,7 +8,8 @@ import { FormError } from '../../shared/ui/FormError';
 import { SearchIcon } from '../../shared/ui/icons';
 import { Spinner } from '../../shared/ui/Spinner';
 import styles from './ExplorePage.module.css';
-import { SEARCH_SCOPES, parseScope, scopeInfo, type SearchScope } from './scopes';
+import { PeoplePreview, PeopleResults } from './PeopleResults';
+import { SEARCH_SCOPES, parseScope, scopeInfo, type SearchScope, type StoryScope } from './scopes';
 import { useSearch } from './useSearch';
 
 // The search lives in the URL (/explore?q=google&by=company), so reloading the page,
@@ -50,7 +51,7 @@ export function ExplorePage() {
             <input
               type="search"
               className={styles.searchInput}
-              aria-label="Search posts"
+              aria-label="Search"
               placeholder={scopeInfo(scope).placeholder}
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
@@ -79,21 +80,26 @@ export function ExplorePage() {
       </Card>
 
       {/* The key gives every new search a fresh results list. */}
-      <SearchResults key={`${scope}:${text}`} text={text} scope={scope} onSearchAll={() => showSearch(text, 'all')} />
+      <SearchResults
+        key={`${scope}:${text}`}
+        text={text}
+        scope={scope}
+        onSearchAll={() => showSearch(text, 'all')}
+        onSeeAllPeople={() => showSearch(text, 'user')}
+      />
     </div>
   );
 }
 
-type ResultsProps = { text: string; scope: SearchScope; onSearchAll: () => void };
+type ResultsProps = { text: string; scope: SearchScope; onSearchAll: () => void; onSeeAllPeople: () => void };
 
-// The results for one search: loading, nothing found (with a hint to search everywhere), or the posts with Load more.
-function SearchResults({ text, scope, onSearchAll }: ResultsProps) {
-  const { posts, nextCursor, status, error, retry, loadingMore, loadMoreError, loadMore } = useSearch(text, scope);
-
-  if (status === 'idle') {
+// The results for one search. People lists accounts; All shows the first few matching people above the stories;
+// the other choices show stories only.
+function SearchResults({ text, scope, onSearchAll, onSeeAllPeople }: ResultsProps) {
+  if (!text) {
     return (
       <Card className={styles.message}>
-        <h2 className={styles.messageTitle}>Find stories</h2>
+        <h2 className={styles.messageTitle}>Find people and stories</h2>
         <p className={styles.messageText}>
           Search for a company, a person by name or @username, or any word in a story, like a role, a skill or how
           someone applied.
@@ -102,7 +108,27 @@ function SearchResults({ text, scope, onSearchAll }: ResultsProps) {
     );
   }
 
-  if (status === 'loading') {
+  if (scope === 'user') return <PeopleResults text={text} onSearchAll={onSearchAll} />;
+
+  if (scope === 'all') {
+    return (
+      <>
+        <PeoplePreview text={text} onSeeAll={onSeeAllPeople} />
+        <StoryResults text={text} scope={scope} heading="Stories" onSearchAll={onSearchAll} />
+      </>
+    );
+  }
+
+  return <StoryResults text={text} scope={scope} heading="Results" onSearchAll={onSearchAll} />;
+}
+
+type StoryResultsProps = { text: string; scope: StoryScope; heading: string; onSearchAll: () => void };
+
+// The stories for one search: loading, nothing found (with a hint to search everywhere), or the posts with Load more.
+function StoryResults({ text, scope, heading, onSearchAll }: StoryResultsProps) {
+  const { posts, nextCursor, status, error, retry, loadingMore, loadMoreError, loadMore } = useSearch(text, scope);
+
+  if (status === 'loading' || status === 'idle') {
     return (
       <div className={styles.loading}>
         <Spinner size={24} label="Searching" />
@@ -141,7 +167,7 @@ function SearchResults({ text, scope, onSearchAll }: ResultsProps) {
 
   return (
     <>
-      <h2 className={styles.heading}>Results</h2>
+      <h2 className={styles.heading}>{heading}</h2>
       <div className={styles.list}>
         {posts.map((post) => (
           <PostCard key={post.postId} post={post} />

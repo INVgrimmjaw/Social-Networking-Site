@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
 import type { Post } from '../posts';
 import { exploreApi } from './api';
-import type { SearchScope } from './scopes';
+import type { StoryScope } from './scopes';
 
 const PAGE_SIZE = 20;
 
-// Runs one search and loads its results page by page.
+// Runs one search for stories and loads its results page by page.
 // Give the component that uses it a `key` made from the search (ExplorePage does), so a new
 // search starts from empty results, and answers that arrive late for an old search are dropped.
-export function useSearch(text: string, scope: SearchScope) {
+export function useSearch(text: string, scope: StoryScope) {
   const [posts, setPosts] = useState<Post[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [status, setStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>(text ? 'loading' : 'idle');

@@ -52,6 +52,7 @@ const SUITES = [
   { name: 'hiring-method-ui-test', file: 'ui/hiring-method-ui-test.mjs' },
   { name: 'story-ui-test', file: 'ui/story-ui-test.mjs' },
   { name: 'signup-ui-test', file: 'ui/signup-ui-test.mjs' },
+  { name: 'explore-ui-test', file: 'ui/explore-ui-test.mjs' },
   { name: 'production-test', file: 'production/production-test.mjs', before: startProductionBackend, env: { ORIGIN: 'http://localhost:3998' } },
 ];
 

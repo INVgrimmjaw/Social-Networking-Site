@@ -110,6 +110,46 @@
   gap: 14px;
 }
 
+/* People found by a search: one row each, linking to their profile. */
+.people {
+  padding: 6px;
+}
+
+.person {
+  display: flex;
+  padding: 10px;
+  align-items: center;
+  gap: 12px;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+}
+
+.person:hover {
+  background: var(--surface-muted);
+  text-decoration: none;
+}
+
+.personText {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.personName {
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.personUsername {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .message {
   display: flex;
   margin-top: 20px;

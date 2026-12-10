@@ -63,7 +63,7 @@ check('in the feed the anonymous post has no author', anonInFeed && anonInFeed.a
 check('…while the normal post still shows Alicia', namedInFeed?.author?.realName === 'Alicia Secretname');
 check("the feed never pairs Alicia's id with the anonymous post", !JSON.stringify(anonInFeed).includes(alice.userId));
 
-const byAuthor = await call('GET', `/explore?q=${encodeURIComponent('Secretname')}&by=user`, { cookie: bob.cookie });
+const byAuthor = await call('GET', `/explore?q=${encodeURIComponent('Secretname')}&by=all`, { cookie: bob.cookie });
 const authorIds = byAuthor.json?.data?.posts?.map((p) => p.postId) ?? [];
 check("searching Alicia's name finds her normal post but not her anonymous one", authorIds.includes(namedPost?.postId) && !authorIds.includes(anonPost?.postId), JSON.stringify(authorIds));
 const byUsername = await call('GET', `/explore?q=${alice.username}&by=all`, { cookie: bob.cookie });
