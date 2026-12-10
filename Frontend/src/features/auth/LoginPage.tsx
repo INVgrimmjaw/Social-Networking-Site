@@ -33,7 +33,6 @@ export function LoginPage() {
   return (
     <AuthLayout
       title="Log in"
-      subtitle="Welcome back."
       footer={
         <>
           New here? <Link to="/register">Create an account</Link>
