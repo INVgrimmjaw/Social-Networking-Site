@@ -1,4 +1,4 @@
-# follows-ui-test · 2026-12-10T06:49:28.345Z
+# follows-ui-test · 2026-12-10T14:12:24.261Z
 
 seeded: Jack shared a story and an anonymous one; Kim, then Leo, asked to follow Ivy
 
@@ -80,20 +80,6 @@ PASS  no two elements share an id
 PASS  after uploading, the profile shows the photo and says "Change photo"
 PASS  the header photo changes too
   saved 11-own-profile-photo.png
-  (blank page, loading / again)
-    html: <html lang="en"><head>
-    < cript type="module">import { injectIntoGlobalHook } from "/@react-refre h";
-injectIntoGlobalHook(window);
-window.$Refre hReg$ = () => {};
-window.$Refre hSig$ = () => (type) => type;</ cript>
-
-    < cript type="module"  rc="/@vite/client"></ cript>
-
-    <meta char et="UTF-8">
-    <meta name="viewport" content="width=device-width, initial- cale=1.0">
-    <meta name="colo
-    recent errors: 
-    scripts: ["react_jsx-dev-runtime.js?v=9355cb6e 0ms 200","react-KD50BIoF.js?v=518d9707 0ms 200","react-dom-C6ZTrTOY.js?v=518d9707 0ms 200"]
 PASS  the feed is 640px wide and centered on the page at 1920, 1536, 1440, 1366, 1280, 1100 and 1000px
   saved 17-feed-centered-1280.png
 PASS  where there is not quite room to center it, it stays beside the menu, at most 40px off the middle

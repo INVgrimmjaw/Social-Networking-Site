@@ -1,15 +1,24 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { onSessionExpired } from '../../shared/api/client';
 import { authApi } from './api';
-import type { LoginInput, RegisterInput, SignupStarted, User } from './types';
+import type { GoogleNewAccount, LoginInput, RegisterInput, SignupStarted, User } from './types';
 import { preloadAuthProviders } from './useAuthProviders';
+
+// A first-time Google sign-in waiting for a username: the account Google says it is, and its ID token (kept in
+// memory only, never stored), which is sent again with the chosen username.
+export type PendingGoogleSignup = GoogleNewAccount & { credential: string };
 
 type AuthContextValue = {
   user: User | null;
   // 'loading' until we know whether the browser already has a session.
   status: 'loading' | 'ready';
   login: (input: LoginInput) => Promise<void>;
+  // Logs in, or for a first-time Google user sets googleSignup so the page asks for a username.
   loginWithGoogle: (credential: string) => Promise<void>;
+  googleSignup: PendingGoogleSignup | null;
+  // Creates the account with the chosen username and logs the new user in.
+  finishGoogleSignup: (username: string) => Promise<void>;
+  cancelGoogleSignup: () => void;
   // Step 1 of signing up: emails a code. Nobody is logged in yet.
   register: (input: RegisterInput) => Promise<SignupStarted>;
   // Step 2: the code from the email. Creates the account and logs the new user in.
@@ -27,6 +36,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready'>('loading');
+  const [googleSignup, setGoogleSignup] = useState<PendingGoogleSignup | null>(null);
 
   useEffect(() => {
     onSessionExpired(() => setUser(null));
@@ -46,7 +56,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       status,
       login: async (input) => setUser(await authApi.login(input)),
-      loginWithGoogle: async (credential) => setUser(await authApi.loginWithGoogle(credential)),
+      loginWithGoogle: async (credential) => {
+        const result = await authApi.loginWithGoogle(credential);
+        if ('user' in result) setUser(result.user);
+        else setGoogleSignup({ ...result.newAccount, credential });
+      },
+      googleSignup,
+      finishGoogleSignup: async (username) => {
+        if (!googleSignup) return;
+        setUser(await authApi.signUpWithGoogle(googleSignup.credential, username));
+        setGoogleSignup(null);
+      },
+      cancelGoogleSignup: () => setGoogleSignup(null),
       register: (input) => authApi.register(input),
       verifySignup: async (signupId, code) => setUser(await authApi.verifySignup(signupId, code)),
       // Log out locally even if the server can't be reached.
@@ -56,7 +77,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
       updateUser: (changes) => setUser((current) => (current ? { ...current, ...changes } : current)),
     }),
-    [user, status],
+    [user, status, googleSignup],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

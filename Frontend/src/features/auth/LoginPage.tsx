@@ -7,10 +7,12 @@ import { useAuth } from './AuthContext';
 import { AuthLayout } from './AuthLayout';
 import styles from './AuthLayout.module.css';
 import { GoogleSignIn } from './GoogleSignIn';
+import { GoogleUsernameStep } from './GoogleUsernameStep';
 
 // /login: email or username plus password, or Google. Afterwards it returns to the page the visitor wanted.
+// A first-time Google user picks a username first (GoogleUsernameStep).
 export function LoginPage() {
-  const { login } = useAuth();
+  const { login, googleSignup } = useAuth();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -29,6 +31,8 @@ export function LoginPage() {
       setSubmitting(false);
     }
   }
+
+  if (googleSignup) return <GoogleUsernameStep signup={googleSignup} />;
 
   return (
     <AuthLayout

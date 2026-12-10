@@ -1,0 +1,23 @@
+# google-api-test · 2026-12-10T14:09:02.370Z
+
+PASS  a first-time Google sign-in asks for a username (200 with newAccount: email, name, suggestion)
+PASS  …creates no account and sets no cookies yet
+PASS  a username breaking the rules is refused
+PASS  signing up with the chosen username (any case) creates the account: 201, lowercased, name from Google
+PASS  …and logs them in
+PASS  …so /auth/me knows them
+PASS  the account has no password, so it can only sign in with Google
+PASS  signing in with Google again logs straight in (200 with the user and cookies)
+PASS  a second sign-up for the same Google account (another tab) just logs in, without a second account
+PASS  when the name from the email is taken, the suggestion adds 4 digits
+PASS  choosing a taken username is refused (409) and creates nothing
+PASS  a name too short from the email gets "user" in front
+PASS  an email that already has a password account is refused before any username is asked (409)
+PASS  …and at the username step too
+PASS  a Google account whose email isn't verified is refused (401)
+PASS  an expired token is refused (401)
+PASS  a token made for another app is refused (401)
+PASS  a token with a forged signature is refused (401)
+PASS  signing up without a username is refused
+
+all checks passed

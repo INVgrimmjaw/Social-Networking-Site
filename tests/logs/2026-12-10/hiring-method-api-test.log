@@ -1,4 +1,4 @@
-# hiring-method-api-test · 2026-12-10T06:45:56.313Z
+# hiring-method-api-test · 2026-12-10T14:08:46.298Z
 
 PASS  a post with a listed hiring method is created
 PASS  ...it has hiringMethodOther null and no appliedThrough

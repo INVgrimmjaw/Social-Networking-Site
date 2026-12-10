@@ -7,6 +7,7 @@ import { useAuth } from './AuthContext';
 import { AuthLayout } from './AuthLayout';
 import styles from './AuthLayout.module.css';
 import { GoogleSignIn } from './GoogleSignIn';
+import { GoogleUsernameStep } from './GoogleUsernameStep';
 import { clearPendingSignup, loadPendingSignup, savePendingSignup } from './pendingSignup';
 import { SignupCodeStep } from './SignupCodeStep';
 import type { RegisterInput, SignupStarted } from './types';
@@ -15,8 +16,9 @@ const emptyForm: RegisterInput = { realName: '', username: '', email: '', passwo
 
 // /register: name, username, email and password, or Google. The backend checks each field; its messages show above
 // the form. Then a code is emailed and SignupCodeStep asks for it; the account only exists once the code is entered.
+// A first-time Google user picks a username instead (GoogleUsernameStep).
 export function RegisterPage() {
-  const { register } = useAuth();
+  const { register, googleSignup } = useAuth();
   const [form, setForm] = useState<RegisterInput>(emptyForm);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -47,6 +49,7 @@ export function RegisterPage() {
     setSignup(null);
   }
 
+  if (googleSignup) return <GoogleUsernameStep signup={googleSignup} />;
   if (signup) return <SignupCodeStep signup={signup} onBack={backToForm} />;
 
   return (

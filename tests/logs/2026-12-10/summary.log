@@ -1,8 +1,7 @@
-InspyreX end-to-end run · 2026-12-10T08:19:56.731Z
-Code: 1deba71 feat(explore) : People finds accounts, including people who haven't posted, and All shows the first few (plus uncommitted changes)
+InspyreX end-to-end run · 2026-12-10T14:25:28.754Z
+Code: c8a13e3 fix(explore) : searches never show an error list; old or unknown "search in" values search everything (plus uncommitted changes)
 Node v26.8.1 · win32
 
-PASS  stories-api-test          27 passed   0 failed     2 s
-PASS  explore-ui-test           15 passed   0 failed    16 s
+PASS  hiring-method-ui-test     24 passed   0 failed    29 s
 
-2 suites · 42 checks passed · 0 failed · ALL PASSED
+1 suites · 24 checks passed · 0 failed · ALL PASSED

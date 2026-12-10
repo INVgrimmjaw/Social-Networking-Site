@@ -31,6 +31,10 @@ goes to `.tmp/*.log` if you need to investigate a failure.
 Signing up emails a code that must be entered before the account exists. Suites sign up with `signUp` from
 `harness/signup.mjs`, which reads the code from `.tmp/outbox/<address>.json` and finishes the sign-up.
 
+"Continue with Google" is tested without Google: each run makes a key pair, gives the test backend the public key
+(`GOOGLE_TEST_SIGNING_KEY`, which production refuses), and `harness/google.mjs` signs ID tokens with the private key
+(`.tmp/google-test-key.pem`). The backend needs `GOOGLE_CLIENT_ID` in `Backend/src/.env` for these suites.
+
 ## The suites
 
 | Suite | Checks |
@@ -45,6 +49,7 @@ Signing up emails a code that must be entered before the account exists. Suites 
 | `api/cheers-api-test` | Cheering and taking it back: login required, once per user (even six at the same moment), cheeredByYou in the feed, search and public feed, adding to an example story's starting count, unknown and invalid post IDs |
 | `api/contact-api-test` | The Contact box: login required, the email it sends (recipient, subject, the sender's name and account email as Reply-To, plain text), the 2,000-character limit, refused input. Emails are only saved to `.tmp/outbox`, never sent |
 | `api/signup-api-test` | Signing up with an emailed code: no account or cookies before the code, the email (code in the subject, how long it works), only hashes stored, wrong and malformed codes, tries left, the right code (spaces ignored) logging in, a second sign-up for the same address not taking over, taken details, 5 wrong codes, the 60-second wait and new codes, codes expiring after 10 minutes and sign-ups after an hour, at most 5 codes per sign-up and 3 open sign-ups per address, one account when the code is sent twice at once |
+| `api/google-api-test` | Signing in with Google: a first-time user gets a username suggestion and no account or cookies, the chosen username (rules, lowercased, taken) creates the account with the Google name and no password, signing in again logs straight in, a second sign-up for the same Google account doesn't make two, suggestions with digits and "user" in front, an email with a password account refused, unverified emails, expired tokens, tokens for another app and forged signatures refused |
 | `ui/chat-ui-test` | Messages in the browser: tab title, unread badge, message grouping and order, staying scrolled to the bottom, a retried message arriving once, empty states, phone layout |
 | `ui/notifications-ui-test` | The Notifications tab's unread count, message previews, read and unread states, an open chat clearing its notification, the empty state |
 | `ui/images-ui-test` | The share form's image picker: previews, refused files (such as a PDF), removing a failed image, the upload spinner, the post showing its images in the feed |
@@ -54,6 +59,7 @@ Signing up emails a code that must be entered before the account exists. Suites 
 | `ui/story-ui-test` | The "Your story" box, its live word count, refusing over 2,000 words with a clear message, "Read more" in the feed and, for visitors, the "Login required" box and its Log in |
 | `ui/signup-ui-test` | Signing up in the browser: the "Check your email" step, the Code field (numbers, offered from the email, focused), the "Send a new code" countdown, a wrong code's message, the step surviving a reload, "Back to sign-up", pasted "123 456", the right code opening the feed logged in, phone width |
 | `ui/explore-ui-test` | Finding people on Explore: People lists accounts, including someone who never posted and someone who only posted anonymously (but not the searcher), each linking to their profile, "@username", no match, and All showing the first 3 people above the stories with "See all people"; a refused search shows "No … match" and a failed one "We couldn't search just now", never the red error list |
+| `ui/google-ui-test` | A first-time "Continue with Google" in the browser (Google's script replaced by a stand-in): "Choose your username" with the account's email and a suggestion, a taken username, Cancel, creating the account and landing on the feed, signing in again with no step, and the same step from the sign-up page |
 | `production/production-test` | Production mode: security headers, gzip, caching of website files, the title, search description and link-preview tags, the preview image, robots.txt and sitemap.xml, sign-up with its emailed code, Secure cookies, the 413 size limit, the 429 sign-in limit and the Contact box's 5-a-day limit |
 
 Other tools, run by hand:

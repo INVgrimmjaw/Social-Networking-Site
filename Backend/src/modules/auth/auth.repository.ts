@@ -13,6 +13,10 @@ export const authRepository: AuthRepository = {
     return existing.email === email ? 'email' : 'username';
   },
 
+  async isEmailTaken(email) {
+    return (await db.user.count({ where: { email } })) > 0;
+  },
+
   async createUser(user) {
     try {
       return await db.user.create({ data: user });

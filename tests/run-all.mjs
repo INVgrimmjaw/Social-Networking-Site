@@ -15,6 +15,7 @@
 import EmbeddedPostgres from 'embedded-postgres';
 import pg from 'pg';
 import { spawn, execFileSync } from 'node:child_process';
+import { generateKeyPairSync } from 'node:crypto';
 import { createWriteStream, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
@@ -27,6 +28,16 @@ const DATE = new Date().toISOString().slice(0, 10);
 const LOGS = join(HERE, 'logs', DATE);
 const UPLOADS = join(TMP, 'uploads');
 const OUTBOX = join(TMP, 'outbox'); // harness/signup.mjs reads the sign-up codes from here
+
+// "Sign in with Google" without Google: a key pair made for this run. The test backend checks Google sign-in tokens
+// against the public key (GOOGLE_TEST_SIGNING_KEY), and harness/google.mjs signs tokens with the private key.
+mkdirSync(TMP, { recursive: true });
+const googleTestKey = generateKeyPairSync('rsa', {
+  modulusLength: 2048,
+  publicKeyEncoding: { type: 'spki', format: 'pem' },
+  privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+});
+writeFileSync(join(TMP, 'google-test-key.pem'), googleTestKey.privateKey);
 const PG_PORT = 54329;
 const DB_URL = `postgresql://postgres:postgres@localhost:${PG_PORT}/chattest`;
 const SUITE_TIMEOUT_MS = 10 * 60_000;
@@ -44,6 +55,7 @@ const SUITES = [
   { name: 'cheers-api-test', file: 'api/cheers-api-test.mjs', before: ensureStoriesSeeded },
   { name: 'contact-api-test', file: 'api/contact-api-test.mjs' },
   { name: 'signup-api-test', file: 'api/signup-api-test.mjs' },
+  { name: 'google-api-test', file: 'api/google-api-test.mjs' },
   { name: 'chat-ui-test', file: 'ui/chat-ui-test.mjs' },
   { name: 'notifications-ui-test', file: 'ui/notifications-ui-test.mjs' },
   { name: 'images-ui-test', file: 'ui/images-ui-test.mjs' },
@@ -53,6 +65,7 @@ const SUITES = [
   { name: 'story-ui-test', file: 'ui/story-ui-test.mjs' },
   { name: 'signup-ui-test', file: 'ui/signup-ui-test.mjs' },
   { name: 'explore-ui-test', file: 'ui/explore-ui-test.mjs' },
+  { name: 'google-ui-test', file: 'ui/google-ui-test.mjs' },
   { name: 'production-test', file: 'production/production-test.mjs', before: startProductionBackend, env: { ORIGIN: 'http://localhost:3998' } },
 ];
 
@@ -71,6 +84,7 @@ const testEnv = {
   // Emails (sign-up codes, the Contact box's messages) are saved as files in .tmp/outbox, never sent: with
   // SMTP_HOST empty, an SMTP_* setup in Backend/src/.env can't make a test run send real emails to your inbox.
   EMAIL_OUTBOX_DIR: OUTBOX,
+  GOOGLE_TEST_SIGNING_KEY: googleTestKey.publicKey,
   CONTACT_EMAIL_TO: 'owner@example.test',
   SMTP_HOST: '',
 };
@@ -179,7 +193,8 @@ async function startProductionBackend() {
   startBackground('backend-3998-production', ['--import', 'tsx', 'src/index.ts'], {
     cwd: BACKEND,
     // No CONTACT_EMAIL_TO: production refuses a Contact box whose emails would only be printed.
-    env: { ...testEnv, PORT: '3998', NODE_ENV: 'production', RATE_LIMITS: 'on', FRONTEND_DIR: join(FRONTEND, 'dist'), CONTACT_EMAIL_TO: '' },
+    // No GOOGLE_TEST_SIGNING_KEY: production refuses it, as it would let anyone with the key sign in as anyone.
+    env: { ...testEnv, PORT: '3998', NODE_ENV: 'production', RATE_LIMITS: 'on', FRONTEND_DIR: join(FRONTEND, 'dist'), CONTACT_EMAIL_TO: '', GOOGLE_TEST_SIGNING_KEY: '' },
   });
   await waitForUrl('http://127.0.0.1:3998/api/health', 'production backend (3998)');
 }

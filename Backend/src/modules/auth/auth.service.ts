@@ -50,43 +50,79 @@ const usernameFromEmail = (email: string): string => {
   return base.length >= 3 ? base : `user${base}`;
 };
 
-// Makes the account for someone's first Google sign-in: username from their email (plus 4 digits
-// if that's taken), real name from their Google profile, and no password.
-const createGoogleUser = async (profile: GoogleProfile) => {
-  const base = usernameFromEmail(profile.email);
+// A free username to offer: from the email, plus 4 digits if that's taken. The person can change it before
+// the account is made, so after a few tries it gives up and offers one with digits anyway.
+const suggestUsername = async (email: string): Promise<string> => {
+  const base = usernameFromEmail(email);
   for (let attempt = 0; attempt < 5; attempt++) {
     const username = attempt === 0 ? base : `${base}${randomInt(1000, 10000)}`;
-    const taken = await authRepository.findTakenField(profile.email, username);
-    // Not linked automatically: accounts made before sign-up codes existed never proved they own their
-    // email, and linking would let whoever registered it keep a password into the real owner's account.
-    if (taken === 'email') {
-      throw new ApiError(409, 'An account with this email already exists. Log in with your email and password.');
-    }
-    if (taken === 'username') continue;
-
-    const user = await authRepository.createUser({
-      username,
-      email: profile.email,
-      password: null,
-      realName: (profile.name ?? username).slice(0, 50),
-      googleId: profile.googleId,
-    });
-    if (user) return user;
-    // The insert hit a duplicate, perhaps because a parallel request just created this same Google account.
-    const existing = await authRepository.findUserByGoogleId(profile.googleId);
-    if (existing) return existing;
+    if ((await authRepository.findTakenField(email, username)) !== 'username') return username;
   }
-  throw new Error('Could not find a free username for a new Google account');
+  return `${base}${randomInt(1000, 10000)}`;
 };
 
-// Logs in with the ID token from Google's sign-in button, creating the account on first sign-in.
-export const loginWithGoogle = async (idToken: string) => {
+// The Google account behind an ID token from Google's sign-in button, once its email is known to be verified.
+const verifiedGoogleProfile = async (idToken: string): Promise<GoogleProfile> => {
   const profile = await verifyGoogleIdToken(idToken);
   if (!profile.emailVerified) {
     throw new ApiError(401, "Your Google account's email isn't verified");
   }
-  const user = (await authRepository.findUserByGoogleId(profile.googleId)) ?? (await createGoogleUser(profile));
-  return { user, tokens: await startSession(user.userId) };
+  return profile;
+};
+
+// Not linked automatically: accounts made before sign-up codes existed never proved they own their email,
+// and linking would let whoever registered it keep a password into the real owner's account.
+const refuseEmailWithAccount = async (email: string) => {
+  if (await authRepository.isEmailTaken(email)) {
+    throw new ApiError(409, 'An account with this email already exists. Log in with your email and password.');
+  }
+};
+
+// What the page needs to ask a first-time Google user for a username. No account exists yet.
+export type GoogleNewAccount = { email: string; name: string | null; suggestedUsername: string };
+
+// Signing in with Google, step 1: logs in when the Google account already has an InspyreX account.
+// Otherwise nothing is created yet: it returns a suggested username, and signUpWithGoogle makes the account
+// with the username the person picks.
+export const loginWithGoogle = async (idToken: string) => {
+  const profile = await verifiedGoogleProfile(idToken);
+  const user = await authRepository.findUserByGoogleId(profile.googleId);
+  if (user) return { user, tokens: await startSession(user.userId) };
+
+  await refuseEmailWithAccount(profile.email);
+  const newAccount: GoogleNewAccount = {
+    email: profile.email,
+    name: profile.name,
+    suggestedUsername: await suggestUsername(profile.email),
+  };
+  return { newAccount };
+};
+
+// Signing in with Google, step 2 for a new account: the same ID token (Google's last about an hour) and the
+// chosen username. Makes the account, with the real name from the Google profile and no password, and logs in.
+export const signUpWithGoogle = async (idToken: string, username: string) => {
+  const profile = await verifiedGoogleProfile(idToken);
+  // Already made, for example by a second click or another tab: just log in.
+  const existing = await authRepository.findUserByGoogleId(profile.googleId);
+  if (existing) return { user: existing, tokens: await startSession(existing.userId) };
+
+  await refuseEmailWithAccount(profile.email);
+  if ((await authRepository.findTakenField(profile.email, username)) === 'username') {
+    throw new ApiError(409, 'Username is already taken');
+  }
+  const user = await authRepository.createUser({
+    username,
+    email: profile.email,
+    password: null,
+    realName: (profile.name ?? username).slice(0, 50),
+    googleId: profile.googleId,
+  });
+  if (user) return { user, tokens: await startSession(user.userId) };
+
+  // The insert hit a duplicate: a parallel request made this same Google account, or the username just went.
+  const made = await authRepository.findUserByGoogleId(profile.googleId);
+  if (made) return { user: made, tokens: await startSession(made.userId) };
+  throw new ApiError(409, 'Username is already taken');
 };
 
 // Which extra sign-in options the login page should show. A Google client ID is public, not a secret.

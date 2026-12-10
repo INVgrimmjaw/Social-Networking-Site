@@ -1,4 +1,4 @@
-# signup-api-test · 2026-12-10T06:46:10.896Z
+# signup-api-test · 2026-12-10T14:09:00.968Z
 
 PASS  sign-up answers 200 with a signupId, the address and the wait before a new code
 PASS  …sets no cookies: nobody is logged in yet

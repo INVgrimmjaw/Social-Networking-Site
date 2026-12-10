@@ -2,12 +2,15 @@ import { z } from 'zod';
 import { SIGNUP_CODE } from './auth.options';
 
 // Usernames and emails are stored lowercase, so "John" and "john" can't both sign up.
+// The same username rules for signing up with an email and with Google.
+const username = z
+  .string({ error: 'Username is required' })
+  .trim()
+  .toLowerCase()
+  .regex(/^[a-z0-9_.]{3,30}$/, 'Username must be 3-30 characters: letters, numbers, _ or .');
+
 export const registerSchema = z.object({
-  username: z
-    .string({ error: 'Username is required' })
-    .trim()
-    .toLowerCase()
-    .regex(/^[a-z0-9_.]{3,30}$/, 'Username must be 3-30 characters: letters, numbers, _ or .'),
+  username,
   email: z
     .string({ error: 'Email is required' })
     .trim()
@@ -40,6 +43,9 @@ export const googleLoginSchema = z.object({
     .min(1, 'Google credential is required')
     .max(10_000, 'Google credential is too long'),
 });
+
+// POST /google/signup: the same ID token again, and the username the new user picked.
+export const googleSignupSchema = googleLoginSchema.extend({ username });
 
 const signupId = z.uuid('signupId must be the ID the sign-up step returned');
 

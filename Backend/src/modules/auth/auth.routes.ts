@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { google, login, logout, me, providers, refresh, register, resendSignup, verifySignup } from './auth.controller';
+import { google, googleSignup, login, logout, me, providers, refresh, register, resendSignup, verifySignup } from './auth.controller';
 import { rateLimit } from '../../shared/http/rateLimit';
 import { requireAuth } from './auth.middleware';
 import { AUTH_RATE_LIMITS } from './auth.options';
@@ -15,6 +15,7 @@ router.post('/register/verify', signInLimit, verifySignup);
 router.post('/register/resend', signInLimit, resendSignup);
 router.post('/login', signInLimit, login);
 router.post('/google', signInLimit, google);
+router.post('/google/signup', signInLimit, googleSignup);
 router.get('/providers', providers);
 router.post('/refresh', rateLimit(AUTH_RATE_LIMITS.refresh), refresh);
 router.post('/logout', logout);

@@ -69,7 +69,7 @@ Every module has the same files:
 | Module | Base path | Does |
 |---|---|---|
 | `health` | `/api/health` | Is the app up and the database reachable? (for the host) |
-| `auth` | `/api/auth` | Sign up (details, then the code emailed to the address), log in (password or Google), refresh, log out, current user |
+| `auth` | `/api/auth` | Sign up (details, then the code emailed to the address), log in (password or Google; a first-time Google user picks a username), refresh, log out, current user |
 | `users` | `/api/users` | People search, profiles, edit profile, profile photo |
 | `posts` | `/api/posts` | Share a story (validation: hiring method and "Please specify", dates, story up to 2000 words, images); cheer a story and take the cheer back (logged in, once per user) |
 | `feed` | `/api/feed` | All stories, and the public anonymous ones |

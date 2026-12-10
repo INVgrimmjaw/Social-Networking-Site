@@ -40,6 +40,7 @@ export type NewPendingSignup = Pick<PendingSignup, 'email' | 'username' | 'realN
 export interface AuthRepository {
   // Which of the two is already in use, if either.
   findTakenField(email: string, username: string): Promise<'email' | 'username' | null>;
+  isEmailTaken(email: string): Promise<boolean>;
   // Returns null if the email or username got taken in the meantime.
   createUser(user: NewUser): Promise<PublicUser | null>;
   // password is null for accounts that only sign in with Google.

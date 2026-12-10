@@ -1,4 +1,4 @@
-# notifications-ui-test · 2026-12-10T06:47:42.900Z
+# notifications-ui-test · 2026-12-10T14:10:42.668Z
 
 seeded: Nina has messages from Omar (2) and Pia (1)
 
@@ -19,7 +19,7 @@ PASS  the page sits in the narrow column
 PASS  opening Omar's notification opens his chat
 PASS  both badges drop to 1
 PASS  Omar's notification now shows as read; Pia's is still unread
-PASS  a new message shows up on the open page by itself (10.0s)
+PASS  a new message shows up on the open page by itself (9.9s)
 PASS  after reading, a new message starts a fresh notification on top
 PASS  the badge counts it
   saved 03-live-new-notification.png

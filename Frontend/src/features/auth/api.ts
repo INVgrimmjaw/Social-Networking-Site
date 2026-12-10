@@ -1,5 +1,5 @@
 import { apiRequest } from '../../shared/api/client';
-import type { AuthProviders, LoginInput, RegisterInput, SignupStarted, User } from './types';
+import type { AuthProviders, GoogleLoginResult, LoginInput, RegisterInput, SignupStarted, User } from './types';
 
 // The only place the auth feature talks to the backend.
 export const authApi = {
@@ -18,9 +18,15 @@ export const authApi = {
   login: (input: LoginInput) =>
     apiRequest<{ user: User }>('/auth/login', { method: 'POST', body: input, skipRefresh: true }).then((data) => data.user),
 
-  // credential is the ID token Google's sign-in button returns.
+  // credential is the ID token Google's sign-in button returns. A first-time Google user gets { newAccount }
+  // and picks a username; signUpWithGoogle then sends the same credential with it.
   loginWithGoogle: (credential: string) =>
-    apiRequest<{ user: User }>('/auth/google', { method: 'POST', body: { credential }, skipRefresh: true }).then((data) => data.user),
+    apiRequest<GoogleLoginResult>('/auth/google', { method: 'POST', body: { credential }, skipRefresh: true }),
+
+  signUpWithGoogle: (credential: string, username: string) =>
+    apiRequest<{ user: User }>('/auth/google/signup', { method: 'POST', body: { credential, username }, skipRefresh: true }).then(
+      (data) => data.user,
+    ),
 
   providers: () => apiRequest<AuthProviders>('/auth/providers', { skipRefresh: true }),
 

@@ -38,6 +38,9 @@ export const env = {
   refreshTokenTtlMs: duration('REFRESH_TOKEN_EXPIRY'),
   // Optional. Without it, "Continue with Google" is switched off.
   googleClientId: process.env['GOOGLE_CLIENT_ID']?.trim() || null,
+  // For automated tests only, never in production: a public key (PEM) that Google sign-in tokens are checked
+  // against instead of Google's own, so a test can sign in "with Google" by signing its own tokens.
+  googleTestSigningKey: process.env['GOOGLE_TEST_SIGNING_KEY']?.trim() || null,
   // Optional. The folder uploaded files are kept in, relative to Backend/ unless absolute. Defaults to Backend/uploads.
   uploadsDir: path.resolve(process.env['UPLOADS_DIR']?.trim() || 'uploads'),
 
@@ -78,6 +81,8 @@ export const env = {
 if (!Number.isInteger(env.trustProxy) || env.trustProxy < 0) problems.push('TRUST_PROXY must be a whole number, such as 1.');
 if (!Number.isInteger(env.databasePoolSize) || env.databasePoolSize < 1) problems.push('DATABASE_POOL_SIZE must be a whole number of at least 1.');
 if (env.isProduction && !env.rateLimits) problems.push('RATE_LIMITS=off is only for tests; remove it in production.');
+// It would let whoever holds the matching private key sign in as any Google account.
+if (env.isProduction && env.googleTestSigningKey) problems.push('GOOGLE_TEST_SIGNING_KEY is only for tests; remove it in production.');
 if (env.smtp && (!Number.isInteger(env.smtp.port) || env.smtp.port < 1)) problems.push('SMTP_PORT must be a port number, such as 587.');
 // In production an unsent email would only reach the log, which nobody reads.
 if (env.isProduction && env.contactEmailTo && !env.smtp) {

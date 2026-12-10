@@ -25,6 +25,13 @@ export type SignupStarted = {
   resendAfterSeconds: number;
 };
 
+// A first-time Google sign-in, waiting for the person to pick a username. No account exists yet.
+// Mirrors GoogleNewAccount in Backend/src/modules/auth/auth.service.ts.
+export type GoogleNewAccount = { email: string; name: string | null; suggestedUsername: string };
+
+// What signing in with Google returns: the logged-in user, or a new account that needs a username.
+export type GoogleLoginResult = { user: User } | { newAccount: GoogleNewAccount };
+
 export type LoginInput =({ email: string } | { username: string }) & { password: string };
 
 // Extra sign-in options the backend has switched on. Mirrors getSignInProviders in auth.service.ts.
