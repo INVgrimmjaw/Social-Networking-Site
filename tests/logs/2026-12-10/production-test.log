@@ -1,4 +1,4 @@
-# production-test · 2026-12-10T06:42:31.751Z
+# production-test · 2026-12-10T06:49:58.728Z
 
 PASS  GET /api/health → 200 {status: ok, database: ok}
 PASS  no X-Powered-By header (the framework is not advertised)
@@ -6,7 +6,7 @@ PASS  X-Content-Type-Options: nosniff
 PASS  X-Frame-Options: DENY
 PASS  Referrer-Policy set
 PASS  HSTS set in production
-FAIL  API responses are gzip-compressed
+PASS  API responses are gzip-compressed
 PASS  GET / serves the app (index.html)
 PASS  index.html is never cached stale (no-cache)
 PASS  a deep link like /u/someone also gets the app
@@ -30,4 +30,4 @@ PASS  the Contact box needs a login (401)
 PASS  each user can send 5 contact messages a day; the 6th gets 429
 PASS  …and is told to try again in 24 hours
 
-1 FAILED
+ALL PASSED

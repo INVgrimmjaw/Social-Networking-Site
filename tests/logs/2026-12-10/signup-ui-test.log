@@ -1,4 +1,4 @@
-# signup-ui-test · 2026-12-10T06:44:16.027Z
+# signup-ui-test · 2026-12-10T06:51:42.282Z
 
 PASS  after the form, "Check your email" says where the 6-digit code went
 PASS  the Code field asks for numbers, lets phones offer the code from the email, and has the focus

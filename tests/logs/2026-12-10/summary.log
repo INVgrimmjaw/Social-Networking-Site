@@ -1,7 +1,8 @@
-InspyreX end-to-end run · 2026-12-10T06:44:16.254Z
-Code: 7b70b80 style(auth) : remove "Welcome back" from the login page (plus uncommitted changes)
+InspyreX end-to-end run · 2026-12-10T06:51:42.615Z
+Code: a072fc5 feat(auth) : email a 6-digit code at sign-up and create the account only after it's entered (plus uncommitted changes)
 Node v26.8.1 · win32
 
-PASS  signup-ui-test            12 passed   0 failed    13 s
+PASS  hiring-method-ui-test     24 passed   0 failed    17 s
+PASS  signup-ui-test            12 passed   0 failed    12 s
 
-1 suites · 12 checks passed · 0 failed · ALL PASSED
+2 suites · 36 checks passed · 0 failed · ALL PASSED
