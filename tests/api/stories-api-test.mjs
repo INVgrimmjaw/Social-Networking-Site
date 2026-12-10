@@ -66,6 +66,10 @@ check("the feed never pairs Alicia's id with the anonymous post", !JSON.stringif
 const byAuthor = await call('GET', `/explore?q=${encodeURIComponent('Secretname')}&by=all`, { cookie: bob.cookie });
 const authorIds = byAuthor.json?.data?.posts?.map((p) => p.postId) ?? [];
 check("searching Alicia's name finds her normal post but not her anonymous one", authorIds.includes(namedPost?.postId) && !authorIds.includes(anonPost?.postId), JSON.stringify(authorIds));
+const oldScope = await call('GET', `/explore?q=${encodeURIComponent('Secretname')}&by=user`, { cookie: bob.cookie });
+const oldScopeIds = oldScope.json?.data?.posts?.map((p) => p.postId) ?? [];
+check('an old or unknown "by" (a page from before a deploy) searches everything instead of failing, still without the anonymous post',
+  oldScope.status === 200 && oldScopeIds.includes(namedPost?.postId) && !oldScopeIds.includes(anonPost?.postId), `${oldScope.status} ${JSON.stringify(oldScopeIds)}`);
 const byUsername = await call('GET', `/explore?q=${alice.username}&by=all`, { cookie: bob.cookie });
 check("searching her username everywhere doesn't reveal the anonymous post", !(byUsername.json?.data?.posts ?? []).some((p) => p.postId === anonPost?.postId));
 const byContent = await call('GET', `/explore?q=${encodeURIComponent('Anonymous Platform')}&by=words`, { cookie: bob.cookie });

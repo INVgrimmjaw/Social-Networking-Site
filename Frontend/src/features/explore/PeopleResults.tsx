@@ -2,11 +2,11 @@ import { Link } from 'react-router';
 import { Avatar } from '../../shared/ui/Avatar';
 import { Button } from '../../shared/ui/Button';
 import { Card } from '../../shared/ui/Card';
-import { FormError } from '../../shared/ui/FormError';
 import { Spinner } from '../../shared/ui/Spinner';
 import type { PersonResult } from '../users';
 import styles from './ExplorePage.module.css';
 import { PEOPLE_SHOWN, scopeInfo } from './scopes';
+import { SearchFailed, searchWasRefused } from './SearchProblem';
 import { usePeopleResults } from './usePeopleResults';
 
 // Each person links to their profile, where Follow and Message are.
@@ -44,18 +44,9 @@ export function PeopleResults({ text, onSearchAll }: Props) {
     );
   }
 
-  if (status === 'error') {
-    return (
-      <Card className={styles.message}>
-        <FormError error={error} />
-        <Button variant="secondary" onClick={retry}>
-          Try again
-        </Button>
-      </Card>
-    );
-  }
+  if (status === 'error' && !searchWasRefused(error)) return <SearchFailed onRetry={retry} />;
 
-  if (people.length === 0) {
+  if (status === 'error' || people.length === 0) {
     return (
       <Card className={styles.message}>
         <h2 className={styles.messageTitle}>No one matches “{text}”</h2>

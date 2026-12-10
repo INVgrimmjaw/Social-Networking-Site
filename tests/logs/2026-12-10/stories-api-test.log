@@ -1,4 +1,4 @@
-# stories-api-test · 2026-12-10T08:05:24.644Z
+# stories-api-test · 2026-12-10T08:19:40.187Z
 
 
 == Posting anonymously
@@ -13,6 +13,7 @@ PASS  in the feed the anonymous post has no author
 PASS  …while the normal post still shows Alicia
 PASS  the feed never pairs Alicia's id with the anonymous post
 PASS  searching Alicia's name finds her normal post but not her anonymous one
+PASS  an old or unknown "by" (a page from before a deploy) searches everything instead of failing, still without the anonymous post
 PASS  searching her username everywhere doesn't reveal the anonymous post
 PASS  the anonymous post can still be found by what it says
 
@@ -33,4 +34,4 @@ PASS  it pages with nextCursor, newest first, without repeats
 PASS  limit is still checked (500 -> 400)
 PASS  the full feed still needs a login (401)
 
-26 passed, 0 failed
+27 passed, 0 failed

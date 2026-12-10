@@ -180,8 +180,28 @@ try {
   await evaluate(`__button('See all people').click(); true`);
   await waitFor(`new URLSearchParams(location.search).get('by') === 'user' && __people().length === 4`, 'all people');
   check('"See all people" switches to People with everyone', true);
-
   check('no errors in the browser console', pageErrors.length === 0, pageErrors.join(' | '));
+
+  // ---------- When the server refuses or fails a search: no red error list
+  // The browser answers the searches itself: first a refusal (400), as an old page would get, then a server failure.
+  let answer = { code: 400, body: { success: false, statusCode: 400, message: 'Invalid request', errors: ['by must be one of: all, company, words'] } };
+  listeners.set('Fetch.requestPaused', (p) =>
+    send('Fetch.fulfillRequest', { requestId: p.requestId, responseCode: answer.code, responseHeaders: [{ name: 'Content-Type', value: 'application/json' }], body: Buffer.from(JSON.stringify(answer.body)).toString('base64') }));
+  await send('Fetch.enable', { patterns: [{ urlPattern: '*/api/explore?*' }, { urlPattern: '*/api/users?*' }] });
+  const errorBox = () => evaluate(`!!document.querySelector('main [role=alert]')`);
+  await go(`/explore?q=${encodeURIComponent(surname)}&by=company`);
+  await waitFor(`__headings().length > 0`, 'refused stories search');
+  check('a refused story search shows "No stories match", not an error list', (await evaluate('__headings().join()')) === `No stories match “${surname}”` && !(await errorBox()), await evaluate('__headings().join()'));
+  await go(`/explore?q=${encodeURIComponent(surname)}&by=user`);
+  await waitFor(`__headings().length > 0`, 'refused people search');
+  check('a refused people search shows "No one matches", not an error list', (await evaluate('__headings().join()')) === `No one matches “${surname}”` && !(await errorBox()), await evaluate('__headings().join()'));
+  answer = { code: 500, body: { success: false, statusCode: 500, message: 'Something went wrong', errors: [] } };
+  await go(`/explore?q=${encodeURIComponent(surname)}&by=words`);
+  await waitFor(`__headings().length > 0`, 'failed search');
+  check('a failed search says it couldn\'t search just now, with Try again and no error list',
+    (await evaluate('__headings().join()')) === "We couldn't search just now" && (await evaluate(`!!__button('Try again')`)) && !(await errorBox()), await evaluate('__headings().join()'));
+  await shot('explore-search-failed');
+  await send('Fetch.disable');
 } catch (error) {
   failures++;
   console.log('FAIL  ' + error.message);

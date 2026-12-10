@@ -4,11 +4,11 @@ import { PostCard } from '../posts';
 import { Button } from '../../shared/ui/Button';
 import { Card } from '../../shared/ui/Card';
 import { cx } from '../../shared/ui/cx';
-import { FormError } from '../../shared/ui/FormError';
 import { SearchIcon } from '../../shared/ui/icons';
 import { Spinner } from '../../shared/ui/Spinner';
 import styles from './ExplorePage.module.css';
 import { PeoplePreview, PeopleResults } from './PeopleResults';
+import { SearchFailed, searchWasRefused } from './SearchProblem';
 import { SEARCH_SCOPES, parseScope, scopeInfo, type SearchScope, type StoryScope } from './scopes';
 import { useSearch } from './useSearch';
 
@@ -136,18 +136,9 @@ function StoryResults({ text, scope, heading, onSearchAll }: StoryResultsProps) 
     );
   }
 
-  if (status === 'error') {
-    return (
-      <Card className={styles.message}>
-        <FormError error={error} />
-        <Button variant="secondary" onClick={retry}>
-          Try again
-        </Button>
-      </Card>
-    );
-  }
+  if (status === 'error' && !searchWasRefused(error)) return <SearchFailed onRetry={retry} />;
 
-  if (posts.length === 0) {
+  if (status === 'error' || posts.length === 0) {
     return (
       <Card className={styles.message}>
         <h2 className={styles.messageTitle}>No stories match “{text}”</h2>
@@ -176,7 +167,7 @@ function StoryResults({ text, scope, heading, onSearchAll }: StoryResultsProps) 
 
       {nextCursor ? (
         <div className={styles.more}>
-          <FormError error={loadMoreError} />
+          {!!loadMoreError && <p className={styles.messageText}>Couldn't load more just now. Please try again.</p>}
           <Button variant="secondary" loading={loadingMore} onClick={loadMore}>
             Load more
           </Button>
