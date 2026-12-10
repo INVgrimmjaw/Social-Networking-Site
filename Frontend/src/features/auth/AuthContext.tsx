@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import { onSessionExpired } from '../../shared/api/client';
 import { authApi } from './api';
 import type { LoginInput, RegisterInput, SignupStarted, User } from './types';
+import { preloadAuthProviders } from './useAuthProviders';
 
 type AuthContextValue = {
   user: User | null;
@@ -32,7 +33,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     authApi
       .me()
       .then(setUser)
-      .catch(() => setUser(null))
+      .catch(() => {
+        setUser(null);
+        // A visitor may be about to log in or sign up: have those pages' options ready.
+        void preloadAuthProviders();
+      })
       .finally(() => setStatus('ready'));
   }, []);
 

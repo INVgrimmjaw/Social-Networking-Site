@@ -5,9 +5,11 @@
   margin-top: 22px;
 }
 
+/* Exactly the height of Google's large button. Fixed, not a minimum: while drawing, Google's script briefly
+   puts in a 44px frame, which would otherwise push the "or" line and the form down by a few pixels. */
 .button {
   display: flex;
-  min-height: 40px;
+  height: 40px;
   justify-content: center;
 }
 

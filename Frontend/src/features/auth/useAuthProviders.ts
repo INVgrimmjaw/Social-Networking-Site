@@ -8,17 +8,23 @@ const NONE: AuthProviders = { google: null };
 // hidden and the next page that asks tries again.
 let request: Promise<AuthProviders> | null = null;
 
+// Starts fetching the sign-in options, once. AuthContext calls it as soon as it knows the visitor isn't logged
+// in, so the options are usually known before the login or sign-up page opens.
+export function preloadAuthProviders(): Promise<AuthProviders> {
+  request ??= authApi.providers().catch(() => {
+    request = null;
+    return NONE;
+  });
+  return request;
+}
+
 // null while loading.
 export function useAuthProviders(): AuthProviders | null {
   const [providers, setProviders] = useState<AuthProviders | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    request ??= authApi.providers().catch(() => {
-      request = null;
-      return NONE;
-    });
-    void request.then((result) => {
+    void preloadAuthProviders().then((result) => {
       if (!cancelled) setProviders(result);
     });
     return () => {

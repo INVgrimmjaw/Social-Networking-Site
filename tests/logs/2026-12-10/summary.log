@@ -1,8 +1,8 @@
-InspyreX end-to-end run · 2026-12-10T06:51:42.615Z
-Code: a072fc5 feat(auth) : email a 6-digit code at sign-up and create the account only after it's entered (plus uncommitted changes)
+InspyreX end-to-end run · 2026-12-10T07:15:58.324Z
+Code: 2e40ad4 feat(auth) : email a 6-digit code at sign-up and create the account only after it's entered (plus uncommitted changes)
 Node v26.8.1 · win32
 
-PASS  hiring-method-ui-test     24 passed   0 failed    17 s
-PASS  signup-ui-test            12 passed   0 failed    12 s
+PASS  story-ui-test             16 passed   0 failed    21 s
+PASS  signup-ui-test            12 passed   0 failed    22 s
 
-2 suites · 36 checks passed · 0 failed · ALL PASSED
+2 suites · 28 checks passed · 0 failed · ALL PASSED

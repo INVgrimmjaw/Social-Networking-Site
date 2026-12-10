@@ -52,6 +52,17 @@ function GoogleButton({ clientId, onCredential, onLoadError }: ButtonProps) {
   return <div ref={containerRef} className={styles.button} />;
 }
 
+// While the sign-in options are still loading: the same space, with the "or" divider, and the button's place
+// left empty. So the form below doesn't jump down when the button arrives.
+function GoogleSignInPlaceholder() {
+  return (
+    <div className={styles.wrapper} aria-hidden="true">
+      <div className={styles.button} />
+      <div className={styles.divider}>or</div>
+    </div>
+  );
+}
+
 // "Continue with Google" plus an "or" divider. Renders nothing while Google sign-in is switched off
 // on the backend (no GOOGLE_CLIENT_ID).
 export function GoogleSignIn() {
@@ -75,7 +86,9 @@ export function GoogleSignIn() {
     [loginWithGoogle],
   );
 
-  const google = providers?.google;
+  // Until the server says whether Google sign-in is on, keep its space (it's on in production).
+  if (providers === null) return <GoogleSignInPlaceholder />;
+  const google = providers.google;
   if (!google) return null;
 
   return (
