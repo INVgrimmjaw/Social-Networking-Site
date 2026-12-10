@@ -34,6 +34,26 @@ model User {
   cheersGiven         Cheer[] // the posts this user cheered
 }
 
+// A sign-up with an email and password, waiting for the code emailed to that address. The User is only
+// created once the code is entered, so nobody can sign up with an email they can't read. Each sign-up
+// has its own row and code, so someone else signing up with the same email can't take over yours.
+// Rows are removed when the sign-up completes or expires; the limits are in modules/auth/auth.options.ts.
+model PendingSignup {
+  signupId   String   @id @default(uuid())
+  email      String
+  username   String
+  realName   String
+  password   String // bcrypt hash, like User.password
+  codeHash   String // SHA-256 of the current code; the code itself is only in the email
+  codeSentAt DateTime // when the current code was emailed, for the wait before another can be sent
+  codesSent  Int      @default(1) // codes emailed for this sign-up, including the first
+  attempts   Int      @default(0) // wrong codes entered since the current code was sent
+  createdAt  DateTime @default(now())
+
+  @@index([email]) // the open sign-ups for an address
+  @@index([createdAt]) // finding expired sign-ups
+}
+
 // One user following another. It starts as a request; the person followed accepts it (status becomes
 // 'accepted') or denies it (the row is deleted, so it can be asked again). Statuses are in
 // modules/follows/follows.options.ts. Only accepted follows count, for example to send messages.

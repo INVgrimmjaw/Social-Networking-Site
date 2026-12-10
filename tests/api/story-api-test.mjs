@@ -1,4 +1,5 @@
 // API checks for the story section (content.story, up to 2000 words) against the test backend on localhost:3999.
+import { signUp } from '../harness/signup.mjs';
 const B = 'http://localhost:3999/api';
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -24,7 +25,7 @@ for (let i = 0; i < 60; i++) {
 }
 
 const run = Date.now().toString(36).slice(-4);
-const reg = await call('POST', '/auth/register', { username: `sol.st${run}`, email: `sol.st${run}@example.com`, realName: 'Sol Story', password: 'supersecret1' });
+const reg = await signUp(B, { username: `sol.st${run}`, email: `sol.st${run}@example.com`, realName: 'Sol Story', password: 'supersecret1' });
 if (reg.status !== 201) throw new Error(`register failed ${show(reg)}`);
 const cookie = reg.res.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
 

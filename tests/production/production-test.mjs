@@ -1,5 +1,6 @@
 // Checks the production behaviour of a backend started with NODE_ENV=production, FRONTEND_DIR set and
 // rate limits on (http://localhost:3998): health, headers, compression, frontend serving, cookies, limits.
+import { signUp } from '../harness/signup.mjs';
 const ORIGIN = process.env.ORIGIN ?? 'http://localhost:3998';
 const API = `${ORIGIN}/api`;
 let failures = 0;
@@ -74,9 +75,9 @@ check('an unknown /api route is still a JSON 404, not the app', res.status === 4
 
 // ---------- Cookies in production
 const run = Date.now().toString(36).slice(-5);
-res = await fetch(`${API}/auth/register`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: `prod_${run}`, email: `prod_${run}@example.com`, realName: 'Prod Check', password: 'supersecret1' }) });
+res = await signUp(API, { username: `prod_${run}`, email: `prod_${run}@example.com`, realName: 'Prod Check', password: 'supersecret1' });
 const cookies = res.headers.getSetCookie();
-check('sign-up works in production', res.status === 201, String(res.status));
+check('sign-up works in production (details, then the emailed code)', res.status === 201, `${res.status} ${res.text.slice(0, 200)}`);
 check('session cookies are Secure, HttpOnly and SameSite=Lax', cookies.length === 2 && cookies.every((c) => /;\s*Secure/i.test(c) && /;\s*HttpOnly/i.test(c) && /SameSite=Lax/i.test(c)), cookies.join(' | '));
 check('the refresh cookie is only sent to /api/auth', cookies.some((c) => c.startsWith('refreshToken=') && /Path=\/api\/auth/i.test(c)));
 

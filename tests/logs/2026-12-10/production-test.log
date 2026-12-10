@@ -1,0 +1,33 @@
+# production-test · 2026-12-10T06:42:31.751Z
+
+PASS  GET /api/health → 200 {status: ok, database: ok}
+PASS  no X-Powered-By header (the framework is not advertised)
+PASS  X-Content-Type-Options: nosniff
+PASS  X-Frame-Options: DENY
+PASS  Referrer-Policy set
+PASS  HSTS set in production
+FAIL  API responses are gzip-compressed
+PASS  GET / serves the app (index.html)
+PASS  index.html is never cached stale (no-cache)
+PASS  a deep link like /u/someone also gets the app
+PASS  hashed JS bundle is cached for a year (immutable)
+PASS  …and gzip-compressed
+PASS  other public files cached for an hour
+PASS  index.html has a title and a search description
+PASS  …and link-preview tags with a full image address and a large card
+PASS  the preview image is a JPEG, small enough for WhatsApp (under 300 KB)
+PASS  robots.txt is a real text file, not the app, and names the sitemap
+PASS  sitemap.xml is XML listing the home and stories pages
+PASS  an unknown /api route is still a JSON 404, not the app
+PASS  sign-up works in production (details, then the emailed code)
+PASS  session cookies are Secure, HttpOnly and SameSite=Lax
+PASS  the refresh cookie is only sent to /api/auth
+PASS  a 200 KB JSON body is refused (413)
+PASS  repeated log-in attempts are cut off with 429 after the limit
+PASS  …with a Retry-After header and a readable message
+PASS  other endpoints keep working for that address
+PASS  the Contact box needs a login (401)
+PASS  each user can send 5 contact messages a day; the 6th gets 429
+PASS  …and is told to try again in 24 hours
+
+1 FAILED

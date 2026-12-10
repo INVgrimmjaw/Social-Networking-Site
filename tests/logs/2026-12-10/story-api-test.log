@@ -1,0 +1,14 @@
+# story-api-test · 2026-12-10T06:45:57.077Z
+
+PASS  a post without a story is fine; story is null
+PASS  a blank story is stored as no story (null)
+PASS  a story is saved trimmed, keeping its line breaks, as plain text
+PASS  exactly 2000 words is fine
+PASS  2001 words -> 400 "at most 2000 words"
+PASS  words are counted across line breaks and tabs (2000 -> fine)
+PASS  over 20,000 characters (one giant "word") -> 400
+PASS  a story that is not text -> 400
+PASS  the feed returns the story
+PASS  Explore finds a post by words in its story
+
+ALL PASSED

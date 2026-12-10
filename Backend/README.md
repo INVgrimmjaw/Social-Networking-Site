@@ -37,7 +37,7 @@ Settings are read from `src/.env` by `src/config/env.ts`. `.env.example` lists t
 
 - **Required:** `DATABASE_URL`, `JWT_ACCESS_TOKEN_SECRET`, `JWT_REFRESH_TOKEN_SECRET`, `ACCESS_TOKEN_EXPIRY`, `REFRESH_TOKEN_EXPIRY`.
 - **Optional:** `PORT` (default 3000), `UPLOADS_DIR` (default `uploads`), `GOOGLE_CLIENT_ID` (turns on Google sign-in).
-- **Email (optional):** `CONTACT_EMAIL_TO` (turns on the Contact box), `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM`. Without `SMTP_HOST`, emails are printed to the terminal instead of sent.
+- **Email:** `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM`, and `CONTACT_EMAIL_TO` (turns on the Contact box). Signing up emails a code, so production needs the `SMTP_*` settings. Locally, without `SMTP_HOST`, emails (including sign-up codes) are printed to the terminal instead of sent.
 - **Production:** `NODE_ENV=production`, `TRUST_PROXY` (usually 1), `FRONTEND_DIR`, `DATABASE_POOL_SIZE`, `LOG_REQUESTS`. `RATE_LIMITS=off` is only for automated tests.
 
 Never commit `src/.env`.
@@ -51,7 +51,7 @@ src/
 ├── config/env.ts      environment variables, checked at start-up
 ├── modules/           one folder per feature
 ├── prisma/            schema.prisma, db.ts (the client), seed/ (example stories)
-├── shared/email/      sending email (SMTP, or printed to the log without a mail server)
+├── shared/email/      sending email (SMTP; printed to the log without a mail server; saved as files for tests)
 ├── shared/http/       ApiError, ApiResponse, input validation, rate limiting, the module type
 └── shared/middlewares errors, security headers, request log, serving the built frontend
 ```
@@ -69,7 +69,7 @@ Every module has the same files:
 | Module | Base path | Does |
 |---|---|---|
 | `health` | `/api/health` | Is the app up and the database reachable? (for the host) |
-| `auth` | `/api/auth` | Register, log in (password or Google), refresh, log out, current user |
+| `auth` | `/api/auth` | Sign up (details, then the code emailed to the address), log in (password or Google), refresh, log out, current user |
 | `users` | `/api/users` | People search, profiles, edit profile, profile photo |
 | `posts` | `/api/posts` | Share a story (validation: hiring method and "Please specify", dates, story up to 2000 words, images); cheer a story and take the cheer back (logged in, once per user) |
 | `feed` | `/api/feed` | All stories, and the public anonymous ones |

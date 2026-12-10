@@ -1,6 +1,7 @@
 // API checks for anonymous stories, the public stories feed, cheers and the seeded stories,
 // against the test backend (localhost:3999 -> throwaway PostgreSQL, seeded with seed:stories).
 // Cheering itself is checked in cheers-api-test.
+import { signUp } from '../harness/signup.mjs';
 const B = 'http://localhost:3999/api';
 let failures = 0;
 let passes = 0;
@@ -24,7 +25,7 @@ const cookieOf = (res) => res.headers.getSetCookie().map((c) => c.split(';')[0])
 const run = Date.now().toString(36).slice(-5);
 async function register(name, realName) {
   const username = `${name}${run}`;
-  const r = await call('POST', '/auth/register', { body: { username, realName, email: `${username}@example.com`, password: 'supersecret1' } });
+  const r = await signUp(B, { username, realName, email: `${username}@example.com`, password: 'supersecret1' });
   if (r.status !== 201) throw new Error(`register ${r.status} ${r.text}`);
   return { cookie: cookieOf(r.res), userId: r.json.data.user.userId, username, realName };
 }

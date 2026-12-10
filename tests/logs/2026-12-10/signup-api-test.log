@@ -1,0 +1,43 @@
+# signup-api-test · 2026-12-10T06:46:10.896Z
+
+PASS  sign-up answers 200 with a signupId, the address and the wait before a new code
+PASS  …sets no cookies: nobody is logged in yet
+PASS  a code is emailed to the address: 6 digits in the subject and the text
+PASS  …the email says how long the code works and that no account exists without it
+PASS  the code is not in the API response
+PASS  the database keeps only a hash of the code and of the password
+PASS  no account exists before the code: logging in is refused (401)
+PASS  a wrong code is refused and says how many tries are left (400, 4 left)
+PASS  a code that is not 6 digits is refused before it counts as a try
+PASS  a signupId that is not an ID is refused
+PASS  an unknown sign-up says it has expired
+PASS  someone else can start a sign-up with the same address (its own row and code)
+PASS  …and the other sign-up's code doesn't work on the first one
+PASS  the right code (spaces ignored) creates the account: 201 with the user
+PASS  …and logs them in (both session cookies)
+PASS  …so /auth/me knows them
+PASS  …with the password from their own sign-up, not the later one
+PASS  the same code cannot be used twice
+PASS  the other open sign-up for that address is gone once one became an account
+PASS  …no sign-ups are left for that address
+PASS  signing up with an email that has an account is refused (409)
+PASS  …and with a taken username (409)
+PASS  the usual field checks still apply (a short password is refused)
+PASS  two sign-ups can wait with the same username
+PASS  …the first to enter its code gets it
+PASS  …the other is told it was taken meanwhile (409)
+PASS  the 5th wrong code says to send a new one
+PASS  after 5 wrong codes even the right one is refused
+PASS  a new code cannot be sent within 60 seconds (429, says how long to wait)
+PASS  after 60 seconds a new code is sent (200, with the next wait)
+PASS  …it is a fresh code, and the tries start over
+PASS  …the old code no longer works
+PASS  …and the new code creates the account
+PASS  a code older than 10 minutes is refused
+PASS  a sign-up older than an hour is over: no new code
+PASS  …and expired sign-ups are removed when someone signs up
+PASS  one sign-up can be sent at most 5 codes
+PASS  one address can have 3 unfinished sign-ups; the 4th is refused (429)
+PASS  the right code sent twice at once makes one account (one 201)
+
+all checks passed

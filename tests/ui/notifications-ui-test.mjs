@@ -3,6 +3,7 @@
 // phone and dark mode. Nina uses the browser; everyone else acts through the API from here.
 import { spawn } from 'node:child_process';
 import { followEveryone } from '../harness/fixtures.mjs';
+import { signUp } from '../harness/signup.mjs';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -30,7 +31,7 @@ const cookieOf = (res) => res.headers.getSetCookie().map((c) => c.split(';')[0])
 const run = Date.now().toString(36).slice(-5);
 async function register(name, realName) {
   const username = `${name}_${run}`;
-  const { json, res } = await api('POST', '/auth/register', { username, realName, email: `${username}@example.com`, password: 'supersecret1' });
+  const { json, res } = await signUp(API, { username, realName, email: `${username}@example.com`, password: 'supersecret1' });
   return { cookie: cookieOf(res), userId: json.data.user.userId, username };
 }
 const openChat = async (from, to) => (await api('POST', '/chat/conversations', { userId: to.userId }, from.cookie)).json.data.conversation.conversationId;

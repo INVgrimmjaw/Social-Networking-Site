@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { onSessionExpired } from '../../shared/api/client';
 import { authApi } from './api';
-import type { LoginInput, RegisterInput, User } from './types';
+import type { LoginInput, RegisterInput, SignupStarted, User } from './types';
 
 type AuthContextValue = {
   user: User | null;
@@ -9,7 +9,10 @@ type AuthContextValue = {
   status: 'loading' | 'ready';
   login: (input: LoginInput) => Promise<void>;
   loginWithGoogle: (credential: string) => Promise<void>;
-  register: (input: RegisterInput) => Promise<void>;
+  // Step 1 of signing up: emails a code. Nobody is logged in yet.
+  register: (input: RegisterInput) => Promise<SignupStarted>;
+  // Step 2: the code from the email. Creates the account and logs the new user in.
+  verifySignup: (signupId: string, code: string) => Promise<void>;
   logout: () => Promise<void>;
   // Applies changes the server has confirmed, such as a new profile photo, to the logged-in user.
   updateUser: (changes: Partial<User>) => void;
@@ -39,7 +42,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       status,
       login: async (input) => setUser(await authApi.login(input)),
       loginWithGoogle: async (credential) => setUser(await authApi.loginWithGoogle(credential)),
-      register: async (input) => setUser(await authApi.register(input)),
+      register: (input) => authApi.register(input),
+      verifySignup: async (signupId, code) => setUser(await authApi.verifySignup(signupId, code)),
       // Log out locally even if the server can't be reached.
       logout: async () => {
         await authApi.logout().catch(() => {});

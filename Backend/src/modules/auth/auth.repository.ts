@@ -45,4 +45,51 @@ export const authRepository: AuthRepository = {
     });
     return count === 1;
   },
+
+  // ---- Sign-ups waiting for their emailed code
+
+  createPendingSignup(signup) {
+    return db.pendingSignup.create({ data: { ...signup, codeSentAt: new Date() } });
+  },
+
+  findPendingSignup(signupId) {
+    return db.pendingSignup.findUnique({ where: { signupId } });
+  },
+
+  countPendingSignups(email) {
+    return db.pendingSignup.count({ where: { email } });
+  },
+
+  async useAttempt(signupId, maxAttempts) {
+    const { count } = await db.pendingSignup.updateMany({
+      where: { signupId, attempts: { lt: maxAttempts } },
+      data: { attempts: { increment: 1 } },
+    });
+    return count === 1;
+  },
+
+  async replaceSignupCode(signupId, previousSentAt, codeHash, sentAt) {
+    const { count } = await db.pendingSignup.updateMany({
+      where: { signupId, codeSentAt: previousSentAt },
+      data: { codeHash, codeSentAt: sentAt, codesSent: { increment: 1 }, attempts: 0 },
+    });
+    return count === 1;
+  },
+
+  async claimPendingSignup(signupId, codeHash) {
+    const { count } = await db.pendingSignup.deleteMany({ where: { signupId, codeHash } });
+    return count === 1;
+  },
+
+  async deletePendingSignup(signupId) {
+    await db.pendingSignup.deleteMany({ where: { signupId } });
+  },
+
+  async deletePendingSignupsFor(email) {
+    await db.pendingSignup.deleteMany({ where: { email } });
+  },
+
+  async deletePendingSignupsCreatedBefore(time) {
+    await db.pendingSignup.deleteMany({ where: { createdAt: { lt: time } } });
+  },
 };

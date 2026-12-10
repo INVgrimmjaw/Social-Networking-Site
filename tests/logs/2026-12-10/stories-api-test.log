@@ -1,0 +1,36 @@
+# stories-api-test · 2026-12-10T06:46:04.844Z
+
+
+== Posting anonymously
+PASS  a normal post shows its author
+PASS  posts have cheers (not likes)
+PASS  an anonymous post comes back with isAnonymous and no author
+PASS  the response doesn't contain the author's id, name or username anywhere
+PASS  isAnonymous that isn't true/false -> 400 ["isAnonymous must be true or false"]
+
+== What other people see
+PASS  in the feed the anonymous post has no author
+PASS  …while the normal post still shows Alicia
+PASS  the feed never pairs Alicia's id with the anonymous post
+PASS  searching Alicia's name finds her normal post but not her anonymous one
+PASS  searching her username everywhere doesn't reveal the anonymous post
+PASS  the anonymous post can still be found by what it says
+
+== The public stories feed (no login)
+PASS  GET /api/feed/public works without logging in
+PASS  it only has anonymous stories, none with an author
+PASS  it includes Alicia's anonymous post and not her normal one
+PASS  no user ids, usernames or names anywhere in it
+PASS  the 6 seeded stories are there, exactly once each (seeding twice replaced them)
+PASS  seeded stories start with 40-80 cheers (the counts in stories.ts)
+PASS  5 of the seeded stories have a long written story (400+ words, under 2000)
+PASS  the seeded "Other" story says what it was ("Design challenge")
+PASS  the 6 made-up authors have accounts (one per story)
+PASS  nobody can log in as them (401 for each)
+PASS  seeding deleted the old example-stories account (inspyrex_stories)
+PASS  posts have no saves any more
+PASS  it pages with nextCursor, newest first, without repeats
+PASS  limit is still checked (500 -> 400)
+PASS  the full feed still needs a login (401)
+
+26 passed, 0 failed

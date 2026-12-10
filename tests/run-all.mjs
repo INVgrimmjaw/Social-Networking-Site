@@ -26,6 +26,7 @@ const TMP = join(HERE, '.tmp');
 const DATE = new Date().toISOString().slice(0, 10);
 const LOGS = join(HERE, 'logs', DATE);
 const UPLOADS = join(TMP, 'uploads');
+const OUTBOX = join(TMP, 'outbox'); // harness/signup.mjs reads the sign-up codes from here
 const PG_PORT = 54329;
 const DB_URL = `postgresql://postgres:postgres@localhost:${PG_PORT}/chattest`;
 const SUITE_TIMEOUT_MS = 10 * 60_000;
@@ -42,6 +43,7 @@ const SUITES = [
   { name: 'stories-api-test', file: 'api/stories-api-test.mjs', before: seedStoriesTwice },
   { name: 'cheers-api-test', file: 'api/cheers-api-test.mjs', before: ensureStoriesSeeded },
   { name: 'contact-api-test', file: 'api/contact-api-test.mjs' },
+  { name: 'signup-api-test', file: 'api/signup-api-test.mjs' },
   { name: 'chat-ui-test', file: 'ui/chat-ui-test.mjs' },
   { name: 'notifications-ui-test', file: 'ui/notifications-ui-test.mjs' },
   { name: 'images-ui-test', file: 'ui/images-ui-test.mjs' },
@@ -49,6 +51,7 @@ const SUITES = [
   { name: 'follows-ui-test', file: 'ui/follows-ui-test.mjs' },
   { name: 'hiring-method-ui-test', file: 'ui/hiring-method-ui-test.mjs' },
   { name: 'story-ui-test', file: 'ui/story-ui-test.mjs' },
+  { name: 'signup-ui-test', file: 'ui/signup-ui-test.mjs' },
   { name: 'production-test', file: 'production/production-test.mjs', before: startProductionBackend, env: { ORIGIN: 'http://localhost:3998' } },
 ];
 
@@ -64,8 +67,9 @@ const testEnv = {
   RATE_LIMITS: 'off',
   LOG_REQUESTS: 'on',
   TRUST_PROXY: '0',
-  // The Contact box is on, but its emails are only printed to .tmp/backend-3999.log: with SMTP_HOST empty, an
-  // SMTP_* setup in Backend/src/.env can't make a test run send real emails to your inbox.
+  // Emails (sign-up codes, the Contact box's messages) are saved as files in .tmp/outbox, never sent: with
+  // SMTP_HOST empty, an SMTP_* setup in Backend/src/.env can't make a test run send real emails to your inbox.
+  EMAIL_OUTBOX_DIR: OUTBOX,
   CONTACT_EMAIL_TO: 'owner@example.test',
   SMTP_HOST: '',
 };
@@ -191,6 +195,7 @@ async function main() {
   rmSync(join(TMP, 'pg-data'), { recursive: true, force: true });
   rmSync(UPLOADS, { recursive: true, force: true });
   mkdirSync(UPLOADS, { recursive: true });
+  rmSync(OUTBOX, { recursive: true, force: true });
   mkdirSync(LOGS, { recursive: true });
 
   log('starting PostgreSQL');

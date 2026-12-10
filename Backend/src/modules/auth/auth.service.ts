@@ -2,10 +2,10 @@ import { randomInt } from 'node:crypto';
 import { env } from '../../config/env';
 import { ApiError } from '../../shared/http/ApiError';
 import { type GoogleProfile, verifyGoogleIdToken } from './auth.google';
-import { checkPassword, hashPassword } from './auth.password';
+import { checkPassword } from './auth.password';
 import { authRepository } from './auth.repository';
 import { type AuthTokens, generateAccessToken, generateRefreshToken, hashToken, verifyRefreshToken } from './auth.tokens';
-import type { LoginInput, RegisterInput } from './auth.validators';
+import type { LoginInput } from './auth.validators';
 
 const SESSION_EXPIRED = 'Your session has expired, please log in again';
 
@@ -16,25 +16,11 @@ const newTokens = (userId: string): AuthTokens => ({
 
 // Issues a token pair and stores the refresh token's hash, replacing any earlier one.
 // So each user has one active login: logging in somewhere else ends the previous session.
-const startSession = async (userId: string): Promise<AuthTokens> => {
+// Signing up with an email and password lives in auth.signup.ts, which logs the new user in with this.
+export const startSession = async (userId: string): Promise<AuthTokens> => {
   const tokens = newTokens(userId);
   await authRepository.setRefreshTokenHash(userId, hashToken(tokens.refreshToken));
   return tokens;
-};
-
-// Creates an account with a hashed password and logs the new user straight in.
-export const registerUser = async (input: RegisterInput) => {
-  const taken = await authRepository.findTakenField(input.email, input.username);
-  if (taken) {
-    throw new ApiError(409, taken === 'email' ? 'Email is already registered' : 'Username is already taken');
-  }
-
-  const user = await authRepository.createUser({ ...input, password: await hashPassword(input.password) });
-  // null means someone else took the email or username between the check above and this insert.
-  if (!user) {
-    throw new ApiError(409, 'Email or username is already taken');
-  }
-  return { user, tokens: await startSession(user.userId) };
 };
 
 const WRONG_LOGIN = 'Wrong email/username or password';
@@ -71,8 +57,8 @@ const createGoogleUser = async (profile: GoogleProfile) => {
   for (let attempt = 0; attempt < 5; attempt++) {
     const username = attempt === 0 ? base : `${base}${randomInt(1000, 10000)}`;
     const taken = await authRepository.findTakenField(profile.email, username);
-    // Not linked automatically: emails aren't verified at sign-up, so whoever registered this email
-    // first may not own it, and linking would let them keep a password into the real owner's account.
+    // Not linked automatically: accounts made before sign-up codes existed never proved they own their
+    // email, and linking would let whoever registered it keep a password into the real owner's account.
     if (taken === 'email') {
       throw new ApiError(409, 'An account with this email already exists. Log in with your email and password.');
     }

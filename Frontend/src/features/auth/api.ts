@@ -1,10 +1,19 @@
 import { apiRequest } from '../../shared/api/client';
-import type { AuthProviders, LoginInput, RegisterInput, User } from './types';
+import type { AuthProviders, LoginInput, RegisterInput, SignupStarted, User } from './types';
 
 // The only place the auth feature talks to the backend.
 export const authApi = {
+  // Signing up is two steps: register emails a code, verifySignup checks it and creates the account.
   register: (input: RegisterInput) =>
-    apiRequest<{ user: User }>('/auth/register', { method: 'POST', body: input, skipRefresh: true }).then((data) => data.user),
+    apiRequest<SignupStarted>('/auth/register', { method: 'POST', body: input, skipRefresh: true }),
+
+  verifySignup: (signupId: string, code: string) =>
+    apiRequest<{ user: User }>('/auth/register/verify', { method: 'POST', body: { signupId, code }, skipRefresh: true }).then(
+      (data) => data.user,
+    ),
+
+  resendSignupCode: (signupId: string) =>
+    apiRequest<{ resendAfterSeconds: number }>('/auth/register/resend', { method: 'POST', body: { signupId }, skipRefresh: true }),
 
   login: (input: LoginInput) =>
     apiRequest<{ user: User }>('/auth/login', { method: 'POST', body: input, skipRefresh: true }).then((data) => data.user),

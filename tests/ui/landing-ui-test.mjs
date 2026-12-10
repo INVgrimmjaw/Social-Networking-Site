@@ -4,6 +4,7 @@
 import { spawn } from 'node:child_process';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { signUp } from '../harness/signup.mjs';
 
 const HERE = join(import.meta.dirname, '..', '.tmp', 'landing-ui-test'); // browser profile and screenshots (git-ignored)
 mkdirSync(HERE, { recursive: true });
@@ -15,11 +16,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const run = Date.now().toString(36).slice(-5);
 const username = `land.user${run}`;
-const registered = await fetch(`${API}/auth/register`, {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ username, realName: 'Landing Tester', email: `${username}@example.com`, password: 'supersecret1' }),
-});
+const registered = await signUp(API, { username, realName: 'Landing Tester', email: `${username}@example.com`, password: 'supersecret1' });
 if (registered.status !== 201) throw new Error(`register failed: ${registered.status}`);
 
 const profile = join(HERE, 'edge-profile-landing-test');

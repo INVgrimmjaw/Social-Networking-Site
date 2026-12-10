@@ -3,22 +3,29 @@ import { ApiError } from '../../shared/http/ApiError';
 import { ApiResponse } from '../../shared/http/ApiResponse';
 import { parseInput } from '../../shared/http/validate';
 import { clearAuthCookies, setAuthCookies } from './auth.cookies';
-import {
-  endSession,
-  getSignInProviders,
-  getUserById,
-  loginUser,
-  loginWithGoogle,
-  refreshSession,
-  registerUser,
-} from './auth.service';
-import { googleLoginSchema, loginSchema, registerSchema } from './auth.validators';
+import { endSession, getSignInProviders, getUserById, loginUser, loginWithGoogle, refreshSession } from './auth.service';
+import { completeSignup, resendSignupCode, startSignup } from './auth.signup';
+import { googleLoginSchema, loginSchema, registerSchema, resendSignupSchema, verifySignupSchema } from './auth.validators';
 
-// POST /api/auth/register: creates the account and logs the new user in.
+// POST /api/auth/register: checks the details and emails a code. The account is made by /register/verify.
+// Returns { signupId, email, resendAfterSeconds }.
 export const register = async (req: Request, res: Response) => {
-  const { user, tokens } = await registerUser(parseInput(registerSchema, req.body));
+  const started = await startSignup(parseInput(registerSchema, req.body));
+  res.status(200).json(new ApiResponse(200, started, 'We emailed you a code'));
+};
+
+// POST /api/auth/register/verify: body { signupId, code }. Creates the account and logs the new user in.
+export const verifySignup = async (req: Request, res: Response) => {
+  const { signupId, code } = parseInput(verifySignupSchema, req.body);
+  const { user, tokens } = await completeSignup(signupId, code);
   setAuthCookies(res, tokens);
   res.status(201).json(new ApiResponse(201, { user }, 'Account created'));
+};
+
+// POST /api/auth/register/resend: body { signupId }. Emails a new code; the old one stops working.
+export const resendSignup = async (req: Request, res: Response) => {
+  const { signupId } = parseInput(resendSignupSchema, req.body);
+  res.status(200).json(new ApiResponse(200, await resendSignupCode(signupId), 'We emailed you a new code'));
 };
 
 // POST /api/auth/login: body has email or username, plus password.

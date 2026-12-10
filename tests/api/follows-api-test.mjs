@@ -1,5 +1,6 @@
 // End-to-end checks for follow requests (/api/follows), the messaging rule, and profiles (/api/users/:username,
 // PATCH /api/users/me) against the backend on localhost:3999 (throwaway database).
+import { signUp } from '../harness/signup.mjs';
 const B = 'http://localhost:3999/api';
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -24,7 +25,7 @@ for (let i = 0; i < 60; i++) {
 }
 
 async function register(user) {
-  const r = await call('POST', '/auth/register', { password: 'supersecret1', ...user });
+  const r = await signUp(B, { password: 'supersecret1', ...user });
   if (r.status !== 201) throw new Error(`register failed ${show(r)}`);
   return { cookie: r.res.headers.getSetCookie().map((c) => c.split(';')[0]).join('; '), user: r.json.data.user };
 }

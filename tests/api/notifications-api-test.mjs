@@ -1,6 +1,7 @@
 // End-to-end checks for /api/notifications and how chat feeds it, against the backend on
 // localhost:3999 (fresh real PostgreSQL). Run after chat-api-test.mjs: it registers its own users.
 import { followEveryone } from '../harness/fixtures.mjs';
+import { signUp } from '../harness/signup.mjs';
 const B = 'http://localhost:3999/api';
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -25,7 +26,7 @@ for (let i = 0; i < 60; i++) {
 }
 
 async function register(user) {
-  const r = await call('POST', '/auth/register', { password: 'supersecret1', ...user });
+  const r = await signUp(B, { password: 'supersecret1', ...user });
   if (r.status !== 201) throw new Error(`register failed ${show(r)}`);
   return { cookie: r.res.headers.getSetCookie().map((c) => c.split(';')[0]).join('; '), user: r.json.data.user };
 }

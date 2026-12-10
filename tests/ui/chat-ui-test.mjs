@@ -3,6 +3,7 @@
 // Expects the database as chat-api-test.mjs leaves it.
 import { spawn } from 'node:child_process';
 import { followEveryone } from '../harness/fixtures.mjs';
+import { signUp } from '../harness/signup.mjs';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -34,7 +35,7 @@ const zoe = await login('zoe.m');
 const pct = await login('fifty_pct');
 const priyaApi = await login('priya.s');
 const priyaId = await userIdOf(priyaApi);
-const maya = cookieOf((await api('POST', '/auth/register', { username: 'maya.r', email: 'maya@example.com', realName: 'Maya Rao', password: 'supersecret1' })).res);
+const maya = cookieOf((await signUp(API, { username: 'maya.r', email: 'maya@example.com', realName: 'Maya Rao', password: 'supersecret1' })).res);
 // Messaging needs an accepted follow; these tests are about chat, so everyone follows everyone.
 await followEveryone();
 

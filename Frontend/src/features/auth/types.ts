@@ -18,7 +18,14 @@ export type RegisterInput = {
   realName: string;
 };
 
-export type LoginInput = ({ email: string } | { username: string }) & { password: string };
+// A sign-up waiting for the code emailed to it. Mirrors SignupStarted in Backend/src/modules/auth/auth.signup.ts.
+export type SignupStarted = {
+  signupId: string;
+  email: string;
+  resendAfterSeconds: number;
+};
+
+export type LoginInput =({ email: string } | { username: string }) & { password: string };
 
 // Extra sign-in options the backend has switched on. Mirrors getSignInProviders in auth.service.ts.
 export type AuthProviders = {

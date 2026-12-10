@@ -1,12 +1,10 @@
 // API checks for the Contact box (POST /api/contact, logged-in users only) against the test backend on
-// localhost:3999. run-all.mjs turns it on with CONTACT_EMAIL_TO=owner@example.test and no mail server, so each
-// email is printed to .tmp/backend-3999.log instead of sent; these checks read them there. The daily limit
-// (5 per user) needs rate limits on, so production-test checks it.
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+// localhost:3999. run-all.mjs turns it on with CONTACT_EMAIL_TO=owner@example.test and saves emails to
+// .tmp/outbox instead of sending them; these checks read them there. The daily limit (5 per user) needs rate
+// limits on, so production-test checks it.
+import { lastEmailTo, signUp } from '../harness/signup.mjs';
 
 const B = 'http://localhost:3999/api';
-const LOG = join(import.meta.dirname, '..', '.tmp', 'backend-3999.log');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function call(body, cookie) {
@@ -26,11 +24,11 @@ function check(label, ok, detail = '') {
 const show = (r) => `${r.status} ${JSON.stringify(r.json)}`.slice(0, 400);
 const says = (r, text) => JSON.stringify(r.json).includes(text);
 
-// The printed email whose text contains `marker`, or null.
+// The newest Contact email, written out with its headers, if its text contains `marker`; otherwise null.
 const printedEmail = (marker) => {
-  const emails = readFileSync(LOG, 'utf8').split('--- Email (printed here').slice(1);
-  const email = emails.find((e) => e.includes(marker));
-  return email ? email.slice(0, email.indexOf('--- End of email')) : null;
+  const email = lastEmailTo('owner@example.test');
+  if (!email?.text.includes(marker)) return null;
+  return [`To: ${email.to}`, ...(email.replyTo ? [`Reply-To: ${email.replyTo}`] : []), `Subject: ${email.subject}`, '', email.text, ''].join('\n');
 };
 
 for (let i = 0; i < 60; i++) {
@@ -39,11 +37,7 @@ for (let i = 0; i < 60; i++) {
 
 const run = Date.now().toString(36).slice(-5);
 const username = `ct.${run}`;
-const reg = await fetch(`${B}/auth/register`, {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ username, email: `${username}@example.com`, realName: 'Contact Tester', password: 'supersecret1' }),
-});
+const reg = await signUp(B, { username, email: `${username}@example.com`, realName: 'Contact Tester', password: 'supersecret1' });
 if (reg.status !== 201) throw new Error(`register failed: ${reg.status}`);
 const cookie = reg.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
 
@@ -59,7 +53,7 @@ r = await call({ message: `  Please add a dark mode. ${marker} <b>not bold</b>\n
 check('a logged-in user can send a message (200 "Message sent")', r.status === 200 && r.json.message === 'Message sent', show(r));
 await wait(200);
 const email = printedEmail(marker);
-check('it is emailed to CONTACT_EMAIL_TO with the fixed subject', !!email && email.includes('To: owner@example.test') && email.includes('Subject: New message from the InspyreX Contact box'), email ?? 'not in the log');
+check('it is emailed to CONTACT_EMAIL_TO with the fixed subject', !!email && email.includes('To: owner@example.test') && email.includes('Subject: New message from the InspyreX Contact box'), email ?? 'not in the outbox');
 check('the email says who sent it: name, @username and account email',
   !!email && email.includes(`From: Contact Tester (@${username})`) && email.includes(`Email: ${username}@example.com`), email ?? '');
 check('replies go to their account email; an email field in the request is ignored',

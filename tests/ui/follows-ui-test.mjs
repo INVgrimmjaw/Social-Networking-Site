@@ -6,6 +6,7 @@ import { spawn } from 'node:child_process';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
+import { signUp } from '../harness/signup.mjs';
 
 const require = createRequire(new URL('../../Backend/package.json', import.meta.url));
 const sharp = require('sharp');
@@ -36,9 +37,7 @@ async function api(method, path, { body, cookie } = {}) {
 }
 const cookieOf = (res) => res.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
 async function register(username, realName) {
-  const { json, res } = await api('POST', '/auth/register', {
-    body: { username, realName, email: `${username}@example.com`, password: 'supersecret1' },
-  });
+  const { json, res } = await signUp(API, { username, realName, email: `${username}@example.com`, password: 'supersecret1' });
   return { cookie: cookieOf(res), userId: json.data.user.userId, username };
 }
 const story = (role, company, isAnonymous = false) => ({

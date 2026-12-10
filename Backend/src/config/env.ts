@@ -57,6 +57,9 @@ export const env = {
   // The sender emails show. Defaults to SMTP_USER, which is right when that's an email address (Gmail);
   // set it when it isn't (Amazon SES). Can include a name: InspyreX <hello@your-domain.com>.
   emailFrom: process.env['EMAIL_FROM']?.trim() || process.env['SMTP_USER']?.trim() || '',
+  // For automated tests only: save each email as a file in this folder instead of sending it, so a test
+  // can read the sign-up code. Takes the place of SMTP_* when set.
+  emailOutboxDir: process.env['EMAIL_OUTBOX_DIR']?.trim() ? path.resolve(process.env['EMAIL_OUTBOX_DIR'].trim()) : null,
 
   // ---- Production settings (all optional)
   // How many proxies (load balancer, host's router) sit in front of the app, so req.ip is the visitor's
@@ -76,9 +79,13 @@ if (!Number.isInteger(env.trustProxy) || env.trustProxy < 0) problems.push('TRUS
 if (!Number.isInteger(env.databasePoolSize) || env.databasePoolSize < 1) problems.push('DATABASE_POOL_SIZE must be a whole number of at least 1.');
 if (env.isProduction && !env.rateLimits) problems.push('RATE_LIMITS=off is only for tests; remove it in production.');
 if (env.smtp && (!Number.isInteger(env.smtp.port) || env.smtp.port < 1)) problems.push('SMTP_PORT must be a port number, such as 587.');
-// In production an unsent message would only reach the log, which nobody reads.
+// In production an unsent email would only reach the log, which nobody reads.
 if (env.isProduction && env.contactEmailTo && !env.smtp) {
   problems.push('CONTACT_EMAIL_TO needs SMTP_HOST, SMTP_USER and SMTP_PASS in production, so messages are really emailed.');
+}
+// Signing up with an email and password needs the code that is emailed to it.
+if (env.isProduction && !env.smtp && !env.emailOutboxDir) {
+  problems.push('Sign-up emails a code, so production needs SMTP_HOST, SMTP_USER and SMTP_PASS.');
 }
 
 // With one shared secret, a refresh token would also be accepted as an access token.

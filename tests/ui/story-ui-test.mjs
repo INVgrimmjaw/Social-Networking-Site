@@ -3,6 +3,7 @@
 import { spawn } from 'node:child_process';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { signUp } from '../harness/signup.mjs';
 
 const HERE = join(import.meta.dirname, '..', '.tmp', 'story-ui-test'); // browser profile and screenshots (git-ignored)
 mkdirSync(HERE, { recursive: true });
@@ -24,7 +25,7 @@ async function api(method, path, { body, cookie } = {}) {
 }
 const run = Date.now().toString(36).slice(-4);
 const username = `sol.ui${run}`;
-const { res: regRes } = await api('POST', '/auth/register', { body: { username, realName: 'Hana Mori', email: `${username}@example.com`, password: 'supersecret1' } });
+const { res: regRes } = await signUp(API, { username, realName: 'Hana Mori', email: `${username}@example.com`, password: 'supersecret1' });
 const cookie = regRes.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
 
 // ---------- Browser

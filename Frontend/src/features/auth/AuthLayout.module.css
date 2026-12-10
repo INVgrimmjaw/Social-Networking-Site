@@ -36,6 +36,14 @@
   margin-top: 22px;
 }
 
+/* A short confirmation inside a form, such as "We sent you a new code." */
+.notice {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  font-size: 0.9375rem;
+}
+
 .footer {
   margin-top: 22px;
   color: var(--on-page-muted);

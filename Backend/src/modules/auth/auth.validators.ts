@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { SIGNUP_CODE } from './auth.options';
 
 // Usernames and emails are stored lowercase, so "John" and "john" can't both sign up.
 export const registerSchema = z.object({
@@ -39,6 +40,22 @@ export const googleLoginSchema = z.object({
     .min(1, 'Google credential is required')
     .max(10_000, 'Google credential is too long'),
 });
+
+const signupId = z.uuid('signupId must be the ID the sign-up step returned');
+
+// POST /register/verify: the sign-up from the first step and the code from the email. Spaces are ignored ("123 456").
+export const verifySignupSchema = z.object({
+  signupId,
+  code: z
+    .string({ error: 'Enter the code from the email' })
+    .transform((value) => value.replace(/\s+/g, ''))
+    .pipe(
+      z.string().regex(new RegExp(`^\\d{${SIGNUP_CODE.codeDigits}}$`), `The code is the ${SIGNUP_CODE.codeDigits} digits in the email`),
+    ),
+});
+
+// POST /register/resend: the sign-up that needs a new code.
+export const resendSignupSchema = z.object({ signupId });
 
 export type RegisterInput = z.output<typeof registerSchema>;
 export type LoginInput = z.output<typeof loginSchema>;

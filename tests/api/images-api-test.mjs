@@ -8,6 +8,7 @@ import { crc32 } from 'node:zlib';
 const require = createRequire(new URL('../../Backend/package.json', import.meta.url));
 const sharp = require('sharp');
 
+import { signUp } from '../harness/signup.mjs';
 const B = 'http://localhost:3999/api';
 const TEST_UPLOADS = join(process.env.TEST_UPLOADS_DIR ?? join(import.meta.dirname, '..', '.tmp', 'uploads'), 'images');
 const PROJECT_UPLOADS = join(import.meta.dirname, '..', '..', 'Backend', 'uploads');
@@ -45,9 +46,7 @@ const cookieOf = (res) => res.headers.getSetCookie().map((c) => c.split(';')[0])
 const run = Date.now().toString(36).slice(-5);
 async function register(name, realName) {
   const username = `${name}_${run}`;
-  const { json, res, status } = await call('POST', '/auth/register', {
-    body: { username, realName, email: `${username}@example.com`, password: 'supersecret1' },
-  });
+  const { json, res, status } = await signUp(B, { username, realName, email: `${username}@example.com`, password: 'supersecret1' });
   if (status !== 201) throw new Error(`register ${status} ${JSON.stringify(json)}`);
   return { cookie: cookieOf(res), userId: json.data.user.userId, username };
 }

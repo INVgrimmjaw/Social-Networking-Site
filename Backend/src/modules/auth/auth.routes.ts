@@ -1,16 +1,18 @@
 import { Router } from 'express';
-import { google, login, logout, me, providers, refresh, register } from './auth.controller';
+import { google, login, logout, me, providers, refresh, register, resendSignup, verifySignup } from './auth.controller';
 import { rateLimit } from '../../shared/http/rateLimit';
 import { requireAuth } from './auth.middleware';
 import { AUTH_RATE_LIMITS } from './auth.options';
 
-// Signing in, signing up and Google sign-in share one limit per address (see auth.options.ts),
-// so they can't be used to guess passwords or create accounts in bulk.
+// Signing in, signing up (with its code steps) and Google sign-in share one limit per address
+// (see auth.options.ts), so they can't be used to guess passwords or codes, or create accounts in bulk.
 const signInLimit = rateLimit(AUTH_RATE_LIMITS.signIn);
 
 const router = Router();
 
 router.post('/register', signInLimit, register);
+router.post('/register/verify', signInLimit, verifySignup);
+router.post('/register/resend', signInLimit, resendSignup);
 router.post('/login', signInLimit, login);
 router.post('/google', signInLimit, google);
 router.get('/providers', providers);

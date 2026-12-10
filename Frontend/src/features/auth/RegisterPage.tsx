@@ -7,16 +7,21 @@ import { useAuth } from './AuthContext';
 import { AuthLayout } from './AuthLayout';
 import styles from './AuthLayout.module.css';
 import { GoogleSignIn } from './GoogleSignIn';
-import type { RegisterInput } from './types';
+import { clearPendingSignup, loadPendingSignup, savePendingSignup } from './pendingSignup';
+import { SignupCodeStep } from './SignupCodeStep';
+import type { RegisterInput, SignupStarted } from './types';
 
 const emptyForm: RegisterInput = { realName: '', username: '', email: '', password: '' };
 
-// /register: name, username, email and password, or Google. The backend checks each field; its messages show above the form.
+// /register: name, username, email and password, or Google. The backend checks each field; its messages show above
+// the form. Then a code is emailed and SignupCodeStep asks for it; the account only exists once the code is entered.
 export function RegisterPage() {
   const { register } = useAuth();
   const [form, setForm] = useState<RegisterInput>(emptyForm);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<unknown>(null);
+  // The sign-up waiting for its code, also after a reload of this tab.
+  const [signup, setSignup] = useState<SignupStarted | null>(loadPendingSignup);
 
   const update = (field: keyof RegisterInput) => (event: { target: { value: string } }) =>
     setForm((current) => ({ ...current, [field]: event.target.value }));
@@ -26,13 +31,23 @@ export function RegisterPage() {
     setSubmitting(true);
     setError(null);
     try {
-      // On success the user is logged in and the route guard moves them on to the feed.
-      await register(form);
+      const started = await register(form);
+      savePendingSignup(started);
+      setSignup(started);
     } catch (err) {
       setError(err);
+    } finally {
       setSubmitting(false);
     }
   }
+
+  // Back to the form, with what was typed still there, to fix a detail or use another email.
+  function backToForm() {
+    clearPendingSignup();
+    setSignup(null);
+  }
+
+  if (signup) return <SignupCodeStep signup={signup} onBack={backToForm} />;
 
   return (
     <AuthLayout
