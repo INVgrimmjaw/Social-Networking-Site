@@ -13,6 +13,11 @@
   justify-content: center;
 }
 
+/* Until Google's real button is in place (see GoogleButton): invisible, but still taking its space. */
+.waiting {
+  visibility: hidden;
+}
+
 .status {
   display: flex;
   align-items: center;

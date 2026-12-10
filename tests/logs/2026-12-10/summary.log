@@ -1,8 +1,8 @@
-InspyreX end-to-end run · 2026-12-10T07:15:58.324Z
-Code: 2e40ad4 feat(auth) : email a 6-digit code at sign-up and create the account only after it's entered (plus uncommitted changes)
+InspyreX end-to-end run · 2026-12-10T07:39:19.983Z
+Code: 59b9319 fix(auth) : keep the Google button's space while it loads so the login form doesn't jump (plus uncommitted changes)
 Node v26.8.1 · win32
 
-PASS  story-ui-test             16 passed   0 failed    21 s
-PASS  signup-ui-test            12 passed   0 failed    22 s
+PASS  story-ui-test             16 passed   0 failed    16 s
+PASS  signup-ui-test            12 passed   0 failed    11 s
 
 2 suites · 28 checks passed · 0 failed · ALL PASSED

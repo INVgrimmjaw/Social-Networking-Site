@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { cx } from '../../shared/ui/cx';
 import { FormError } from '../../shared/ui/FormError';
 import { Spinner } from '../../shared/ui/Spinner';
 import { useAuth } from './AuthContext';
@@ -12,10 +13,16 @@ type ButtonProps = {
   onLoadError: (error: unknown) => void;
 };
 
-// Google's own button, drawn by Google's script into this div.
+// If Google's real button hasn't arrived by then (a blocked frame, a slow network), show whatever it drew.
+const SHOW_ANYWAY_AFTER_MS = 3000;
+
+// Google's own button, drawn by Google's script into this div. The script first draws a quick stand-in, then
+// swaps in its real button inside an iframe, which redraws the text in a bolder font. So the div stays invisible
+// (its space kept) until the iframe has its size, and the button appears once, already in its final look.
 function GoogleButton({ clientId, onCredential, onLoadError }: ButtonProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const onCredentialRef = useRef(onCredential);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     onCredentialRef.current = onCredential;
@@ -25,6 +32,15 @@ function GoogleButton({ clientId, onCredential, onLoadError }: ButtonProps) {
     const container = containerRef.current;
     if (!container) return;
     let cancelled = false;
+    setReady(false);
+
+    const realButtonShown = () => (container.querySelector('iframe')?.getBoundingClientRect().height ?? 0) > 0;
+    // Google changes the iframe's size and style as it swaps the buttons, which shows up as changes in this div.
+    const watcher = new MutationObserver(() => {
+      if (realButtonShown()) setReady(true);
+    });
+    watcher.observe(container, { childList: true, subtree: true, attributes: true });
+    const showAnyway = setTimeout(() => setReady(true), SHOW_ANYWAY_AFTER_MS);
 
     setGoogleCredentialHandler((credential) => onCredentialRef.current(credential));
     loadGoogleIdentity(clientId)
@@ -45,11 +61,13 @@ function GoogleButton({ clientId, onCredential, onLoadError }: ButtonProps) {
 
     return () => {
       cancelled = true;
+      watcher.disconnect();
+      clearTimeout(showAnyway);
       container.replaceChildren();
     };
   }, [clientId, onLoadError]);
 
-  return <div ref={containerRef} className={styles.button} />;
+  return <div ref={containerRef} className={cx(styles.button, !ready && styles.waiting)} />;
 }
 
 // While the sign-in options are still loading: the same space, with the "or" divider, and the button's place
