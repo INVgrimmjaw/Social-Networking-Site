@@ -72,7 +72,7 @@ check('an old or unknown "by" (a page from before a deploy) searches everything 
   oldScope.status === 200 && oldScopeIds.includes(namedPost?.postId) && !oldScopeIds.includes(anonPost?.postId), `${oldScope.status} ${JSON.stringify(oldScopeIds)}`);
 const byUsername = await call('GET', `/explore?q=${alice.username}&by=all`, { cookie: bob.cookie });
 check("searching her username everywhere doesn't reveal the anonymous post", !(byUsername.json?.data?.posts ?? []).some((p) => p.postId === anonPost?.postId));
-const byContent = await call('GET', `/explore?q=${encodeURIComponent('Anonymous Platform')}&by=words`, { cookie: bob.cookie });
+const byContent = await call('GET', `/explore?q=${encodeURIComponent('Anonymous Platform')}&by=all`, { cookie: bob.cookie });
 check('the anonymous post can still be found by what it says', (byContent.json?.data?.posts ?? []).some((p) => p.postId === anonPost?.postId && p.author === null));
 
 section('The public stories feed (no login)');

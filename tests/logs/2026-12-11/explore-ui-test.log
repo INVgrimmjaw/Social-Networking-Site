@@ -1,0 +1,22 @@
+# explore-ui-test · 2026-12-11T06:51:26.767Z
+
+PASS  People lists everyone with that name: someone who never posted and someone who only posted anonymously too
+PASS  …but not the person searching
+PASS  each person shows their @username and links to their profile
+PASS  the box says "Name or @username" and the People choice is the one pressed
+  saved explore-people.png
+PASS  clicking a person opens their profile
+PASS  "@username" finds that person
+PASS  no match says so and offers to search everything
+PASS  All shows a People section first, then the stories
+PASS  …with the first 3 people
+PASS  …and the anonymous post isn't found by its author's name
+  saved explore-all.png
+PASS  "See all people" switches to People with everyone
+PASS  no errors in the browser console
+PASS  a refused story search shows "No stories match", not an error list
+PASS  a refused people search shows "No one matches", not an error list
+PASS  a failed search says it couldn't search just now, with Try again and no error list
+  saved explore-search-failed.png
+
+ALL PASSED

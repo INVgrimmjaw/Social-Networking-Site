@@ -6,14 +6,14 @@ import type { PostSearchField } from '../posts';
 // users module's search (GET /api/users), so people who haven't posted show up too.
 // To add a choice, add it to both lists below (TypeScript points out one missing from the second)
 // and to Frontend/src/features/explore/scopes.ts.
-export const SEARCH_SCOPES = ['all', 'company', 'words'] as const;
+export const SEARCH_SCOPES = ['all', 'company'] as const;
 
 export type SearchScope = (typeof SEARCH_SCOPES)[number];
 
+// All also looks in what posts say (content), so words in a story are found there.
 export const FIELDS_BY_SCOPE: Record<SearchScope, PostSearchField[]> = {
   all: ['company', 'author', 'content'],
   company: ['company'],
-  words: ['content'],
 };
 
 // Per logged-in user. A search is one of the heavier queries, so it's capped well above normal browsing.

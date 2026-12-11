@@ -70,7 +70,7 @@ check('the feed returns the post with its words', inFeed?.content.hiringMethodOt
 check('no post in the feed has appliedThrough', (r.json?.data?.posts ?? []).every((p) => !('appliedThrough' in p.content)));
 r = await call('GET', `/explore?q=${encodeURIComponent(`hackathon tidewater ${run}`)}&by=all`, undefined, cookie);
 check('Explore finds it by what was typed for "Other"', r.status === 200 && (r.json?.data?.posts ?? []).some((p) => p.postId === other?.postId), show(r));
-r = await call('GET', `/explore?q=${encodeURIComponent(`zebracorn${run}`)}&by=words`, undefined, cookie);
+r = await call('GET', `/explore?q=${encodeURIComponent(`zebracorn${run}`)}&by=all`, undefined, cookie);
 check('...but not by words that were dropped', r.status === 200 && (r.json?.data?.posts ?? []).length === 0, show(r));
 
 console.log(failures ? `\n${failures} FAILED` : '\nALL PASSED');
