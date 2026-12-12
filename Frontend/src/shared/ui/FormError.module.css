@@ -1,18 +1,24 @@
+/* A form's error: plain text in the danger colour with a small icon, no box around it. */
 .error {
-  padding: 12px 14px;
-  border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent);
-  border-radius: var(--radius-sm);
-  background: var(--danger-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   color: var(--danger);
   font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
 }
 
-.message {
-  font-weight: 600;
+.line {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
 }
 
-.list {
-  margin-top: 4px;
-  padding-left: 18px;
-  list-style: disc;
+/* The icon sits on the first line of text, even when the message wraps. */
+.line svg {
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  flex-shrink: 0;
 }

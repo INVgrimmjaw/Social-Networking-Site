@@ -119,6 +119,17 @@ try {
   // ---------- The form, then the code step
   await go('/register');
   await waitFor(`__heading() === 'Create your account'`, 'sign-up form');
+
+  // ---------- A detail the server refuses: one plain line, no box with a heading and a list
+  await fillForm();
+  await evaluate(`__setField('Username', 'L 101')`);
+  await submit('Create account');
+  await waitFor(`__alert().length > 0`, 'username refused');
+  const refused = await evaluate(`(() => { const a = document.querySelector('[role=alert]'); return { text: a.textContent.trim(), lists: a.querySelectorAll('ul, li').length, background: getComputedStyle(a).backgroundColor }; })()`);
+  check('a refused username is said in one plain line, with no "Please fix the following" box or list',
+    refused.text === 'Username must be 3-30 characters: letters, numbers, _ or .' && refused.lists === 0 && refused.background === 'rgba(0, 0, 0, 0)', JSON.stringify(refused));
+  await shot('signup-refused-username');
+
   await fillForm();
   await submit('Create account');
   await waitFor(`__heading() === 'Check your email'`, 'code step');

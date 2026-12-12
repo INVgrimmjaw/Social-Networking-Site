@@ -1,0 +1,13 @@
+# google-ui-test · 2026-12-12T13:22:11.285Z
+
+PASS  a first-time Google sign-in asks "Choose your username", saying which Google account it is
+PASS  …with a suggestion from the email filled in
+  saved google-choose-username.png
+PASS  a taken username says so, and the step stays
+PASS  Cancel goes back to the login page, with no account made
+PASS  choosing a free username creates the account and opens the feed, logged in as @zara.pickedg1z38
+PASS  signing in with Google again goes straight to the feed, no username step
+PASS  "Continue with Google" on the sign-up page asks for a username too
+PASS  no errors in the browser console
+
+ALL PASSED

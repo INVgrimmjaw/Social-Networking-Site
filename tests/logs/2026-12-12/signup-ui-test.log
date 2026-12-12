@@ -1,0 +1,21 @@
+# signup-ui-test · 2026-12-12T13:21:56.509Z
+
+PASS  a refused username is said in one plain line, with no "Please fix the following" box or list
+  saved signup-refused-username.png
+PASS  after the form, "Check your email" says where the 6-digit code went
+PASS  the Code field asks for numbers, lets phones offer the code from the email, and has the focus
+PASS  "Send a new code" waits, counting down the seconds
+PASS  "Back to sign-up" is there
+  saved signup-code-phone.png
+PASS  the page stays inside a phone screen too
+  saved signup-code.png
+PASS  a wrong code shows the error and how many tries are left
+PASS  reloading the page keeps the code step (and the address)
+PASS  "Back to sign-up" returns to the form
+PASS  typing or pasting "123 456" keeps just the digits
+PASS  the right code creates the account and opens the feed, logged in
+PASS  …and the waiting sign-up is forgotten in this tab
+  saved signup-done.png
+PASS  no errors in the browser console
+
+ALL PASSED

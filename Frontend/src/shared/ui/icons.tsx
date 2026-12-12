@@ -99,6 +99,16 @@ export function ArrowRightIcon() {
   );
 }
 
+// Next to a form's error message.
+export function AlertCircleIcon() {
+  return (
+    <svg {...iconProps}>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 8v4M12 16h.01" />
+    </svg>
+  );
+}
+
 // Following, and accepted follow requests.
 export function CheckIcon() {
   return (

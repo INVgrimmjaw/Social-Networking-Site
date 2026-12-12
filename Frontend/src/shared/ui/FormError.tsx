@@ -1,23 +1,23 @@
 import { ApiError } from '../api/client';
 import styles from './FormError.module.css';
+import { AlertCircleIcon } from './icons';
 
-// Shows an error from a failed request. Validation errors list every problem the server found.
+// Shows what went wrong with a request, in plain words: each problem the server found on its own line
+// (such as "Username must be 3-30 characters…"), or the request's own message.
 export function FormError({ error }: { error: unknown }) {
   if (!error) return null;
 
   const details = error instanceof ApiError ? error.errors : [];
-  const message = details.length > 0 ? 'Please fix the following:' : error instanceof Error ? error.message : 'Something went wrong';
+  const lines = details.length > 0 ? details : [error instanceof Error ? error.message : 'Something went wrong. Please try again.'];
 
   return (
     <div className={styles.error} role="alert">
-      <p className={styles.message}>{message}</p>
-      {details.length > 0 && (
-        <ul className={styles.list}>
-          {details.map((detail) => (
-            <li key={detail}>{detail}</li>
-          ))}
-        </ul>
-      )}
+      {lines.map((line) => (
+        <p key={line} className={styles.line}>
+          <AlertCircleIcon />
+          <span>{line}</span>
+        </p>
+      ))}
     </div>
   );
 }
