@@ -1,4 +1,4 @@
-// What Explore's "words" search looks in, flattened into one lowercase string stored with each post
+// What Explore searches in a post's own text, flattened into one lowercase string stored with each post
 // (Content.searchText). Searching one prepared column is several times faster than checking the role,
 // the story and every detail value separately for every word. Posts aren't edited, so it's written
 // once, when the post is created; `npm run db:backfill-search` fills it in for older posts.
