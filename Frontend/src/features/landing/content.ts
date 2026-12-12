@@ -12,7 +12,7 @@ export const HERO = {
   titleLines: ['Every hard-won', 'story', 'deserves a'], // followed by the gold titleAccent
   titleAccent: 'stage.',
   text: `Months of applications, rejections and interview rounds — and then the yes. ${APP_NAME} is where people share the story of how they got there, and cheer each other on so the next person finds their way too.`,
-  primary: { label: 'Share your story', href: '/register' },
+  primary: { label: 'Share your story', href: '/login' }, // the login page links to creating an account
   secondary: { label: 'Explore stories', href: '#stories' },
   proof: {
     title: 'Join people who never gave up',
@@ -54,13 +54,13 @@ export const STORIES = {
   shown: 6,
   viewAll: { label: 'View all stories', href: '/stories' },
   empty: 'No stories yet. Yours could be the first.',
-  emptyAction: { label: 'Share your story', href: '/register' },
+  emptyAction: { label: 'Share your story', href: '/login' },
 };
 
 export const JOIN = {
   titleLines: ['Your story could be the reason', 'someone'], // followed by the gold titleAccent
   titleAccent: 'doesn’t give up.',
   text: 'Still searching? Every story here started with rejections. Already hired? Share how you did it.',
-  primary: { label: 'Share your story — it’s free', href: '/register' },
+  primary: { label: 'Share your story — it’s free', href: '/login' },
   secondary: { label: 'Browse stories', href: '/stories' },
 };

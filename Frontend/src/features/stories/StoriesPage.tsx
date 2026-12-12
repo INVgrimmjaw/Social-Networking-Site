@@ -44,7 +44,7 @@ export function StoriesPage() {
         {status === 'ready' && stories.length === 0 && (
           <div className={styles.notice}>
             <p>No stories yet. Yours could be the first.</p>
-            <ButtonLink to="/register" arrow>
+            <ButtonLink to="/login" arrow>
               Share your story
             </ButtonLink>
           </div>

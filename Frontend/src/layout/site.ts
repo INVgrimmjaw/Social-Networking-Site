@@ -13,7 +13,8 @@ export const GUEST_HEADER = {
     { label: 'Community', section: 'community' },
   ],
   logIn: { label: 'Log in', href: '/login' },
-  join: { label: 'Share your story', href: '/register' },
+  // Like Log in, it opens the login page, which links to creating an account.
+  join: { label: 'Share your story', href: '/login' },
 };
 
 export const FOOTER = {

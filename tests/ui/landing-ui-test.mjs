@@ -220,6 +220,11 @@ try {
     check(`${label} glows gold on hover`, glowing(shadow), shadow);
   }
 
+  // ---------- Every "Share your story" opens the login page (which links to creating an account)
+  const shareLinks = await evaluate(`[...document.querySelectorAll('a')].filter((a) => a.textContent.trim().startsWith('Share your story')).map((a) => a.getAttribute('href'))`);
+  check('every "Share your story" button goes to the login page, like Log in',
+    shareLinks.length >= 3 && shareLinks.every((href) => href === '/login'), JSON.stringify(shareLinks));
+
   // ---------- The stories page, and the shared look on the guest pages
   await evaluate(`__find('View all stories').click(); true`);
   await waitFor(`location.pathname === '/stories' && document.querySelectorAll('main article').length >= 6`, 'stories page');
