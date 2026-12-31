@@ -29,29 +29,7 @@
   align-items: flex-start;
 }
 
-.badge {
-  display: inline-flex;
-  padding: 7px 15px;
-  align-items: center;
-  gap: 10px;
-  border: 1px solid rgb(250 205 94 / 0.38);
-  border-radius: 999px;
-  background: rgb(250 205 94 / 0.06);
-  color: #f5dc9a;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.badgeDot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--gold);
-  box-shadow: 0 0 10px rgb(250 205 94 / 0.8);
-}
-
 .title {
-  margin-top: 26px;
   font-size: clamp(42px, 5vw, 72px);
   font-weight: 800;
   letter-spacing: -0.035em;

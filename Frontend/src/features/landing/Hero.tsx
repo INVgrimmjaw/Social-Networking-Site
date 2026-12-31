@@ -15,10 +15,6 @@ export function Hero({ stories }: { stories: Post[] }) {
     <section className={styles.hero} aria-labelledby="hero-title">
       <div className={cx(page.container, styles.inner)}>
         <div className={styles.copy}>
-          <p className={styles.badge}>
-            <span className={styles.badgeDot} aria-hidden="true" />
-            {HERO.badge}
-          </p>
           <h1 id="hero-title" className={styles.title}>
             <Lines lines={HERO.titleLines} /> <span className={page.accent}>{HERO.titleAccent}</span>
           </h1>

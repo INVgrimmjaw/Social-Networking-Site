@@ -8,7 +8,6 @@ import { APP_NAME } from '../../config';
 export type AvatarTone = 'green' | 'gold' | 'forest' | 'silver';
 
 export const HERO = {
-  badge: '1,240 stories shared this month',
   titleLines: ['Every hard-won', 'story', 'deserves a'], // followed by the gold titleAccent
   titleAccent: 'stage.',
   text: `Months of applications, rejections and interview rounds — and then the yes. ${APP_NAME} is where people share the story of how they got there, and cheer each other on so the next person finds their way too.`,
