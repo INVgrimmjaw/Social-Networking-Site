@@ -12,6 +12,9 @@ export const NOTIFICATION_TYPES = {
   follow_request: { groups: false },
   // Someone accepted your follow request, so you can now message them. subjectId: who accepted.
   follow_accepted: { groups: false },
+  // Someone commented on your story. subjectId: the postId. data: { preview } of the newest comment and { role }
+  // of the story, so you know which one. Several comments on one story group into one notification.
+  new_comment: { groups: true },
 } as const satisfies Record<string, { groups: boolean }>;
 
 export type NotificationType = keyof typeof NOTIFICATION_TYPES;

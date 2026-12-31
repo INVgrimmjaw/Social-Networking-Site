@@ -47,6 +47,25 @@ const DISPLAYS: Record<string, Display> = {
     detail: () => 'You can message them now.',
     link: actorProfile,
   },
+  // There's no page for one story, so opening it only marks it read; the role says which story it was.
+  new_comment: {
+    icon: <ChatIcon />,
+    text: (notification) => {
+      const role = typeof notification.data.role === 'string' ? notification.data.role : null;
+      const story = role ? <>your story “{role}”</> : 'your story';
+      return notification.eventCount === 1 ? (
+        <>
+          <strong>{actorName(notification)}</strong> commented on {story}
+        </>
+      ) : (
+        <>
+          <strong>{actorName(notification)}</strong> and others left {notification.eventCount} comments on {story}
+        </>
+      );
+    },
+    detail: (notification) => (typeof notification.data.preview === 'string' ? notification.data.preview : null),
+    link: () => null,
+  },
 };
 
 // For a kind this version of the app doesn't know yet, so a newer backend never breaks the page.

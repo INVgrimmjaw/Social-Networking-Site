@@ -174,6 +174,14 @@ try {
   await evaluate(`__section().querySelector('li button[aria-pressed]').click(); true`);
   await waitFor(`__comments()[0]?.liked === 'false' && __comments()[0]?.like === '0'`, 'unliked');
   check('pressing it again takes the like back', true);
+
+  // ---------- Deleting your own comment
+  await evaluate(`__button('Delete', __section()).click(); true`);
+  await waitFor(`__section().textContent.includes('Delete this comment?')`, 'delete question');
+  check('Delete asks once before removing it', await evaluate(`!!__button('Cancel', __section())`));
+  await evaluate(`__button('Delete', __section()).click(); true`);
+  await waitFor(`__comments().length === 0`, 'comment deleted');
+  check('confirming removes it, and the count goes back to 0 comments', (await evaluate('__toggle().textContent.trim()')) === '0 comments');
   await evaluate('__toggle().click(); true');
   await waitFor(`!__section()`, 'closed');
   check('the comments button closes them again', true);

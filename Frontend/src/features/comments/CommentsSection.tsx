@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
+import { useAuth } from '../auth';
 import { timeAgo } from '../../shared/format/timeAgo';
 import { Avatar } from '../../shared/ui/Avatar';
 import { Button } from '../../shared/ui/Button';
@@ -12,8 +13,47 @@ import { COMMENT_MAX_LENGTH, COMMENT_TEXT } from './options';
 import type { Comment } from './types';
 import { useComments } from './useComments';
 
-// One comment: who wrote it (linking to their profile), when, what it says, and its likes.
-function CommentItem({ comment }: { comment: Comment }) {
+// Delete on your own comment: asks once ("Delete this comment?"), then removes it.
+function DeleteComment({ commentId, onDeleted }: { commentId: string; onDeleted: () => void }) {
+  const [asking, setAsking] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  async function confirm() {
+    setDeleting(true);
+    setFailed(false);
+    try {
+      await commentsApi.remove(commentId);
+      onDeleted();
+    } catch {
+      setFailed(true);
+      setDeleting(false);
+    }
+  }
+
+  if (!asking) {
+    return (
+      <button type="button" className={styles.textButtonMuted} onClick={() => setAsking(true)}>
+        {COMMENT_TEXT.delete}
+      </button>
+    );
+  }
+  return (
+    <span className={styles.confirm}>
+      {failed ? COMMENT_TEXT.deleteFailed : COMMENT_TEXT.confirmDelete}{' '}
+      <button type="button" className={styles.textButtonDanger} onClick={() => void confirm()} disabled={deleting}>
+        {COMMENT_TEXT.delete}
+      </button>
+      <button type="button" className={styles.textButtonMuted} onClick={() => setAsking(false)} disabled={deleting}>
+        {COMMENT_TEXT.cancel}
+      </button>
+    </span>
+  );
+}
+
+// One comment: who wrote it (linking to their profile), when, what it says, its likes, and Delete if it's yours.
+function CommentItem({ comment, onDeleted }: { comment: Comment; onDeleted: () => void }) {
+  const { user } = useAuth();
   const { author } = comment;
   const profile = `/u/${author.username}`;
   return (
@@ -31,16 +71,19 @@ function CommentItem({ comment }: { comment: Comment }) {
           </time>
         </p>
         <p className={styles.text}>{comment.body}</p>
-        <CommentLikeButton comment={comment} />
+        <div className={styles.actions}>
+          <CommentLikeButton comment={comment} />
+          {user?.userId === author.userId && <DeleteComment commentId={comment.commentId} onDeleted={onDeleted} />}
+        </div>
       </div>
     </li>
   );
 }
 
 // The comments under a post, opened from its card: a box to write one, then the comments, newest first.
-// `onAdded` lets the card update its count. There are no replies.
-export function CommentsSection({ postId, onAdded }: { postId: string; onAdded: () => void }) {
-  const { comments, nextCursor, status, retry, loadingMore, loadMoreFailed, loadMore, add } = useComments(postId);
+// `onCountChange` lets the card update its count (+1 for a new comment, -1 for a deleted one). There are no replies.
+export function CommentsSection({ postId, onCountChange }: { postId: string; onCountChange: (change: number) => void }) {
+  const { comments, nextCursor, status, retry, loadingMore, loadMoreFailed, loadMore, add, remove } = useComments(postId);
   const [text, setText] = useState('');
   const [posting, setPosting] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -52,7 +95,7 @@ export function CommentsSection({ postId, onAdded }: { postId: string; onAdded: 
     setError(null);
     try {
       add(await commentsApi.create(postId, text));
-      onAdded();
+      onCountChange(1);
       setText('');
     } catch (err) {
       setError(err);
@@ -99,7 +142,14 @@ export function CommentsSection({ postId, onAdded }: { postId: string; onAdded: 
       {comments.length > 0 && (
         <ul className={styles.list}>
           {comments.map((comment) => (
-            <CommentItem key={comment.commentId} comment={comment} />
+            <CommentItem
+              key={comment.commentId}
+              comment={comment}
+              onDeleted={() => {
+                remove(comment.commentId);
+                onCountChange(-1);
+              }}
+            />
           ))}
         </ul>
       )}

@@ -51,6 +51,10 @@ export function useComments(postId: string) {
   }
 
   const add = useCallback((comment: Comment) => setComments((current) => [comment, ...current]), []);
+  const remove = useCallback(
+    (commentId: string) => setComments((current) => current.filter((comment) => comment.commentId !== commentId)),
+    [],
+  );
 
-  return { comments, nextCursor, status, retry, loadingMore, loadMoreFailed, loadMore, add };
+  return { comments, nextCursor, status, retry, loadingMore, loadMoreFailed, loadMore, add, remove };
 }

@@ -12,6 +12,9 @@ export const commentsApi = {
   create: (postId: string, body: string) =>
     apiRequest<{ comment: Comment }>('/comments', { method: 'POST', body: { postId, body } }).then((data) => data.comment),
 
+  // Only the person who wrote a comment can delete it.
+  remove: (commentId: string) => apiRequest<null>(`/comments/${commentId}`, { method: 'DELETE' }),
+
   like: (commentId: string) => apiRequest<CommentLikeResult>(`/comments/${commentId}/like`, { method: 'POST' }),
   unlike: (commentId: string) => apiRequest<CommentLikeResult>(`/comments/${commentId}/like`, { method: 'DELETE' }),
 };

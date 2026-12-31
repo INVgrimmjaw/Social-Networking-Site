@@ -14,6 +14,10 @@ export const COMMENT_TEXT = {
   loadMore: 'Load more comments',
   loadFailed: "Comments couldn't load just now.",
   retry: 'Try again',
+  delete: 'Delete',
+  confirmDelete: 'Delete this comment?',
+  cancel: 'Cancel',
+  deleteFailed: "Couldn't delete it just now.",
   like: 'Like this comment',
   unlike: 'Take back your like',
 };

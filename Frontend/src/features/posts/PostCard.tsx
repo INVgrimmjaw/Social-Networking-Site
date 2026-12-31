@@ -101,7 +101,9 @@ export function PostCard({ post }: { post: Post }) {
         )}
       </footer>
 
-      {commentsOpen && <CommentsSection postId={post.postId} onAdded={() => setCommentCount((count) => count + 1)} />}
+      {commentsOpen && (
+        <CommentsSection postId={post.postId} onCountChange={(change) => setCommentCount((count) => count + change)} />
+      )}
     </Card>
   );
 }

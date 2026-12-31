@@ -119,6 +119,51 @@
   fill: currentColor;
 }
 
+/* The heart and, on your own comment, Delete. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+}
+
+.confirm {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+.textButtonMuted,
+.textButtonDanger {
+  margin-top: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.textButtonDanger {
+  color: var(--danger);
+}
+
+.textButtonMuted:hover,
+.textButtonDanger:hover {
+  text-decoration: underline;
+}
+
+.textButtonMuted:disabled,
+.textButtonDanger:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
 .note {
   color: var(--text-muted);
   font-size: 0.875rem;

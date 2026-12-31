@@ -44,6 +44,17 @@ export const commentsRepository: CommentsRepository = {
     return { comments: page.map(toCommentView), nextCursor: rows.length > limit ? page[page.length - 1]!.commentId : null };
   },
 
+  async findPostForNotice(postId) {
+    const post = await db.post.findUnique({ where: { postId }, select: { authorId: true, content: { select: { role: true } } } });
+    return post && { authorId: post.authorId, role: post.content.role };
+  },
+
+  async deleteOwn(commentId, authorId) {
+    const { count } = await db.comment.deleteMany({ where: { commentId, authorId } });
+    if (count === 1) return 'deleted';
+    return (await db.comment.count({ where: { commentId } })) > 0 ? 'not_yours' : 'missing';
+  },
+
   // The same steps as cheering a post: the like row and the count change together, and the count is changed in
   // SQL so two likes at once can't both read the old number.
   async setLike(userId, commentId, liked) {

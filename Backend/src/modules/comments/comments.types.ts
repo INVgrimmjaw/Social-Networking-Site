@@ -20,6 +20,10 @@ export interface CommentsRepository {
   // null when the post doesn't exist.
   create(input: { postId: string; authorId: string; body: string }): Promise<CommentView | null>;
   listForPost(input: { postId: string; viewerId: string; limit: number; cursor?: string }): Promise<CommentPage>;
+  // Who wrote a post and its role, for the notification to its author. null when the post doesn't exist.
+  findPostForNotice(postId: string): Promise<{ authorId: string; role: string } | null>;
+  // Deletes the comment only if authorId wrote it. 'missing' when there's no such comment.
+  deleteOwn(commentId: string, authorId: string): Promise<'deleted' | 'missing' | 'not_yours'>;
   // Likes the comment as this user (liked: true) or takes the like back (false). Doing it twice changes
   // nothing. null when the comment doesn't exist.
   setLike(userId: string, commentId: string, liked: boolean): Promise<CommentLikeResult | null>;

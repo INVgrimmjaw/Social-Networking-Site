@@ -108,5 +108,29 @@ check('liking a comment that does not exist: 404', r.status === 404 && says(r, '
 r = await likeOf('nope', ada.cookie);
 check('a commentId that is not an ID is refused (400)', r.status === 400, show(r));
 
+// ---------- The story's author is told
+const notices = async (user) => (await call('GET', '/notifications?limit=50', { cookie: user.cookie })).json?.data?.notifications ?? [];
+let adaNotice = (await notices(ada)).find((n) => n.type === 'new_comment' && n.subjectId === postId);
+check("the story's author gets one notification for comments on it, naming the latest commenter",
+  !!adaNotice && adaNotice.actor?.userId === ben.userId && adaNotice.data?.role === 'Support Engineer', JSON.stringify(adaNotice));
+check('…grouped: it counts the comments others left (Ben left 3)', adaNotice?.eventCount === 3, JSON.stringify(adaNotice));
+check('…with a short preview of the newest one', adaNotice?.data?.preview === 'hi', JSON.stringify(adaNotice?.data));
+check('commenting on your own story notifies nobody', !(await notices(ben)).some((n) => n.type === 'new_comment'));
+
+// ---------- Deleting
+r = await call('DELETE', `/comments/${first.commentId}`, { cookie: ada.cookie });
+check("someone else's comment can't be deleted (403), not even by the story's author", r.status === 403 && says(r, 'You can only delete your own comments'), show(r));
+r = await call('DELETE', `/comments/${first.commentId}`);
+check('deleting needs a login (401)', r.status === 401, show(r));
+const before = await countInFeed(ben.cookie);
+r = await call('DELETE', `/comments/${first.commentId}`, { cookie: ben.cookie });
+check('the writer can delete their own comment (200)', r.status === 200 && says(r, 'Comment deleted'), show(r));
+check('…it is gone from the list, likes and all, and the count drops by one',
+  !(await list(ada.cookie)).json?.data?.comments?.some((c) => c.commentId === first.commentId) && (await countInFeed(ben.cookie)) === before - 1);
+r = await call('DELETE', `/comments/${first.commentId}`, { cookie: ben.cookie });
+check('deleting it again: 404', r.status === 404 && says(r, 'Comment not found'), show(r));
+r = await likeOf(first.commentId, ada.cookie);
+check('a deleted comment can no longer be liked (404)', r.status === 404, show(r));
+
 console.log(failures ? `\n${failures} check(s) failed` : '\nall checks passed');
 process.exit(failures ? 1 : 0);

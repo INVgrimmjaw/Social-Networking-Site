@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { ApiResponse } from '../../shared/http/ApiResponse';
 import { parseInput } from '../../shared/http/validate';
-import { addComment, listComments, setCommentLike } from './comments.service';
+import { addComment, deleteComment, listComments, setCommentLike } from './comments.service';
 import { commentListSchema, commentParamsSchema, createCommentSchema } from './comments.validators';
 
 // GET /api/comments?postId=…&limit=20&cursor=…: a post's comments, newest first.
@@ -17,6 +17,12 @@ export const create = async (req: Request, res: Response) => {
 };
 
 const commentIdOf = (req: Request) => parseInput(commentParamsSchema, req.params).commentId;
+
+// DELETE /api/comments/:commentId: deletes the user's own comment.
+export const remove = async (req: Request, res: Response) => {
+  await deleteComment(req.user!.userId, commentIdOf(req));
+  res.status(200).json(new ApiResponse(200, null, 'Comment deleted'));
+};
 
 // POST /api/comments/:commentId/like: likes the comment. Once per user; again changes nothing.
 export const like = async (req: Request, res: Response) => {
