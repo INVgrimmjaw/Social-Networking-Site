@@ -1,0 +1,19 @@
+# comments-ui-test · 2026-12-31T11:46:37.065Z
+
+PASS  each post card has a comments button with its count
+PASS  opening it shows a box to write one and says there are none yet
+PASS  "Post" waits until something is written
+PASS  the comment appears at the top, with the writer's name
+PASS  the box empties and the count says 1 comment
+PASS  a new comment has 0 likes
+PASS  pressing the heart likes it: filled, 1 like
+  saved comments-open.png
+PASS  after a reload the card still counts 1 comment
+PASS  …and the comment is still there, still liked by you
+PASS  pressing it again takes the like back
+PASS  Delete asks once before removing it
+PASS  confirming removes it, and the count goes back to 0 comments
+PASS  the comments button closes them again
+PASS  no errors in the browser console
+
+ALL PASSED

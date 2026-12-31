@@ -1,0 +1,40 @@
+# comments-api-test · 2026-12-31T11:45:05.170Z
+
+PASS  a new post has 0 comments
+PASS  reading comments needs a login (401)
+PASS  writing a comment needs a login (401)
+PASS  liking a comment needs a login (401)
+PASS  a logged-in user can comment: 201 with the comment, trimmed, line break kept
+PASS  …shown with its author (name, username, photo) and no likes yet
+PASS  the post author can comment on their own post
+PASS  the post now counts 2 comments in the feed
+PASS  a blank comment is refused
+PASS  more than 1000 characters is refused
+PASS  exactly 1000 characters is fine
+PASS  commenting on a post that does not exist: 404
+PASS  a postId that is not an ID is refused (400)
+PASS  there are no replies: a parentId is ignored and the comment belongs to the post
+PASS  the comments come back newest first
+PASS  they come a page at a time, with a cursor for the next
+PASS  …and the next page continues where the first stopped, ending with no cursor
+PASS  asking for more than 50 at once is refused
+PASS  liking a comment: 200 with 1 like, liked by you
+PASS  liking it again changes nothing (still 1)
+PASS  six likes at the same moment from one person count once (2 in all)
+PASS  the list shows the likes, and likedByYou for each reader
+PASS  taking the like back: 1 like, not liked by you
+PASS  taking it back again changes nothing
+PASS  liking a comment that does not exist: 404
+PASS  a commentId that is not an ID is refused (400)
+PASS  the story's author gets one notification for comments on it, naming the latest commenter
+PASS  …grouped: it counts the comments others left (Ben left 3)
+PASS  …with a short preview of the newest one
+PASS  commenting on your own story notifies nobody
+PASS  someone else's comment can't be deleted (403), not even by the story's author
+PASS  deleting needs a login (401)
+PASS  the writer can delete their own comment (200)
+PASS  …it is gone from the list, likes and all, and the count drops by one
+PASS  deleting it again: 404
+PASS  a deleted comment can no longer be liked (404)
+
+all checks passed
