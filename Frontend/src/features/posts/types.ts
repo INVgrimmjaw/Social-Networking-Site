@@ -5,6 +5,7 @@ export type Post = {
   postId: string;
   cheers: number;
   cheeredByYou: boolean; // false when nobody is logged in
+  commentCount: number;
   createdAt: string;
   updatedAt: string;
   isAnonymous: boolean;

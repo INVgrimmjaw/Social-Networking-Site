@@ -54,6 +54,7 @@ const SUITES = [
   { name: 'stories-api-test', file: 'api/stories-api-test.mjs', before: seedStoriesTwice },
   { name: 'cheers-api-test', file: 'api/cheers-api-test.mjs', before: ensureStoriesSeeded },
   { name: 'contact-api-test', file: 'api/contact-api-test.mjs' },
+  { name: 'comments-api-test', file: 'api/comments-api-test.mjs' },
   { name: 'signup-api-test', file: 'api/signup-api-test.mjs' },
   { name: 'google-api-test', file: 'api/google-api-test.mjs' },
   { name: 'chat-ui-test', file: 'ui/chat-ui-test.mjs' },
@@ -66,6 +67,7 @@ const SUITES = [
   { name: 'signup-ui-test', file: 'ui/signup-ui-test.mjs' },
   { name: 'explore-ui-test', file: 'ui/explore-ui-test.mjs' },
   { name: 'google-ui-test', file: 'ui/google-ui-test.mjs' },
+  { name: 'comments-ui-test', file: 'ui/comments-ui-test.mjs' },
   { name: 'production-test', file: 'production/production-test.mjs', before: startProductionBackend, env: { ORIGIN: 'http://localhost:3998' } },
 ];
 

@@ -4,6 +4,7 @@ import express from 'express';
 import { env } from './config/env';
 import { authModule } from './modules/auth';
 import { chatModule } from './modules/chat';
+import { commentsModule } from './modules/comments';
 import { contactModule } from './modules/contact';
 import { exploreModule } from './modules/explore';
 import { feedModule } from './modules/feed';
@@ -25,6 +26,7 @@ const modules = [
   healthModule,
   authModule,
   postsModule,
+  commentsModule,
   feedModule,
   exploreModule,
   usersModule,

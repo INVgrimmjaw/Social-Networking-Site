@@ -11,6 +11,7 @@ const postViewInclude = (viewerId: string | undefined) =>
     content: { include: { company: { select: { companyId: true, name: true } } } },
     images: { orderBy: { position: 'asc' }, select: { image: { select: { imageId: true, width: true, height: true } } } },
     cheeredBy: { where: { userId: viewerId ?? { in: [] } }, select: { userId: true } },
+    _count: { select: { comments: true } },
   }) satisfies Prisma.PostInclude;
 
 type PostRow = Prisma.PostGetPayload<{ include: ReturnType<typeof postViewInclude> }>;
@@ -21,6 +22,7 @@ const toPostView = ({ content, ...post }: PostRow): PostView => ({
   postId: post.postId,
   cheers: post.cheers,
   cheeredByYou: post.cheeredBy.length > 0,
+  commentCount: post._count.comments,
   createdAt: post.createdAt,
   updatedAt: post.updatedAt,
   isAnonymous: post.isAnonymous,

@@ -19,6 +19,7 @@ export type PostView = {
   postId: string;
   cheers: number;
   cheeredByYou: boolean; // whether the logged-in user asking cheered it; false when nobody is logged in
+  commentCount: number; // how many comments it has (modules/comments)
   createdAt: Date;
   updatedAt: Date;
   isAnonymous: boolean;

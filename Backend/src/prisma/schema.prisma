@@ -32,6 +32,8 @@ model User {
   following           Follow[]                  @relation("FollowFrom") // people this user follows or asked to follow
   followers           Follow[]                  @relation("FollowTo") // people who follow this user or asked to
   cheersGiven         Cheer[] // the posts this user cheered
+  comments            Comment[] // comments this user wrote
+  commentLikes        CommentLike[] // comments this user liked
 }
 
 // A sign-up with an email and password, waiting for the code emailed to that address. The User is only
@@ -94,6 +96,7 @@ model Post {
   content   Content     @relation(fields: [contentId], references: [contentId], onDelete: Cascade)
   images    PostImage[]
   cheeredBy Cheer[] // who cheered it
+  comments  Comment[]
 
   @@index([authorId])
   @@index([createdAt, postId]) // the feed's newest-first order
@@ -112,6 +115,38 @@ model Cheer {
 
   @@id([userId, postId])
   @@index([postId])
+}
+
+// A comment on a post. There are no replies: every comment belongs to the post itself. `likes` is the count
+// shown, moved by one with each CommentLike (modules/comments/comments.repository.ts), like a post's cheers.
+// The length limit is in modules/comments/comments.options.ts.
+model Comment {
+  commentId String   @id @default(uuid())
+  postId    String
+  authorId  String
+  body      String
+  likes     Int      @default(0)
+  createdAt DateTime @default(now())
+
+  post    Post          @relation(fields: [postId], references: [postId], onDelete: Cascade)
+  author  User          @relation(fields: [authorId], references: [userId], onDelete: Cascade)
+  likedBy CommentLike[]
+
+  @@index([postId, createdAt, commentId]) // a post's comments, newest first
+  @@index([authorId])
+}
+
+// One logged-in user liking one comment, at most once.
+model CommentLike {
+  userId    String
+  commentId String
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  comment Comment @relation(fields: [commentId], references: [commentId], onDelete: Cascade)
+
+  @@id([userId, commentId])
+  @@index([commentId])
 }
 
 // The images in a post, in order. The most a post can have is in modules/posts/posts.options.ts.

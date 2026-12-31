@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { timeAgo } from '../../shared/format/timeAgo';
 import { Card } from '../../shared/ui/Card';
 import { MessageButton } from '../chat';
+import { CommentsSection, CommentsToggle } from '../comments';
 import { AuthorAvatar } from './AuthorAvatar';
 import { CheerButton } from './CheerButton';
 import { formatDay, formatDetailKey, formatDetailValue, searchDuration } from './format';
@@ -12,9 +14,11 @@ import { StoryText } from './StoryText';
 import type { Post } from './types';
 
 // One story in the feed, in full: author (or Anonymous), role and company, how long the search took,
-// hiring method and dates, the story with Read more, other details, images, cheers and a Message button.
+// hiring method and dates, the story with Read more, other details, images, cheers, comments and a Message button.
 export function PostCard({ post }: { post: Post }) {
   const { author, content } = post;
+  const [commentsOpen, setCommentsOpen] = useState(false);
+  const [commentCount, setCommentCount] = useState(post.commentCount);
   const duration = searchDuration(content.searchStartDate, content.searchEndDate);
   const details = Object.entries(content.otherDetails);
   const authorName = author?.realName ?? 'Anonymous';
@@ -88,6 +92,7 @@ export function PostCard({ post }: { post: Post }) {
 
       <footer className={styles.footer}>
         <CheerButton post={post} />
+        <CommentsToggle count={commentCount} open={commentsOpen} onToggle={() => setCommentsOpen((open) => !open)} />
         {/* Nobody can message the author of an anonymous story: that would give them away. */}
         {author && (
           <span className={styles.footerEnd}>
@@ -95,6 +100,8 @@ export function PostCard({ post }: { post: Post }) {
           </span>
         )}
       </footer>
+
+      {commentsOpen && <CommentsSection postId={post.postId} onAdded={() => setCommentCount((count) => count + 1)} />}
     </Card>
   );
 }
